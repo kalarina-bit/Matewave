@@ -86,13 +86,18 @@ fun ChessBoardView(
     flashSquare: Int? = null,
     flashColor: Color = Color.Transparent,
     /** Overrides the last-move setting; null follows it. */
-    highlightLastMove: Boolean? = null
+    highlightLastMove: Boolean? = null,
+    /** Squares marked with a ring as the place to reach (lessons). */
+    goalSquares: Set<Int> = emptySet(),
+    /** Overrides the coordinates setting; null follows it. */
+    coordinates: Boolean? = null
 ) {
     val context = LocalContext.current
     // Read once: the appearance changes only in settings, while no board is on screen.
     val appearance = remember { BoardAppearance(context) }
     val theme = remember { appearance.theme }
-    val showCoords = remember { appearance.showCoordinates }
+    val coordsSetting = remember { appearance.showCoordinates }
+    val showCoords = coordinates ?: coordsSetting
     val lastMoveSetting = remember { appearance.showLastMove }
     val showLastMove = highlightLastMove ?: lastMoveSetting
     val showCheck = remember { appearance.showCheckHighlight }
@@ -103,6 +108,12 @@ fun ChessBoardView(
     val targetMask = remember(legalTargets) {
         var mask = 0L
         for (m in legalTargets) mask = mask or (1L shl m.to)
+        mask
+    }
+
+    val goalMask = remember(goalSquares) {
+        var mask = 0L
+        for (sq in goalSquares) mask = mask or (1L shl sq)
         mask
     }
 
@@ -183,6 +194,7 @@ fun ChessBoardView(
                 val liftedSize = pieceSize * LIFT_SCALE
                 val liftedDst = IntSize(liftedSize.roundToInt(), liftedSize.roundToInt())
                 val hoverStroke = Stroke(width = cell * 0.07f)
+                val goalStroke = Stroke(width = cell * 0.08f)
                 onDrawBehind {
                     val lastFrom = if (showLastMove) (lastMove?.from ?: -1) else -1
                     val lastTo = if (showLastMove) (lastMove?.to ?: -1) else -1
@@ -232,6 +244,14 @@ fun ChessBoardView(
                                         cell, labelColor, coordPaint
                                     )
                                 }
+                            }
+                            if (((goalMask shr sqIndex) and 1L) != 0L) {
+                                drawCircle(
+                                    color = GoalRing,
+                                    radius = cell * 0.36f,
+                                    center = Offset(col * cell + cell / 2, row * cell + cell / 2),
+                                    style = goalStroke
+                                )
                             }
                             if ((targetMask shr sqIndex) and 1L != 0L) {
                                 drawCircle(
@@ -302,6 +322,8 @@ fun ChessBoardView(
 }
 
 private const val LIFT_SCALE = 1.6f
+
+private val GoalRing = Color(0xFF3DDC84)
 
 private fun squareAt(x: Float, y: Float, boardPx: Float, flipped: Boolean): Int {
     if (x < 0f || y < 0f || x >= boardPx || y >= boardPx) return -1

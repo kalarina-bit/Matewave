@@ -192,7 +192,7 @@ private fun AppNavHost() {
                         navController.navigate("puzzleSolve")
                     }
                 },
-                onStudyClick = { navController.navigate("openingStudy") },
+                onStudyClick = { navController.navigate("learn") },
                 onVsPlayerClick = { navController.navigate("connectionNearby") },
                 onSettingsClick = { navController.navigate("settings") },
                 onAccountClick = { navController.navigate("account") },
@@ -305,6 +305,27 @@ private fun AppNavHost() {
             GameScreen(
                 viewModel = viewModel,
                 onExit = { navController.popBackStack("menu", inclusive = false) }
+            )
+        }
+
+        composable("learn") {
+            cc.skysparkle.matewave.ui.screens.LearnScreen(
+                studyViewModel = studyViewModel,
+                onBack = { navController.popBackStack() },
+                onOpenLesson = { id -> navController.navigate("lesson/$id") },
+                onOpenOpenings = { navController.navigate("openingStudy") }
+            )
+        }
+
+        composable(
+            route = "lesson/{id}",
+            arguments = listOf(androidx.navigation.navArgument("id") { type = androidx.navigation.NavType.StringType })
+        ) { entry ->
+            val lessonsViewModel: cc.skysparkle.matewave.viewmodel.LessonsViewModel = viewModel()
+            cc.skysparkle.matewave.ui.screens.LessonScreen(
+                viewModel = lessonsViewModel,
+                lessonId = entry.arguments?.getString("id").orEmpty(),
+                onBack = { navController.popBackStack() }
             )
         }
 
