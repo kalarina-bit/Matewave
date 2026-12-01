@@ -20,7 +20,27 @@ sealed interface LessonGoal {
 
     /** Play a move that leaves the opponent in stalemate. */
     data object Stalemate : LessonGoal
+
+    /**
+     * Collect every star by moving the same side again and again (the opponent never moves).
+     * Fails after [maxMoves] moves, so the learner has to look for the short way.
+     */
+    data class Collect(val stars: Set<Int>, val maxMoves: Int) : LessonGoal
 }
+
+/**
+ * Shown when the learner plays a typical wrong move to [to]: the teacher explains it and
+ * an arrow marks the move. [extraFrom] and [extraTo] add a second arrow, e.g. the reply.
+ */
+data class WrongHint(
+    val to: Int,
+    @StringRes val textRes: Int,
+    val extraFrom: Int? = null,
+    val extraTo: Int? = null
+)
+
+/** The four parts of the learning path. */
+enum class LearnSection { PLAY, BEGINNER, INTERMEDIATE, ADVANCED }
 
 /**
  * One position with a short text. A step without a [goal] is an explanation: the learner can
@@ -29,7 +49,8 @@ sealed interface LessonGoal {
 data class LessonStep(
     val fen: String,
     @StringRes val textRes: Int,
-    val goal: LessonGoal? = null
+    val goal: LessonGoal? = null,
+    val hints: List<WrongHint> = emptyList()
 )
 
 data class Lesson(
@@ -38,7 +59,8 @@ data class Lesson(
     @StringRes val summaryRes: Int,
     val steps: List<LessonStep>,
     /** Show the square names on the board whatever the appearance setting says. */
-    val forceCoordinates: Boolean = false
+    val forceCoordinates: Boolean = false,
+    val section: LearnSection = LearnSection.PLAY
 )
 
 /** The built-in lessons for beginners. All positions and texts are original. */
@@ -46,6 +68,9 @@ object Lessons {
     private fun sq(name: String): Int = Move.squareFromName(name)
 
     private fun reach(vararg squares: String): LessonGoal = LessonGoal.Reach(squares.map { sq(it) }.toSet())
+
+    private fun collect(maxMoves: Int, vararg stars: String): LessonGoal =
+        LessonGoal.Collect(stars.map { sq(it) }.toSet(), maxMoves)
 
     private const val START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
     private const val QUEEN_STALEMATE = "7k/8/5K2/8/8/8/8/6Q1 w - - 0 1"
@@ -80,7 +105,8 @@ object Lessons {
                 LessonStep("k7/8/8/8/3Q4/8/8/K7 w - - 0 1", R.string.lesson_queen_1),
                 LessonStep("k7/8/8/8/3Q4/8/8/K7 w - - 0 1", R.string.lesson_queen_2, reach("g4")),
                 LessonStep("k7/8/8/8/3Q4/8/8/K7 w - - 0 1", R.string.lesson_queen_3, reach("g7")),
-                LessonStep("7k/8/8/7p/8/8/8/K2Q4 w - - 0 1", R.string.lesson_queen_4, reach("h5"))
+                LessonStep("7k/8/8/7p/8/8/8/K2Q4 w - - 0 1", R.string.lesson_queen_4, reach("h5")),
+                LessonStep("k7/8/8/8/3Q4/8/8/K7 w - - 0 1", R.string.lesson_queen_5, collect(2, "g4", "g7"))
             )
         ),
         Lesson(
@@ -110,7 +136,8 @@ object Lessons {
             steps = listOf(
                 LessonStep("k7/8/8/2PPP3/2PNP3/2PPP3/8/K7 w - - 0 1", R.string.lesson_knight_1),
                 LessonStep("k7/8/8/2PPP3/2PNP3/2PPP3/8/K7 w - - 0 1", R.string.lesson_knight_2, reach("f3")),
-                LessonStep("7k/8/8/8/8/8/5p2/K6N w - - 0 1", R.string.lesson_knight_3, reach("f2"))
+                LessonStep("7k/8/8/8/8/8/5p2/K6N w - - 0 1", R.string.lesson_knight_3, reach("f2")),
+                LessonStep("7k/8/8/8/8/8/8/K5N1 w - - 0 1", R.string.lesson_knight_4, collect(2, "f3", "d4"))
             )
         ),
         Lesson(
@@ -130,7 +157,13 @@ object Lessons {
             steps = listOf(
                 LessonStep("6k1/8/8/8/8/8/8/R3K3 w - - 0 1", R.string.lesson_check_1),
                 LessonStep("6k1/8/8/8/8/8/8/R3K3 w - - 0 1", R.string.lesson_check_2, LessonGoal.Check),
-                LessonStep("4k3/8/8/8/8/8/4r3/4K3 w - - 0 1", R.string.lesson_check_3, reach("e2"))
+                LessonStep(
+                    "4k3/8/8/8/8/8/4r3/4K3 w - - 0 1", R.string.lesson_check_3, reach("e2"),
+                    hints = listOf(
+                        WrongHint(sq("d1"), R.string.lesson_hint_check_run, sq("e2"), sq("d1")),
+                        WrongHint(sq("f1"), R.string.lesson_hint_check_run, sq("e2"), sq("f1"))
+                    )
+                )
             )
         ),
         Lesson(
@@ -140,7 +173,10 @@ object Lessons {
             steps = listOf(
                 LessonStep("6k1/5ppp/8/8/8/8/8/R3K3 w - - 0 1", R.string.lesson_mate_1),
                 LessonStep("6k1/5ppp/8/8/8/8/8/R3K3 w - - 0 1", R.string.lesson_mate_2, LessonGoal.Checkmate),
-                LessonStep("7k/8/6K1/8/8/8/Q7/8 w - - 0 1", R.string.lesson_mate_3, LessonGoal.Checkmate)
+                LessonStep(
+                    "7k/8/6K1/8/8/8/Q7/8 w - - 0 1", R.string.lesson_mate_3, LessonGoal.Checkmate,
+                    hints = listOf(WrongHint(sq("h2"), R.string.lesson_hint_mate_escape, sq("h8"), sq("g8")))
+                )
             )
         ),
         Lesson(
@@ -160,7 +196,10 @@ object Lessons {
             steps = listOf(
                 LessonStep(QUEEN_STALEMATE, R.string.lesson_draw_1),
                 LessonStep(QUEEN_STALEMATE, R.string.lesson_draw_2, LessonGoal.Stalemate),
-                LessonStep(QUEEN_STALEMATE, R.string.lesson_draw_3, LessonGoal.Checkmate)
+                LessonStep(
+                    QUEEN_STALEMATE, R.string.lesson_draw_3, LessonGoal.Checkmate,
+                    hints = listOf(WrongHint(sq("g6"), R.string.lesson_hint_draw_stalemate))
+                )
             )
         )
     )

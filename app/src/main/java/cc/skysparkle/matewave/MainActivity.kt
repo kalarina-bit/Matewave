@@ -313,7 +313,7 @@ private fun AppNavHost() {
                 studyViewModel = studyViewModel,
                 onBack = { navController.popBackStack() },
                 onOpenLesson = { id -> navController.navigate("lesson/$id") },
-                onOpenOpenings = { navController.navigate("openingStudy") }
+                onOpenTrainer = { navController.navigate("openingTrainer") }
             )
         }
 

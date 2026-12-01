@@ -1,17 +1,20 @@
 package cc.skysparkle.matewave.ui.screens
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,12 +32,14 @@ import androidx.compose.ui.unit.dp
 import cc.skysparkle.matewave.R
 import cc.skysparkle.matewave.engine.ChessEngine
 import cc.skysparkle.matewave.ui.components.AppIcon
+import cc.skysparkle.matewave.ui.components.BoardArrow
 import cc.skysparkle.matewave.ui.components.BoardScaffold
 import cc.skysparkle.matewave.ui.components.ButtonIcon
 import cc.skysparkle.matewave.ui.components.ChessBoardView
 import cc.skysparkle.matewave.ui.components.GlassButton
 import cc.skysparkle.matewave.ui.components.GlassCard
 import cc.skysparkle.matewave.ui.components.GlassOutlinedButton
+import cc.skysparkle.matewave.ui.components.TeacherBubble
 import cc.skysparkle.matewave.ui.theme.ChessGreen
 import cc.skysparkle.matewave.ui.theme.ink
 import cc.skysparkle.matewave.viewmodel.LessonPhase
@@ -50,17 +55,26 @@ fun LessonScreen(viewModel: LessonsViewModel, lessonId: String, onBack: () -> Un
     val lesson = state.lesson
     val step = state.step
 
+    // "Correct +1" floats up from the square each time a new pop-up starts.
+    val popup = remember { Animatable(1f) }
+    LaunchedEffect(state.plusOneTick) {
+        if (state.plusOneTick > 0) {
+            popup.snapTo(0f)
+            popup.animateTo(1f, tween(1000))
+        }
+    }
+    val plusOneText = stringResource(R.string.lesson_plus_one)
+
+    val arrows = remember(state.arrows) {
+        state.arrows.map { BoardArrow(it.from, it.to, if (it.wrong) WrongRed else ChessGreen) }
+    }
+
     BoardScaffold(
         title = lesson?.let { stringResource(it.titleRes) } ?: "",
         onBack = onBack,
-        actions = {
-            if (lesson != null) {
-                Text(
-                    stringResource(R.string.lesson_step_of, state.stepIndex + 1, lesson.steps.size),
-                    color = ink.copy(alpha = 0.7f),
-                    style = MaterialTheme.typography.labelMedium,
-                    modifier = Modifier.padding(end = 12.dp)
-                )
+        above = {
+            if (lesson != null && state.bubbleRes != 0) {
+                TeacherBubble(text = stringResource(state.bubbleRes), pose = state.pose)
             }
         },
         board = { boardModifier ->
@@ -77,7 +91,11 @@ fun LessonScreen(viewModel: LessonsViewModel, lessonId: String, onBack: () -> Un
                 flashSquare = if (state.phase == LessonPhase.WRONG) state.wrongSquare else null,
                 flashColor = WrongRed.copy(alpha = 0.55f),
                 goalSquares = state.goalSquares,
-                coordinates = if (lesson?.forceCoordinates == true) true else null
+                coordinates = if (lesson?.forceCoordinates == true) true else null,
+                arrows = arrows,
+                popupSquare = state.plusOneSquare,
+                popupText = plusOneText,
+                popupProgress = popup.value
             )
         }
     ) {
@@ -99,36 +117,20 @@ fun LessonScreen(viewModel: LessonsViewModel, lessonId: String, onBack: () -> Un
                     }
                     GlassButton(onClick = onBack, modifier = Modifier.weight(1f)) {
                         ButtonIcon(R.drawable.ic_next)
-                        Text(stringResource(R.string.lesson_back_to_list), maxLines = 1)
+                        Text(stringResource(R.string.lesson_back_to_path), maxLines = 1)
                     }
                 }
             } else {
-                // Progress through the steps: one dot per step.
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    repeat(lesson.steps.size) { i ->
-                        Box(
-                            Modifier
-                                .size(8.dp)
-                                .clip(CircleShape)
-                                .background(if (i <= state.stepIndex) ChessGreen else ink.copy(alpha = 0.2f))
-                        )
-                    }
-                }
-
-                Text(stringResource(step.textRes), color = ink, style = MaterialTheme.typography.titleMedium)
-
-                when (state.phase) {
-                    LessonPhase.WRONG -> Text(
-                        stringResource(R.string.lesson_wrong),
-                        color = WrongRed,
-                        style = MaterialTheme.typography.titleSmall
+                if (state.challengeTotal > 0) {
+                    ChallengeProgress(
+                        label = if (step.goal != null) {
+                            stringResource(R.string.lesson_challenge, state.challengeNumber, state.challengeTotal)
+                        } else {
+                            stringResource(R.string.lesson_explanation)
+                        },
+                        done = state.challengesDone,
+                        total = state.challengeTotal
                     )
-                    LessonPhase.STEP_DONE -> Text(
-                        stringResource(R.string.lesson_step_done),
-                        color = ChessGreen,
-                        style = MaterialTheme.typography.titleSmall
-                    )
-                    else -> Unit
                 }
 
                 val isLast = state.stepIndex == lesson.steps.size - 1
@@ -145,5 +147,31 @@ fun LessonScreen(viewModel: LessonsViewModel, lessonId: String, onBack: () -> Un
                 }
             }
         }
+    }
+}
+
+/** "Challenge 1/3" with a bar that fills as challenges are solved. */
+@Composable
+private fun ChallengeProgress(label: String, done: Int, total: Int) {
+    val fraction by animateFloatAsState(
+        targetValue = if (total == 0) 0f else done.toFloat() / total,
+        animationSpec = tween(400),
+        label = "challengeProgress"
+    )
+    Text(label, color = ink.copy(alpha = 0.8f), style = MaterialTheme.typography.labelLarge)
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(10.dp)
+            .clip(RoundedCornerShape(50))
+            .background(ink.copy(alpha = 0.15f))
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxHeight()
+                .fillMaxWidth(fraction.coerceIn(0f, 1f))
+                .clip(RoundedCornerShape(50))
+                .background(ChessGreen)
+        )
     }
 }

@@ -283,7 +283,7 @@
     <string name="study_mode_learn">Aprendizaje</string>
     <string name="study_mode_review">Repaso</string>
     <string name="study_mode_practice">Práctica</string>
-    <string name="study_learn_prompt">Recuerda esta jugada: hazla con la pieza resaltada</string>
+    <string name="study_learn_prompt">Recuerda esta jugada: mueve la pieza resaltada a la casilla que indica la flecha</string>
     <string name="study_recall_prompt">Te toca: recuerda la jugada de libro</string>
     <string name="study_result_learned">¡Apertura aprendida!</string>
     <string name="study_result_review">Repaso completado</string>
@@ -403,17 +403,11 @@
     <!-- Learn hub and lessons -->
     <string name="learn_title">Aprender</string>
     <string name="learn_menu_subtitle">Lecciones y aperturas</string>
-    <string name="learn_section_lessons">Lecciones</string>
-    <string name="learn_section_openings">Aperturas</string>
-    <string name="lesson_step_of">%1$d de %2$d</string>
-    <string name="lesson_wrong">Casi, inténtalo de nuevo</string>
-    <string name="lesson_step_done">¡Bien hecho!</string>
     <string name="lesson_next">Siguiente</string>
     <string name="lesson_finish">Terminar</string>
     <string name="lesson_complete_title">¡Lección completada!</string>
     <string name="lesson_complete_text">Puedes repetirla cuando quieras.</string>
     <string name="lesson_repeat">Repetir</string>
-    <string name="lesson_back_to_list">Lecciones</string>
     <string name="lesson_king_title">El rey</string>
     <string name="lesson_king_summary">La pieza que hay que proteger</string>
     <string name="lesson_king_1">El rey es la pieza más importante: si queda atrapado, se pierde la partida. Se mueve una casilla en cualquier dirección. Toca el rey para ver adónde puede ir.</string>
@@ -470,4 +464,29 @@
     <string name="lesson_special_3">Coronación: un peón que llega a la última fila se convierte en otra pieza, normalmente en una dama. Mueve el peón a la casilla marcada.</string>
     <string name="lesson_special_summary">Enroque, captura al paso y coronación</string>
     <string name="lesson_special_title">Jugadas especiales</string>
+    <string name="learn_section_play">Aprender a jugar</string>
+    <string name="learn_section_beginner">Principiante</string>
+    <string name="learn_section_intermediate">Intermedio</string>
+    <string name="learn_section_advanced">Avanzado</string>
+    <string name="learn_review_count">Repasar (%1$d)</string>
+    <string name="learn_next_lesson">Siguiente lección</string>
+    <string name="learn_all_lessons_done">Lecciones completadas</string>
+    <string name="lesson_back_to_path">Volver al camino</string>
+    <string name="lesson_challenge">Desafío %1$d/%2$d</string>
+    <string name="lesson_explanation">Explicación</string>
+    <string name="lesson_plus_one">Correcto +1</string>
+    <string name="lesson_react_ok_1">¡Gran jugada!</string>
+    <string name="lesson_react_ok_2">¡Exacto!</string>
+    <string name="lesson_react_ok_3">¡Muy bien!</string>
+    <string name="lesson_react_explore_1">¡Bien! Las piezas vuelven a su sitio para que pruebes otra jugada.</string>
+    <string name="lesson_react_explore_2">¡Buen intento! Mueve la pieza que quieras para ver qué pasa.</string>
+    <string name="lesson_react_wrong">No exactamente. Fíjate en la casilla objetivo e inténtalo de nuevo.</string>
+    <string name="lesson_react_keep_going">¡Has cogido una estrella! Sigue así.</string>
+    <string name="lesson_react_no_star">Ahí no hay estrella. Piensa dónde están las estrellas.</string>
+    <string name="lesson_react_too_many">Demasiados movimientos. Probemos otra vez: hay un camino más corto.</string>
+    <string name="lesson_queen_5">Recoge las dos estrellas en solo dos movimientos.</string>
+    <string name="lesson_knight_4">Recoge las dos estrellas con el caballo en dos movimientos.</string>
+    <string name="lesson_hint_check_run">Apartar el rey también evita el jaque, pero capturar la torre es mejor: ganas una pieza. ¡Captúrala!</string>
+    <string name="lesson_hint_mate_escape">Eso es jaque, pero el rey escapa a g8. Busca un jaque que también cubra g8.</string>
+    <string name="lesson_hint_draw_stalemate">El rey no tiene movimientos, pero no está en jaque: eso es rey ahogado, tablas. ¡Tú quieres el jaque mate!</string>
 </resources>

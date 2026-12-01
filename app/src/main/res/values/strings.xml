@@ -283,7 +283,7 @@
     <string name="study_mode_learn">Learning</string>
     <string name="study_mode_review">Review</string>
     <string name="study_mode_practice">Practice</string>
-    <string name="study_learn_prompt">Remember this move: play it with the highlighted piece</string>
+    <string name="study_learn_prompt">Remember this move: play the highlighted piece to the square the arrow shows</string>
     <string name="study_recall_prompt">Your move — recall the book move</string>
     <string name="study_result_learned">Opening learned!</string>
     <string name="study_result_review">Review complete</string>
@@ -402,17 +402,11 @@
     <!-- Learn hub and lessons -->
     <string name="learn_title">Learn</string>
     <string name="learn_menu_subtitle">Lessons and openings</string>
-    <string name="learn_section_lessons">Lessons</string>
-    <string name="learn_section_openings">Openings</string>
-    <string name="lesson_step_of">%1$d of %2$d</string>
-    <string name="lesson_wrong">Not quite, try again</string>
-    <string name="lesson_step_done">Well done!</string>
     <string name="lesson_next">Next</string>
     <string name="lesson_finish">Finish</string>
     <string name="lesson_complete_title">Lesson complete!</string>
     <string name="lesson_complete_text">You can repeat it whenever you like.</string>
     <string name="lesson_repeat">Repeat</string>
-    <string name="lesson_back_to_list">Lessons</string>
     <string name="lesson_king_title">The king</string>
     <string name="lesson_king_summary">The piece you must protect</string>
     <string name="lesson_king_1">The king is the most important piece: if it is trapped, the game is lost. It moves one square in any direction. Tap the king to see where it can go.</string>
@@ -469,4 +463,29 @@
     <string name="lesson_special_3">Promotion: a pawn that reaches the last row becomes another piece, usually a queen. Move the pawn to the marked square.</string>
     <string name="lesson_special_summary">Castling, en passant and promotion</string>
     <string name="lesson_special_title">Special moves</string>
+    <string name="learn_section_play">Learn to play</string>
+    <string name="learn_section_beginner">Beginner</string>
+    <string name="learn_section_intermediate">Intermediate</string>
+    <string name="learn_section_advanced">Advanced</string>
+    <string name="learn_review_count">Review (%1$d)</string>
+    <string name="learn_next_lesson">Next lesson</string>
+    <string name="learn_all_lessons_done">All lessons done</string>
+    <string name="lesson_back_to_path">Back to the path</string>
+    <string name="lesson_challenge">Challenge %1$d/%2$d</string>
+    <string name="lesson_explanation">Explanation</string>
+    <string name="lesson_plus_one">Correct +1</string>
+    <string name="lesson_react_ok_1">Great move!</string>
+    <string name="lesson_react_ok_2">Exactly!</string>
+    <string name="lesson_react_ok_3">Well done!</string>
+    <string name="lesson_react_explore_1">Nice! The pieces go back so you can try another move.</string>
+    <string name="lesson_react_explore_2">Good try! Move any piece you like to see how it goes.</string>
+    <string name="lesson_react_wrong">Not quite. Look at the target square and try again.</string>
+    <string name="lesson_react_keep_going">You got a star! Keep going.</string>
+    <string name="lesson_react_no_star">No star there. Think about where the stars are.</string>
+    <string name="lesson_react_too_many">Too many moves. Let\'s try again: there is a shorter way.</string>
+    <string name="lesson_queen_5">Collect both stars in just two moves.</string>
+    <string name="lesson_knight_4">Collect both stars with the knight in two moves.</string>
+    <string name="lesson_hint_check_run">Moving the king away also escapes the check, but capturing the rook is better: you win a piece. Take it!</string>
+    <string name="lesson_hint_mate_escape">That is check, but the king slips away to g8. Find a check that also covers g8.</string>
+    <string name="lesson_hint_draw_stalemate">The king has no moves, but it is not in check: that is stalemate, a draw. You want checkmate!</string>
 </resources>
