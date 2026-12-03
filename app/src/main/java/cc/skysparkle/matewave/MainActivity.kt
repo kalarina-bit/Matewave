@@ -64,6 +64,7 @@ class MainActivity : ComponentActivity() {
 
         enableHighRefreshRate()
         SoundManager.init(this)
+        if (savedInstanceState == null) cc.skysparkle.matewave.RatePrompt.countLaunch(this)
 
         val appContext = applicationContext
         cc.skysparkle.matewave.settings.PieceSetState.load(this)
@@ -198,6 +199,7 @@ private fun AppNavHost() {
                 onAccountClick = { navController.navigate("account") },
                 onFriendsClick = { navController.navigate("friends") }
             )
+            cc.skysparkle.matewave.ui.components.RatePromptHost()
         }
 
         composable("settings") {

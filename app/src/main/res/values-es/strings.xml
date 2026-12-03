@@ -399,4 +399,10 @@
     <string name="guide_level_hint">Podrás cambiar tu nombre más tarde en tu perfil.</string>
     <string name="guide_show">Mostrar la guía</string>
     <string name="guide_show_subtitle">Un recorrido rápido por la aplicación</string>
+    <!-- Asking Google Play users for a rating -->
+    <string name="rate_title">¿Te gusta %1$s?</string>
+    <string name="rate_text">Si la aplicación te resulta útil, valórala en Google Play. Solo lleva un minuto y ayuda a que otras personas la encuentren.</string>
+    <string name="rate_now">Valorar</string>
+    <string name="rate_later">Más tarde</string>
+    <string name="rate_never">No, gracias</string>
 </resources>
