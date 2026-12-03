@@ -22,6 +22,7 @@ import cc.skysparkle.matewave.engine.Board
 import cc.skysparkle.matewave.engine.PieceColor
 import cc.skysparkle.matewave.openings.OpeningBook
 import cc.skysparkle.matewave.ui.components.ButtonIcon
+import cc.skysparkle.matewave.ui.components.BoardArrow
 import cc.skysparkle.matewave.ui.components.ChessBoardView
 import cc.skysparkle.matewave.ui.components.GlassButton
 import cc.skysparkle.matewave.ui.components.GlassCard
@@ -75,6 +76,16 @@ fun OpeningTrainerScreen(viewModel: OpeningStudyViewModel, onBack: () -> Unit) {
             MovesBar(sans = sans, startBoard = startBoard, opening = opening)
         },
         board = { boardModifier ->
+            val learnArrows = remember(state.mode, state.phase, state.ply, course) {
+                val target = course.moves.getOrNull(state.ply)
+                if (state.mode == SessionMode.LEARN && target != null &&
+                    (state.phase == TrainerPhase.YOUR_MOVE || state.phase == TrainerPhase.WRONG)
+                ) {
+                    listOf(BoardArrow(target.from, target.to, ChessGreen))
+                } else {
+                    emptyList()
+                }
+            }
             ChessBoardView(
                 modifier = boardModifier,
                 board = state.board,
@@ -85,6 +96,8 @@ fun OpeningTrainerScreen(viewModel: OpeningStudyViewModel, onBack: () -> Unit) {
                 onSquareClick = { viewModel.onSquareClick(it) },
                 lastMove = state.lastMove,
                 hintSquare = state.hintSquare,
+                // While learning a move, show where the highlighted piece has to go.
+                arrows = learnArrows,
                 interactionEnabled = state.phase == TrainerPhase.YOUR_MOVE || state.phase == TrainerPhase.WRONG
             )
         }

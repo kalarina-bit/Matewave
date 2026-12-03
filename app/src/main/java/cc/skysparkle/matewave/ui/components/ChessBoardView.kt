@@ -28,6 +28,8 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -49,7 +51,12 @@ import cc.skysparkle.matewave.ui.theme.HighlightCheck
 import cc.skysparkle.matewave.ui.theme.HighlightHint
 import cc.skysparkle.matewave.ui.theme.HighlightLastMove
 import cc.skysparkle.matewave.ui.theme.HighlightMove
+import kotlin.math.PI
+import kotlin.math.atan2
+import kotlin.math.cos
 import kotlin.math.floor
+import kotlin.math.hypot
+import kotlin.math.sin
 import kotlin.math.roundToInt
 
 /** The twelve pictures of the chosen piece set, decoded once and shared by the board and the other piece views. */
@@ -93,13 +100,24 @@ fun ChessBoardView(
     flashSquare: Int? = null,
     flashColor: Color = Color.Transparent,
     /** Overrides the last-move setting; null follows it. */
-    highlightLastMove: Boolean? = null
+    highlightLastMove: Boolean? = null,
+    /** Squares marked with a ring as the place to reach (lessons). */
+    goalSquares: Set<Int> = emptySet(),
+    /** Overrides the coordinates setting; null follows it. */
+    coordinates: Boolean? = null,
+    /** Arrows drawn over the pieces, e.g. to explain a wrong move (lessons). */
+    arrows: List<BoardArrow> = emptyList(),
+    /** A short text such as "+1" that floats up from a square; [popupProgress] runs 0..1. */
+    popupSquare: Int? = null,
+    popupText: String? = null,
+    popupProgress: Float = 0f
 ) {
     val context = LocalContext.current
     // Read once: the appearance changes only in settings, while no board is on screen.
     val appearance = remember { BoardAppearance(context) }
     val theme = remember { appearance.theme }
-    val showCoords = remember { appearance.showCoordinates }
+    val coordsSetting = remember { appearance.showCoordinates }
+    val showCoords = coordinates ?: coordsSetting
     val lastMoveSetting = remember { appearance.showLastMove }
     val showLastMove = highlightLastMove ?: lastMoveSetting
     val showCheck = remember { appearance.showCheckHighlight }
@@ -113,8 +131,17 @@ fun ChessBoardView(
         mask
     }
 
+    val goalMask = remember(goalSquares) {
+        var mask = 0L
+        for (sq in goalSquares) mask = mask or (1L shl sq)
+        mask
+    }
+
     val coordPaint = remember {
         Paint().apply { isAntiAlias = true; typeface = Typeface.DEFAULT_BOLD }
+    }
+    val popupPaint = remember {
+        Paint().apply { isAntiAlias = true; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER }
     }
 
     val currentOnSquareClick by rememberUpdatedState(onSquareClick)
@@ -210,6 +237,7 @@ fun ChessBoardView(
                 val liftedSize = pieceSize * LIFT_SCALE
                 val liftedDst = IntSize(liftedSize.roundToInt(), liftedSize.roundToInt())
                 val hoverStroke = Stroke(width = cell * 0.07f)
+                val goalStroke = Stroke(width = cell * 0.08f)
                 onDrawBehind {
                     val lastFrom = if (showLastMove) (lastMove?.from ?: -1) else -1
                     val lastTo = if (showLastMove) (lastMove?.to ?: -1) else -1
@@ -258,6 +286,15 @@ fun ChessBoardView(
                                         Offset(col * cell + cell * 0.10f, row * cell + cell * 0.22f),
                                         cell, labelColor, coordPaint
                                     )
+                                }
+                            }
+                            if (((goalMask shr sqIndex) and 1L) != 0L) {
+                                val centre = Offset(col * cell + cell / 2, row * cell + cell / 2)
+                                if (board.pieceAt(sqIndex) == null) {
+                                    // An empty goal square holds a star to collect.
+                                    drawStar(centre, cell * 0.34f, StarGold)
+                                } else {
+                                    drawCircle(color = GoalRing, radius = cell * 0.36f, center = centre, style = goalStroke)
                                 }
                             }
                             if ((targetMask shr sqIndex) and 1L != 0L) {
@@ -354,6 +391,26 @@ fun ChessBoardView(
                             )
                         }
                     }
+
+                    fun centreOf(sq: Int): Offset {
+                        val r = sq / 8
+                        val f = sq % 8
+                        val rr = if (flipped) r else 7 - r
+                        val cc = if (flipped) 7 - f else f
+                        return Offset(cc * cell + cell / 2f, rr * cell + cell / 2f)
+                    }
+                    for (arrow in arrows) {
+                        drawArrow(centreOf(arrow.from), centreOf(arrow.to), arrow.color, cell)
+                    }
+                    if (popupSquare != null && popupText != null && popupProgress in 0f..1f) {
+                        val c = centreOf(popupSquare)
+                        val alpha = (1f - popupProgress).coerceIn(0f, 1f)
+                        popupPaint.textSize = cell * 0.42f
+                        popupPaint.color = PopupGreen.copy(alpha = alpha).toArgb()
+                        drawContext.canvas.nativeCanvas.drawText(
+                            popupText, c.x, c.y - cell * (0.3f + 0.6f * popupProgress), popupPaint
+                        )
+                    }
                 }
             }
     )
@@ -428,6 +485,49 @@ private class PieceMotion {
 }
 
 private const val MAX_ANIMATED_CHANGES = 8
+private val GoalRing = Color(0xFF3DDC84)
+private val StarGold = Color(0xFFFFC83D)
+private val PopupGreen = Color(0xFF3DDC84)
+
+/** A line between two square centres with a head at the end. */
+data class BoardArrow(val from: Int, val to: Int, val color: Color)
+
+private fun DrawScope.drawStar(center: Offset, radius: Float, color: Color) {
+    val path = Path()
+    for (i in 0 until 10) {
+        val r = if (i % 2 == 0) radius else radius * 0.45f
+        val angle = -PI / 2 + i * PI / 5
+        val x = center.x + (r * cos(angle)).toFloat()
+        val y = center.y + (r * sin(angle)).toFloat()
+        if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+    }
+    path.close()
+    drawPath(path, color)
+    drawPath(path, Color.Black.copy(alpha = 0.25f), style = Stroke(width = radius * 0.08f))
+}
+
+private fun DrawScope.drawArrow(from: Offset, to: Offset, color: Color, cell: Float) {
+    val dx = to.x - from.x
+    val dy = to.y - from.y
+    val length = hypot(dx, dy)
+    if (length < 1f) return
+    val width = cell * 0.13f
+    val head = cell * 0.36f
+    val angle = atan2(dy, dx)
+    val ux = dx / length
+    val uy = dy / length
+    val start = Offset(from.x + ux * cell * 0.25f, from.y + uy * cell * 0.25f)
+    val neck = Offset(to.x - ux * head * 0.8f, to.y - uy * head * 0.8f)
+    drawLine(color.copy(alpha = 0.85f), start, neck, strokeWidth = width, cap = StrokeCap.Round)
+    val tip = Offset(to.x - ux * cell * 0.05f, to.y - uy * cell * 0.05f)
+    val path = Path().apply {
+        moveTo(tip.x, tip.y)
+        lineTo(tip.x - head * cos(angle - 0.5f).toFloat(), tip.y - head * sin(angle - 0.5f).toFloat())
+        lineTo(tip.x - head * cos(angle + 0.5f).toFloat(), tip.y - head * sin(angle + 0.5f).toFloat())
+        close()
+    }
+    drawPath(path, color.copy(alpha = 0.85f))
+}
 
 private fun squareAt(x: Float, y: Float, boardPx: Float, flipped: Boolean): Int {
     if (x < 0f || y < 0f || x >= boardPx || y >= boardPx) return -1

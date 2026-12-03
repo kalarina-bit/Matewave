@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
@@ -128,13 +129,15 @@ fun GlassScaffold(
     bottomBar: (@Composable () -> Unit)? = null,
     /** Replaces the plain title, e.g. with the opening name and its status badge. */
     titleContent: (@Composable RowScope.() -> Unit)? = null,
+    /** Lets the caller scroll the content, e.g. to the current tile of the learning path. */
+    scrollState: ScrollState? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
     Box(modifier = Modifier.fillMaxSize().horizontalSafePadding(), contentAlignment = Alignment.TopCenter) {
         Column(modifier = Modifier.fillMaxSize().widthIn(max = TabletMaxContentWidth)) {
             ScaffoldTopBar(title, onBack, actions, titleContent)
 
-            val scrollState = rememberScrollState()
+            val scrollState = scrollState ?: rememberScrollState()
 
             val contentModifier = Modifier
                 .fillMaxWidth()

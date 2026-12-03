@@ -184,11 +184,11 @@ fun MainMenuScreen(
                     val due = study.dueCards > 0
                     LearnCard(
                         iconRes = if (due) R.drawable.ic_review else R.drawable.ic_study,
-                        title = stringResource(if (due) R.string.study_review_title else R.string.study_title),
+                        title = stringResource(if (due) R.string.study_review_title else R.string.learn_title),
                         subtitle = if (due) {
                             stringResource(R.string.study_review_summary, study.dueCards, study.dueCourses)
                         } else {
-                            stringResource(R.string.study_menu_subtitle)
+                            stringResource(R.string.learn_menu_subtitle)
                         },
                         highlighted = due,
                         modifier = Modifier.weight(1f),
