@@ -40,14 +40,14 @@ enum class AppStyle(val titleRes: Int) {
     }
 }
 
+// Graphite with white, like the black and white knight logo
 private val MatewavePalette = AppPalette(
-    accent = Color(0xFF35E07E),
-    action = Color(0xFFE3F84B),
-    onAccent = Color(0xFF0B1610),
-    background = Color(0xFF0C0F0E),
-    surface1 = Color(0xFF161B19),
-    surface2 = Color(0xFF1F2623),
-    greenBackdrop = true
+    accent = Color(0xFFEDEDF0),
+    action = Color(0xFFFFFFFF),
+    onAccent = Color(0xFF0A0A0B),
+    background = Color(0xFF0A0A0B),
+    surface1 = Color(0xFF161618),
+    surface2 = Color(0xFF1F1F22)
 )
 
 private val LavenderPalette = AppPalette(

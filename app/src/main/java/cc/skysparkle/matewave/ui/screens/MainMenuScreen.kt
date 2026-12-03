@@ -112,13 +112,14 @@ fun MainMenuScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(
-                    modifier = Modifier.size(44.dp).clip(CircleShape).background(ChessGreen),
+                    modifier = Modifier.size(44.dp).clip(CircleShape).background(Surface2),
                     contentAlignment = Alignment.Center
                 ) {
+                    // The logo is white, so it sits on a dark circle in every style
                     Image(
                         painter = painterResource(R.drawable.logo_knight),
                         contentDescription = null,
-                        modifier = Modifier.size(width = 20.dp, height = 29.dp)
+                        modifier = Modifier.size(width = 22.dp, height = 29.dp)
                     )
                 }
                 Spacer(Modifier.width(10.dp))
