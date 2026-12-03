@@ -2,6 +2,10 @@ package cc.skysparkle.matewave.ui.screens
 
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -62,6 +66,14 @@ private fun sectionColor(section: LearnSection): Color = when (section) {
     LearnSection.ADVANCED -> Color(0xFFB36BFF)
 }
 
+/** The decorative piece beside each section header, growing in strength with the level. */
+private fun sectionPiece(section: LearnSection): Int = when (section) {
+    LearnSection.PLAY -> R.drawable.path_piece_pawn
+    LearnSection.BEGINNER -> R.drawable.path_piece_knight
+    LearnSection.INTERMEDIATE -> R.drawable.path_piece_rook
+    LearnSection.ADVANCED -> R.drawable.path_piece_queen
+}
+
 private fun sectionTitle(section: LearnSection): Int = when (section) {
     LearnSection.PLAY -> R.string.learn_section_play
     LearnSection.BEGINNER -> R.string.learn_section_beginner
@@ -102,94 +114,103 @@ fun LearnScreen(
 
     val lockedToast = stringResource(R.string.study_locked_toast, overview.learning?.course?.name.orEmpty())
 
-    GlassScaffold(
-        title = stringResource(R.string.learn_title),
-        onBack = onBack,
-        scrollState = scroll,
-        bottomBar = {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                // When reviews are waiting, Review is the main button so spaced repetition is not forgotten.
-                val reviewButton: @Composable (Boolean) -> Unit = { main ->
-                    val action: () -> Unit = { if (studyViewModel.reviewNext()) onOpenTrainer() }
-                    val label = if (due > 0) stringResource(R.string.learn_review_count, due) else stringResource(R.string.study_review_button)
-                    if (main) {
-                        GlassButton(onClick = action, modifier = Modifier.weight(1f)) {
-                            ButtonIcon(R.drawable.ic_review)
-                            Text(label, maxLines = 1, style = MaterialTheme.typography.titleMedium)
-                        }
-                    } else {
-                        GlassOutlinedButton(onClick = action, enabled = due > 0, modifier = Modifier.weight(1f)) {
-                            ButtonIcon(R.drawable.ic_review, tint = ink)
-                            Text(label, color = ink, maxLines = 1, style = MaterialTheme.typography.titleMedium)
-                        }
-                    }
-                }
-                val lessonButton: @Composable (Boolean) -> Unit = { main ->
-                    val action: () -> Unit = { nextLesson?.let { onOpenLesson(it.id) } }
-                    val label = stringResource(if (nextLesson != null) R.string.learn_next_lesson else R.string.learn_all_lessons_done)
-                    if (main) {
-                        GlassButton(onClick = action, enabled = nextLesson != null, modifier = Modifier.weight(1f)) {
-                            ButtonIcon(R.drawable.ic_next)
-                            Text(label, maxLines = 1, style = MaterialTheme.typography.titleMedium)
-                        }
-                    } else {
-                        GlassOutlinedButton(onClick = action, enabled = nextLesson != null, modifier = Modifier.weight(1f)) {
-                            ButtonIcon(R.drawable.ic_next, tint = ink)
-                            Text(label, color = ink, maxLines = 1, style = MaterialTheme.typography.titleMedium)
-                        }
-                    }
-                }
-                if (due > 0) {
-                    reviewButton(true)
-                    lessonButton(false)
-                } else {
-                    lessonButton(true)
-                    reviewButton(false)
-                }
-            }
-        }
-    ) {
-        var lastSection: LearnSection? = null
-        var column = 0
-        nodes.forEach { node ->
-            if (node.section != lastSection) {
-                lastSection = node.section
-                column = 0
-                SectionBanner(node.section)
-            }
-            val isCurrent = node.state == NodeState.CURRENT
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .then(
-                        if (isCurrent) Modifier.onGloballyPositioned { currentY = it.positionInParent().y.toInt() } else Modifier
-                    ),
-                contentAlignment = when (column % 4) {
-                    1 -> Alignment.CenterEnd
-                    3 -> Alignment.CenterStart
-                    else -> Alignment.Center
-                }
-            ) {
-                PathTile(
-                    node = node,
-                    onClick = {
-                        when (node) {
-                            is LessonNode -> onOpenLesson(node.lesson.id)
-                            is OpeningNode -> {
-                                if (studyViewModel.open(node.info.course)) {
-                                    onOpenTrainer()
-                                } else {
-                                    Toast.makeText(context, lockedToast, Toast.LENGTH_SHORT).show()
-                                }
+    Box(Modifier.fillMaxSize()) {
+        // The diamond pattern behind the whole path
+        Image(
+            painter = painterResource(R.drawable.learn_path_background),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize()
+        )
+        GlassScaffold(
+            title = stringResource(R.string.learn_title),
+            onBack = onBack,
+            scrollState = scroll,
+            bottomBar = {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    // When reviews are waiting, Review is the main button so spaced repetition is not forgotten.
+                    val reviewButton: @Composable (Boolean) -> Unit = { main ->
+                        val action: () -> Unit = { if (studyViewModel.reviewNext()) onOpenTrainer() }
+                        val label = if (due > 0) stringResource(R.string.learn_review_count, due) else stringResource(R.string.study_review_button)
+                        if (main) {
+                            GlassButton(onClick = action, modifier = Modifier.weight(1f)) {
+                                ButtonIcon(R.drawable.ic_review)
+                                Text(label, maxLines = 1, style = MaterialTheme.typography.titleMedium)
+                            }
+                        } else {
+                            GlassOutlinedButton(onClick = action, enabled = due > 0, modifier = Modifier.weight(1f)) {
+                                ButtonIcon(R.drawable.ic_review, tint = ink)
+                                Text(label, color = ink, maxLines = 1, style = MaterialTheme.typography.titleMedium)
                             }
                         }
                     }
-                )
+                    val lessonButton: @Composable (Boolean) -> Unit = { main ->
+                        val action: () -> Unit = { nextLesson?.let { onOpenLesson(it.id) } }
+                        val label = stringResource(if (nextLesson != null) R.string.learn_next_lesson else R.string.learn_all_lessons_done)
+                        if (main) {
+                            GlassButton(onClick = action, enabled = nextLesson != null, modifier = Modifier.weight(1f)) {
+                                ButtonIcon(R.drawable.ic_next)
+                                Text(label, maxLines = 1, style = MaterialTheme.typography.titleMedium)
+                            }
+                        } else {
+                            GlassOutlinedButton(onClick = action, enabled = nextLesson != null, modifier = Modifier.weight(1f)) {
+                                ButtonIcon(R.drawable.ic_next, tint = ink)
+                                Text(label, color = ink, maxLines = 1, style = MaterialTheme.typography.titleMedium)
+                            }
+                        }
+                    }
+                    if (due > 0) {
+                        reviewButton(true)
+                        lessonButton(false)
+                    } else {
+                        lessonButton(true)
+                        reviewButton(false)
+                    }
+                }
             }
-            column++
+        ) {
+            var lastSection: LearnSection? = null
+            var column = 0
+            nodes.forEach { node ->
+                if (node.section != lastSection) {
+                    lastSection = node.section
+                    column = 0
+                    SectionBanner(node.section)
+                }
+                val isCurrent = node.state == NodeState.CURRENT
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .then(
+                            if (isCurrent) Modifier.onGloballyPositioned { currentY = it.positionInParent().y.toInt() } else Modifier
+                        ),
+                    contentAlignment = when (column % 4) {
+                        1 -> Alignment.CenterEnd
+                        3 -> Alignment.CenterStart
+                        else -> Alignment.Center
+                    }
+                ) {
+                    PathTile(
+                        node = node,
+                        onClick = {
+                            when (node) {
+                                is LessonNode -> onOpenLesson(node.lesson.id)
+                                is OpeningNode -> {
+                                    if (studyViewModel.open(node.info.course)) {
+                                        onOpenTrainer()
+                                    } else {
+                                        Toast.makeText(context, lockedToast, Toast.LENGTH_SHORT).show()
+                                    }
+                                }
+                            }
+                        }
+                    )
+                }
+                column++
+            }
         }
     }
 }
@@ -197,15 +218,26 @@ fun LearnScreen(
 @Composable
 private fun SectionBanner(section: LearnSection) {
     val color = sectionColor(section)
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = 10.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .background(color)
-            .padding(horizontal = 16.dp, vertical = 12.dp)
-    ) {
-        Text(stringResource(sectionTitle(section)), color = OnAccent, style = MaterialTheme.typography.titleMedium)
+    Box(modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(16.dp))
+                .background(color)
+                .padding(start = 16.dp, end = 84.dp, top = 12.dp, bottom = 12.dp)
+        ) {
+            Text(stringResource(sectionTitle(section)), color = OnAccent, style = MaterialTheme.typography.titleMedium)
+        }
+        // The piece stands on the banner and rises above it
+        Image(
+            painter = painterResource(sectionPiece(section)),
+            contentDescription = null,
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(end = 10.dp)
+                .size(72.dp)
+        )
     }
 }
 
