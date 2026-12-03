@@ -8,7 +8,7 @@ import android.net.Uri
 object AppLinks {
     const val REPOSITORY = "https://github.com/kalarina-bit/Matewave"
     const val REPOSITORY_LABEL = "github.com/kalarina-bit/Matewave"
-    const val DONATE = "https://ko-fi.com/skysparkle"
+    const val DONATE = "https://buy.stripe.com/00wcN48ak8ZHgdIghof7i00"
     const val PRIVACY_POLICY = "https://skysparkle.cc/privacy?lang=en"
 
     /** Opens a link in the browser; does nothing if no app can open it. */
