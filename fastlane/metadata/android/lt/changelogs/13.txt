@@ -1,0 +1,6 @@
+• Mokymosi kelias: pamokos pradedantiesiems su mokytoju, užduotimis ir patarimais, po to debiutai pagal lygį (ačiū, nicarao-dev)
+• Naujas žirgo logotipas ir grafito stilius pagal nutylėjimą
+• Pagal nutylėjimą cburnett figūros; figūros slysta kaip Lichess
+• Jokio garso tik pasirinkus figūrą; kortelė „Greitas žaidimas“ pašalinta
+• Aukos dabar per Stripe
+• Google Play versija gali vieną kartą paprašyti įvertinimo

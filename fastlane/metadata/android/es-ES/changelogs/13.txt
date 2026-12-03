@@ -1,0 +1,6 @@
+• Ruta de aprendizaje: lecciones para principiantes con profesor, retos y pistas, y después aperturas por nivel (gracias, nicarao-dev)
+• Nuevo logo del caballo y estilo grafito por defecto
+• Piezas cburnett por defecto; las piezas se deslizan como en Lichess
+• Sin sonido al solo seleccionar una pieza; se quita la tarjeta Partida rápida
+• Las donaciones ahora van por Stripe
+• La versión de Google Play puede pedir una valoración una vez

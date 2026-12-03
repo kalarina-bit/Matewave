@@ -1,0 +1,6 @@
+• Lernpfad: Anfängerlektionen mit Lehrer, Aufgaben und Hinweisen, danach Eröffnungen nach Stufe (danke, nicarao-dev)
+• Neues Springer-Logo und Graphit als Standardstil
+• Standardmäßig cburnett-Figuren; Figuren gleiten wie bei Lichess
+• Kein Ton mehr beim bloßen Auswählen; die Karte „Schnelles Spiel“ entfällt
+• Spenden laufen jetzt über Stripe
+• Die Google-Play-Version bittet eventuell einmal um eine Bewertung

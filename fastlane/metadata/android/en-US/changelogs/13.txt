@@ -1,0 +1,6 @@
+• Learning path: beginner lessons with a teacher, challenges and hints, then openings by level (thanks, nicarao-dev)
+• New knight logo and a graphite default style
+• cburnett pieces by default; pieces slide like on Lichess
+• No sound when you only select a piece; the Quick game card is gone
+• Donations now go through Stripe
+• Google Play installs may ask once for a rating
