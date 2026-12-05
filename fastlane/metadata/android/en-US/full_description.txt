@@ -1,4 +1,4 @@
-<p>Matewave is a free chess app that works fully offline. Play the computer, solve puzzles at your level, learn openings step by step, or play a friend sitting next to you. No account, no ads, no online matchmaking — just chess.</p>
+<p>Matewave is a free chess app that works fully offline. Play the computer, solve puzzles at your level, learn openings step by step, or play a friend sitting next to you. No account, no ads, no online matchmaking — just chess. If you like, watch live games and tournaments from Lichess right on the home screen.</p>
 
 <p><b>♟️ Play against the AI</b></p>
 <ul>
@@ -31,7 +31,8 @@
 <p><b>🎷 And a little more</b></p>
 <ul>
 <li>Optional jazz radio while you play.</li>
-<li>Dark design with five piece sets to choose from.</li>
+<li>Dark design with ten piece sets, most of them earned on the learning path.</li>
+<li>Two players on one phone, with a clock.</li>
 <li>English, Spanish, Lithuanian, Russian, German, Japanese and Chinese.</li>
 <li>Free and open source (GPL-3.0-or-later).</li>
 </ul>

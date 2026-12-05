@@ -99,6 +99,10 @@ private val DATA = listOf(
     LicenseEntry(
         "lichess-org/chess-openings", "Lichess contributors", null, "CC0 1.0",
         "https://github.com/lichess-org/chess-openings", R.string.licenses_note_openings
+    ),
+    LicenseEntry(
+        "Lichess API", "Lichess", null, "Public API",
+        "https://lichess.org/api", R.string.licenses_note_lichess_api
     )
 )
 
@@ -110,10 +114,6 @@ private val ASSETS = listOf(
     LicenseEntry(
         "Vector Chess Pieces", "RhosGFX", null, "CC0 1.0",
         "https://rhosgfx.itch.io/vector-chess-pieces", R.string.licenses_note_pieces
-    ),
-    LicenseEntry(
-        "cburnett chess pieces", "Colin M.L. Burnett", null, "GPL-2.0-or-later",
-        "https://github.com/lichess-org/lila/tree/master/public/piece/cburnett", R.string.licenses_note_pieces_cburnett
     ),
     LicenseEntry(
         "Unbounded", "The Unbounded Project Authors", null, OFL,

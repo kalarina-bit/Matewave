@@ -31,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -106,12 +107,15 @@ fun AppearanceScreen(onBack: () -> Unit) {
             style = MaterialTheme.typography.titleMedium
         )
 
+        val stepsDone = cc.skysparkle.matewave.settings.PieceSetRewards.stepsDone
         PieceSet.entries.forEach { candidate ->
+            val unlocked = cc.skysparkle.matewave.settings.PieceSetRewards.isUnlocked(candidate)
             GlassCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = 4.dp)
-                    .clickable {
+                    .alpha(if (unlocked) 1f else 0.55f)
+                    .clickable(enabled = unlocked) {
                         PieceSetState.select(context, candidate)
                         // Decode the pictures now, so the next board opens without a pause.
                         val appContext = context.applicationContext
@@ -122,13 +126,25 @@ fun AppearanceScreen(onBack: () -> Unit) {
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     PieceSetPreview(candidate, theme)
-                    Text(
-                        stringResource(candidate.titleRes),
-                        color = ink,
-                        style = MaterialTheme.typography.bodyLarge,
-                        modifier = Modifier.weight(1f)
-                    )
-                    if (candidate == PieceSetState.current) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            stringResource(candidate.titleRes),
+                            color = ink,
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                        if (!unlocked) {
+                            Text(
+                                stringResource(R.string.piece_set_locked, candidate.stepsToUnlock, stepsDone),
+                                color = ink.copy(alpha = 0.7f),
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                    }
+                    if (!unlocked) {
+                        cc.skysparkle.matewave.ui.components.AppIcon(
+                            R.drawable.ic_encrypted, size = 20.dp, tint = ink.copy(alpha = 0.7f)
+                        )
+                    } else if (candidate == PieceSetState.current) {
                         cc.skysparkle.matewave.ui.components.AppIcon(
                             R.drawable.ic_check_box, size = 20.dp, tint = cc.skysparkle.matewave.ui.theme.ChessGreen
                         )

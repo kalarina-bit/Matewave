@@ -56,7 +56,8 @@ import kotlinx.coroutines.withContext
 
 enum class HandshakeState { DISCONNECTED, TRANSPORT_CONNECTED, AUTHENTICATING, PLAYING }
 
-enum class GameMode { VS_AI, PUZZLE, VS_PLAYER_NETWORK }
+/** LOCAL: two players taking turns on this device. */
+enum class GameMode { VS_AI, PUZZLE, VS_PLAYER_NETWORK, LOCAL }
 
 data class GameUiState(
     val board: Board = Board.startPosition(),
@@ -171,6 +172,7 @@ class GameViewModel : ViewModel() {
 
     private var lastVsAiSettings: Triple<AiDifficulty, PieceColor, TimeControl>? = null
     private var lastVsAiRandomColor = false
+    private var lastLocalTime: TimeControl? = null
     private var aiJob: Job? = null
 
     private var lastNetworkTimeControl: TimeControl? = null
@@ -329,7 +331,8 @@ class GameViewModel : ViewModel() {
         if (state.status != GameStatus.ONGOING) return
         if (state.pendingPromotion != null) return
         if (state.mode == GameMode.PUZZLE && (!state.puzzleStarted || state.puzzleAutoMoving)) return
-        if (state.board.sideToMove != state.myColor) return
+        // On one phone both sides are played here; otherwise only my own side.
+        if (state.mode != GameMode.LOCAL && state.board.sideToMove != state.myColor) return
         if (state.mode == GameMode.VS_PLAYER_NETWORK && !canSendGameMessages()) return
 
         val selected = state.selectedSquare
@@ -421,6 +424,8 @@ class GameViewModel : ViewModel() {
                 }
             }
             GameMode.PUZZLE -> handlePuzzleMove(move, state, status)
+            // A game between two people on one phone changes no rating or statistics.
+            GameMode.LOCAL -> Unit
             GameMode.VS_PLAYER_NETWORK -> {
                 if (sendToNetwork) {
                     val remaining = clock?.state?.value?.let {
@@ -527,6 +532,38 @@ class GameViewModel : ViewModel() {
             if (now.board !== boardAtStart || now.mode != GameMode.VS_AI || now.status != GameStatus.ONGOING) return@launch
             if (move != null) makeMove(move)
         }
+    }
+
+    // endregion
+
+    // region Two players on one phone
+
+    fun startLocal(timeControl: TimeControl) {
+        cancelAi()
+        val start = Board.startPosition()
+        resetHistory(start)
+        lastLocalTime = timeControl
+        _clockState.value = null
+        _uiState.value = GameUiState(
+            board = start,
+            startBoard = start,
+            mode = GameMode.LOCAL,
+            myColor = PieceColor.WHITE,
+            gameStarted = true
+        )
+        setupClock(timeControl)
+    }
+
+    fun rematchLocal() {
+        startLocal(lastLocalTime ?: return)
+    }
+
+    /** Both players agree to a draw at the board. */
+    fun agreeLocalDraw() {
+        val state = _uiState.value
+        if (state.mode != GameMode.LOCAL || state.status != GameStatus.ONGOING) return
+        clock?.stop()
+        _uiState.value = state.copy(status = GameStatus.DRAW_AGREEMENT)
     }
 
     // endregion
@@ -1319,7 +1356,9 @@ class GameViewModel : ViewModel() {
         val state = _uiState.value
         if (state.status != GameStatus.ONGOING) return
         clock?.stop()
-        _uiState.value = state.copy(status = GameStatus.RESIGNATION, resignedSide = state.myColor)
+        // On one phone the side to move gives up.
+        val resigned = if (state.mode == GameMode.LOCAL) state.board.sideToMove else state.myColor
+        _uiState.value = state.copy(status = GameStatus.RESIGNATION, resignedSide = resigned)
         when (state.mode) {
             GameMode.VS_PLAYER_NETWORK -> {
                 sendGameMessage(GameMessage.ResignMsg(state.myColor == PieceColor.WHITE, networkGameId))
@@ -1330,7 +1369,7 @@ class GameViewModel : ViewModel() {
                 recordAiResult(state.aiDifficulty, 0.0)
                 clearSavedGame()
             }
-            GameMode.PUZZLE -> Unit
+            GameMode.PUZZLE, GameMode.LOCAL -> Unit
         }
     }
 
@@ -1575,6 +1614,13 @@ class GameViewModel : ViewModel() {
                 }
                 recordAiResult(current.aiDifficulty, result)
                 clearSavedGame()
+                _uiState.value = current.copy(
+                    status = if (draw) GameStatus.TIMEOUT_DRAW else GameStatus.TIMEOUT,
+                    timedOutSide = flag
+                )
+            }
+            GameMode.LOCAL -> {
+                val draw = !ChessEngine.canMate(current.board, flag.opposite())
                 _uiState.value = current.copy(
                     status = if (draw) GameStatus.TIMEOUT_DRAW else GameStatus.TIMEOUT,
                     timedOutSide = flag

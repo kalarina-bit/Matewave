@@ -88,7 +88,9 @@ fun MainMenuScreen(
     onVsPlayerClick: () -> Unit,
     onSettingsClick: () -> Unit,
     onAccountClick: () -> Unit,
-    onFriendsClick: () -> Unit
+    onFriendsClick: () -> Unit,
+    onWatchLive: () -> Unit,
+    onOpenBroadcast: (cc.skysparkle.matewave.lichess.BroadcastSummary) -> Unit
 ) {
     val context = LocalContext.current
     val resumable by viewModel.resumable.collectAsState()
@@ -128,11 +130,12 @@ fun MainMenuScreen(
                     maxLines = 1
                 )
                 Spacer(Modifier.weight(1f))
-                // The rating is always in sight.
+                // The rating is always in sight; a tap opens the statistics.
                 Row(
                     modifier = Modifier
                         .clip(RoundedCornerShape(50))
                         .background(Surface2)
+                        .clickable { showStats = true }
                         .padding(start = 10.dp, end = 14.dp, top = 8.dp, bottom = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -204,7 +207,7 @@ fun MainMenuScreen(
                     )
                 }
 
-                ProgressPanel(elo = profile.elo, onClick = { showStats = true })
+                LichessLiveSection(onWatch = onWatchLive, onOpenBroadcast = onOpenBroadcast)
                 Spacer(Modifier.height(4.dp))
             }
 
@@ -239,25 +242,15 @@ private fun Hero() {
         in 18..22 -> stringResource(R.string.greeting_evening)
         else -> stringResource(R.string.greeting_night)
     }
-    Box(modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
-        Column(modifier = Modifier.padding(end = 76.dp)) {
-            Text("$greeting 👋", color = ink.copy(alpha = 0.6f), style = MaterialTheme.typography.bodyLarge)
-            Spacer(Modifier.height(2.dp))
-            Text(
-                stringResource(R.string.home_hero),
-                color = ink,
-                style = HeroTextStyle,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-        Image(
-            painter = painterResource(PieceSetState.current.res(PieceType.KNIGHT, PieceColor.WHITE)),
-            contentDescription = null,
-            modifier = Modifier
-                .align(Alignment.CenterEnd)
-                .size(88.dp)
-                .rotate(-14f)
+    Column(modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
+        Text("$greeting 👋", color = ink.copy(alpha = 0.6f), style = MaterialTheme.typography.bodyLarge)
+        Spacer(Modifier.height(2.dp))
+        Text(
+            stringResource(R.string.home_hero),
+            color = ink,
+            style = HeroTextStyle,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }
@@ -414,35 +407,6 @@ private fun LearnCard(
         Text(title, color = ink, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.height(2.dp))
         Text(subtitle, color = ink.copy(alpha = 0.55f), style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
-    }
-}
-
-/** Rating with its trend and the three numbers players look at; opens the statistics. */
-@Composable
-private fun ProgressPanel(elo: Int, onClick: () -> Unit) {
-    val curve = remember(elo) { Stats.ratingCurve(elo) }
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(GlassShape)
-            .background(Surface1)
-            .border(1.dp, PanelBorder, GlassShape)
-            .clickable(onClick = onClick)
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    stringResource(R.string.account_progress).uppercase(),
-                    color = ink.copy(alpha = 0.5f),
-                    style = MaterialTheme.typography.labelMedium
-                )
-                Text("$elo", color = ink, style = MaterialTheme.typography.headlineMedium)
-            }
-            MiniRatingGraph(points = curve, modifier = Modifier.width(132.dp).height(44.dp), showDots = false, showGrid = false)
-        }
-        StatTiles()
     }
 }
 

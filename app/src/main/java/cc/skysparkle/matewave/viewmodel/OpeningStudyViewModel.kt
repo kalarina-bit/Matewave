@@ -43,6 +43,8 @@ data class TrainerState(
     val answered: Int = 0,
     val firstTry: Int = 0,
     val wrongOnThisMove: Boolean = false,
+    /** Wrong tries on the current move; the arrow to the right square appears only after several. */
+    val wrongCount: Int = 0,
     val result: CourseInfo? = null,
     /** Set after a review of due moves: stars gained, kept or lost. */
     val starChange: cc.skysparkle.matewave.openings.StarChange? = null
@@ -211,6 +213,7 @@ class OpeningStudyViewModel : ViewModel() {
             _state.value = s.copy(
                 phase = TrainerPhase.WRONG,
                 wrongOnThisMove = true,
+                wrongCount = s.wrongCount + 1,
                 // After a mistake the right piece is shown, so the line can be finished.
                 hintSquare = expected.from,
                 selectedSquare = null,
@@ -239,7 +242,8 @@ class OpeningStudyViewModel : ViewModel() {
             selectedSquare = null,
             legalTargets = emptyList(),
             hintSquare = null,
-            wrongOnThisMove = false
+            wrongOnThisMove = false,
+            wrongCount = 0
         )
     }
 

@@ -57,33 +57,46 @@ private fun difficultyLabel(difficulty: AiDifficulty): String = stringResource(d
 @Composable
 fun VsAiSetupScreen(
     onBack: () -> Unit,
-    onStart: (AiDifficulty, PieceColor?, TimeControl) -> Unit
+    onStart: (AiDifficulty, PieceColor?, TimeControl) -> Unit,
+    onStartLocal: (TimeControl) -> Unit
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val last = remember { cc.skysparkle.matewave.settings.LastGameSetup(context) }
     var difficulty by remember { mutableStateOf(last.aiDifficulty) }
     var color by remember { mutableStateOf(last.aiColor) }
     var timeControl by remember { mutableStateOf(last.aiTime) }
+    var local by remember { mutableStateOf(last.localOpponent) }
+    var localTime by remember { mutableStateOf(last.localTime) }
     val levels = AiDifficulty.entries
 
     GlassScaffold(
-        title = stringResource(R.string.vsai_title),
+        title = stringResource(if (local) R.string.local_title else R.string.vsai_title),
         onBack = onBack,
         // The start button stays at the bottom, in reach of the thumb, with a summary of the choice.
         bottomBar = {
             Box(modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) {
                 GlassButton(
                     onClick = {
-                        last.aiDifficulty = difficulty
-                        last.aiColor = color
-                        last.aiTime = timeControl
-                        onStart(difficulty, color, timeControl)
+                        last.localOpponent = local
+                        if (local) {
+                            last.localTime = localTime
+                            onStartLocal(localTime)
+                        } else {
+                            last.aiDifficulty = difficulty
+                            last.aiColor = color
+                            last.aiTime = timeControl
+                            onStart(difficulty, color, timeControl)
+                        }
                     },
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     ButtonIcon(R.drawable.ic_play)
                     Text(
-                        stringResource(R.string.vsai_play_summary, difficultyLabel(difficulty), timeControl.displayName()),
+                        if (local) {
+                            stringResource(R.string.local_play_summary, localTime.displayName())
+                        } else {
+                            stringResource(R.string.vsai_play_summary, difficultyLabel(difficulty), timeControl.displayName())
+                        },
                         style = MaterialTheme.typography.titleMedium,
                         maxLines = 1
                     )
@@ -91,52 +104,73 @@ fun VsAiSetupScreen(
             }
         }
     ) {
-        // Who you are playing: changes with the level.
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                modifier = Modifier.size(52.dp).clip(CircleShape).background(ink.copy(alpha = 0.10f)),
-                contentAlignment = Alignment.Center
-            ) {
-                AppIcon(R.drawable.ic_ai_app, size = 28.dp)
-            }
-            Spacer(Modifier.width(14.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    stringResource(R.string.game_ai_name, difficultyLabel(difficulty)) + "  ≈" +
-                        cc.skysparkle.matewave.data.ProfileStore.aiNominalElo(difficulty),
-                    color = ink,
-                    style = MaterialTheme.typography.titleMedium
-                )
-                Text(stringResource(aiDescription(difficulty)), color = ink.copy(alpha = 0.65f), style = MaterialTheme.typography.bodySmall)
-            }
-        }
-
-        SectionCaption(stringResource(R.string.difficulty_label))
+        // Computer or a friend on this phone: one switch for both kinds of offline game.
         SetupSegmented(
-            options = levels.map { difficultyLabel(it) },
-            selectedIndex = levels.indexOf(difficulty)
-        ) { difficulty = levels[it] }
-        Row(modifier = Modifier.fillMaxWidth()) {
-            levels.forEach {
-                Text(
-                    "≈" + cc.skysparkle.matewave.data.ProfileStore.aiNominalElo(it),
-                    color = ink.copy(alpha = if (it == difficulty) 0.8f else 0.45f),
-                    style = MaterialTheme.typography.labelSmall,
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                    modifier = Modifier.weight(1f)
-                )
+            options = listOf(stringResource(R.string.opponent_computer), stringResource(R.string.opponent_same_phone)),
+            selectedIndex = if (local) 1 else 0
+        ) { local = it == 1 }
+
+        if (local) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier = Modifier.size(52.dp).clip(CircleShape).background(ink.copy(alpha = 0.10f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    AppIcon(R.drawable.ic_friends, size = 28.dp)
+                }
+                Spacer(Modifier.width(14.dp))
+                Text(stringResource(R.string.local_description), color = ink.copy(alpha = 0.75f), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
             }
-        }
+            SectionCaption(stringResource(R.string.time_control_label))
+            TimeControlGrid(selected = localTime, onSelect = { localTime = it })
+        } else {
+            // Who you are playing: changes with the level.
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier = Modifier.size(52.dp).clip(CircleShape).background(ink.copy(alpha = 0.10f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    AppIcon(R.drawable.ic_ai_app, size = 28.dp)
+                }
+                Spacer(Modifier.width(14.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        stringResource(R.string.game_ai_name, difficultyLabel(difficulty)) + "  ≈" +
+                            cc.skysparkle.matewave.data.ProfileStore.aiNominalElo(difficulty),
+                        color = ink,
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                    Text(stringResource(aiDescription(difficulty)), color = ink.copy(alpha = 0.65f), style = MaterialTheme.typography.bodySmall)
+                }
+            }
 
-        SectionCaption(stringResource(R.string.your_color))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ColorChip(listOf(PieceColor.WHITE), stringResource(R.string.color_white), color == PieceColor.WHITE) { color = PieceColor.WHITE }
-            ColorChip(listOf(PieceColor.BLACK), stringResource(R.string.color_black), color == PieceColor.BLACK) { color = PieceColor.BLACK }
-            ColorChip(listOf(PieceColor.WHITE, PieceColor.BLACK), stringResource(R.string.color_random), color == null) { color = null }
-        }
+            SectionCaption(stringResource(R.string.difficulty_label))
+            SetupSegmented(
+                options = levels.map { difficultyLabel(it) },
+                selectedIndex = levels.indexOf(difficulty)
+            ) { difficulty = levels[it] }
+            Row(modifier = Modifier.fillMaxWidth()) {
+                levels.forEach {
+                    Text(
+                        "≈" + cc.skysparkle.matewave.data.ProfileStore.aiNominalElo(it),
+                        color = ink.copy(alpha = if (it == difficulty) 0.8f else 0.45f),
+                        style = MaterialTheme.typography.labelSmall,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
 
-        SectionCaption(stringResource(R.string.time_control_label))
-        TimeControlGrid(selected = timeControl, onSelect = { timeControl = it })
+            SectionCaption(stringResource(R.string.your_color))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ColorChip(listOf(PieceColor.WHITE), stringResource(R.string.color_white), color == PieceColor.WHITE) { color = PieceColor.WHITE }
+                ColorChip(listOf(PieceColor.BLACK), stringResource(R.string.color_black), color == PieceColor.BLACK) { color = PieceColor.BLACK }
+                ColorChip(listOf(PieceColor.WHITE, PieceColor.BLACK), stringResource(R.string.color_random), color == null) { color = null }
+            }
+
+            SectionCaption(stringResource(R.string.time_control_label))
+            TimeControlGrid(selected = timeControl, onSelect = { timeControl = it })
+        }
     }
 }
 

@@ -102,6 +102,16 @@ fun LearnScreen(
     val nextLesson = remember(nodes) { LearnPath.nextLesson(nodes) }
     val due = overview.dueCards
 
+    // Finished steps open new piece sets; a set opened just now is announced once.
+    var unlocked by remember { androidx.compose.runtime.mutableStateOf<List<cc.skysparkle.matewave.settings.PieceSet>>(emptyList()) }
+    LaunchedEffect(nodes) {
+        if (overview.courses.isNotEmpty()) {
+            val done = nodes.count { it.state == NodeState.DONE }
+            val opened = cc.skysparkle.matewave.settings.PieceSetRewards.update(context, done)
+            if (opened.isNotEmpty()) unlocked = opened
+        }
+    }
+
     val scroll = rememberScrollState()
     var currentY by remember { mutableIntStateOf(-1) }
     var scrolled by remember { mutableIntStateOf(0) }
@@ -172,6 +182,7 @@ fun LearnScreen(
                 }
             }
         ) {
+            NextRewardLine()
             var lastSection: LearnSection? = null
             var column = 0
             nodes.forEach { node ->
@@ -213,6 +224,66 @@ fun LearnScreen(
             }
         }
     }
+
+    unlocked.firstOrNull()?.let { set ->
+        cc.skysparkle.matewave.ui.components.AppDialog(
+            onDismissRequest = { unlocked = unlocked.drop(1) },
+            title = stringResource(R.string.reward_title),
+            actions = {
+                cc.skysparkle.matewave.ui.components.DialogAction(
+                    stringResource(R.string.reward_later), { unlocked = unlocked.drop(1) }, color = ink.copy(alpha = 0.75f)
+                )
+                cc.skysparkle.matewave.ui.components.DialogAction(stringResource(R.string.reward_use), {
+                    cc.skysparkle.matewave.settings.PieceSetState.select(context, set)
+                    unlocked = unlocked.drop(1)
+                })
+            }
+        ) {
+            cc.skysparkle.matewave.ui.components.DialogText(stringResource(R.string.reward_text, stringResource(set.titleRes)))
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf(
+                    cc.skysparkle.matewave.engine.PieceType.KING to cc.skysparkle.matewave.engine.PieceColor.WHITE,
+                    cc.skysparkle.matewave.engine.PieceType.QUEEN to cc.skysparkle.matewave.engine.PieceColor.BLACK,
+                    cc.skysparkle.matewave.engine.PieceType.KNIGHT to cc.skysparkle.matewave.engine.PieceColor.WHITE,
+                    cc.skysparkle.matewave.engine.PieceType.PAWN to cc.skysparkle.matewave.engine.PieceColor.BLACK
+                ).forEach { (type, color) ->
+                    Image(
+                        painter = painterResource(set.res(type, color)),
+                        contentDescription = null,
+                        modifier = Modifier.size(48.dp)
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** How far the next piece set is: a small reward to aim for on the path. */
+@Composable
+private fun NextRewardLine() {
+    val next = cc.skysparkle.matewave.settings.PieceSetRewards.nextLocked() ?: return
+    val left = next.stepsToUnlock - cc.skysparkle.matewave.settings.PieceSetRewards.stepsDone
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(Surface2)
+            .padding(horizontal = 12.dp, vertical = 10.dp)
+    ) {
+        Image(
+            painter = painterResource(next.res(cc.skysparkle.matewave.engine.PieceType.KNIGHT, cc.skysparkle.matewave.engine.PieceColor.WHITE)),
+            contentDescription = null,
+            modifier = Modifier.size(36.dp)
+        )
+        Text(
+            stringResource(R.string.reward_next, stringResource(next.titleRes), left),
+            color = ink,
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.weight(1f)
+        )
+    }
 }
 
 @Composable
@@ -252,6 +323,7 @@ private fun PathTile(node: PathNode, onClick: () -> Unit) {
     val icon = when {
         locked -> R.drawable.ic_encrypted
         node.state == NodeState.DONE -> R.drawable.ic_approve
+        node is LessonNode && node.lesson.practice -> R.drawable.ic_puzzle
         node is LessonNode -> R.drawable.ic_study
         else -> R.drawable.ic_book
     }

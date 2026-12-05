@@ -91,11 +91,15 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         SoundManager.onAppResumed()
+        cc.skysparkle.matewave.lichess.LichessLive.visible.value =
+            cc.skysparkle.matewave.lichess.LichessSettings.enabled(this)
     }
 
     override fun onPause() {
         super.onPause()
         SoundManager.onAppPaused()
+        // Live streams from Lichess stop while the app is not on screen.
+        cc.skysparkle.matewave.lichess.LichessLive.visible.value = false
     }
 }
 
@@ -185,9 +189,22 @@ private fun AppNavHost() {
                 onVsPlayerClick = { navController.navigate("connectionNearby") },
                 onSettingsClick = { navController.navigate("settings") },
                 onAccountClick = { navController.navigate("account") },
-                onFriendsClick = { navController.navigate("friends") }
+                onFriendsClick = { navController.navigate("friends") },
+                onWatchLive = { navController.navigate("watch") },
+                onOpenBroadcast = { summary ->
+                    cc.skysparkle.matewave.lichess.LiveSelection.broadcast = summary
+                    navController.navigate("broadcast")
+                }
             )
             cc.skysparkle.matewave.ui.components.RatePromptHost()
+        }
+
+        composable("watch") {
+            cc.skysparkle.matewave.ui.screens.WatchScreen(onBack = { navController.popBackStack() })
+        }
+
+        composable("broadcast") {
+            cc.skysparkle.matewave.ui.screens.BroadcastScreen(onBack = { navController.popBackStack() })
         }
 
         composable("settings") {
@@ -285,6 +302,10 @@ private fun AppNavHost() {
                         timeControl,
                         randomColor = color == null
                     )
+                    navController.navigate("game")
+                },
+                onStartLocal = { timeControl ->
+                    viewModel.startLocal(timeControl)
                     navController.navigate("game")
                 }
             )

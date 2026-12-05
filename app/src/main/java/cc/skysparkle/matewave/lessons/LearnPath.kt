@@ -25,7 +25,7 @@ data class OpeningNode(
 
 /**
  * Builds the single learning path: "Learn to play" holds the lessons for beginners, then every
- * section alternates one opening and one lesson. Sections before the starting one count as done.
+ * section mixes openings with lessons and puzzle practice. Sections before the starting one count as done.
  */
 object LearnPath {
 
@@ -53,11 +53,16 @@ object LearnPath {
         for (section in LearnSection.entries) {
             val lessons = Lessons.all.filter { it.section == section }
             val openings = courses.filter { sectionOf(it.course.eco) == section && section != LearnSection.PLAY }
-            val count = maxOf(lessons.size, openings.size)
-            for (i in 0 until count) {
-                openings.getOrNull(i)?.let { raw.add(Raw(section, null, it)) }
-                lessons.getOrNull(i)?.let { raw.add(Raw(section, it, null)) }
+            // Lessons and practice are spread evenly between the openings, so the path keeps changing.
+            val gap = if (lessons.isEmpty()) 0 else (openings.size + lessons.size) / (lessons.size + 1)
+            var nextLesson = 0
+            openings.forEachIndexed { i, info ->
+                raw.add(Raw(section, null, info))
+                if (nextLesson < lessons.size && gap > 0 && (i + 1) % gap == 0) {
+                    raw.add(Raw(section, lessons[nextLesson++], null))
+                }
             }
+            while (nextLesson < lessons.size) raw.add(Raw(section, lessons[nextLesson++], null))
         }
 
         var currentTaken = false

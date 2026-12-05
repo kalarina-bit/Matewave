@@ -171,6 +171,19 @@ fun GameScreen(viewModel: GameViewModel, onExit: () -> Unit) {
             }
         }
 
+        if (state.mode == GameMode.LOCAL && state.status == GameStatus.ONGOING) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                GlassOutlinedButton(onClick = { viewModel.agreeLocalDraw() }, modifier = Modifier.weight(1f)) {
+                    ButtonIcon(R.drawable.ic_draw)
+                    Text(stringResource(R.string.local_draw), color = ink, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+                }
+                GlassOutlinedButton(onClick = { confirmResign = true }, modifier = Modifier.weight(1f)) {
+                    ButtonIcon(R.drawable.ic_flag)
+                    Text(stringResource(R.string.resign), color = ink, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+                }
+            }
+        }
+
         if (state.mode == GameMode.VS_PLAYER_NETWORK && state.status == GameStatus.ONGOING) {
             // Both actions neutral: resigning must not look like the main action.
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -230,7 +243,16 @@ fun GameScreen(viewModel: GameViewModel, onExit: () -> Unit) {
                 DialogAction(stringResource(R.string.resign), { confirmResign = false; viewModel.resign() })
             }
         ) {
-            DialogText(stringResource(R.string.game_resign_text))
+            DialogText(
+                if (state.mode == GameMode.LOCAL) {
+                    stringResource(
+                        R.string.local_resign_text,
+                        stringResource(if (state.board.sideToMove == PieceColor.WHITE) R.string.color_white else R.string.color_black)
+                    )
+                } else {
+                    stringResource(R.string.game_resign_text)
+                }
+            )
         }
     }
 
@@ -262,7 +284,7 @@ fun GameScreen(viewModel: GameViewModel, onExit: () -> Unit) {
         GameOverDialog(
             state.status, state,
             onRematch = {
-                viewModel.rematchVsAi()
+                if (state.mode == GameMode.LOCAL) viewModel.rematchLocal() else viewModel.rematchVsAi()
             },
             onExit = exitGame,
             onDismiss = { gameOverHidden = true },
@@ -369,7 +391,7 @@ private fun GameOverDialog(
         title = stringResource(R.string.game_over_title),
         actions = {
             DialogAction(stringResource(R.string.back_to_menu_short), onExit, color = ink.copy(alpha = 0.75f))
-            if (state.mode == GameMode.VS_AI) {
+            if (state.mode == GameMode.VS_AI || state.mode == GameMode.LOCAL) {
                 DialogAction(stringResource(R.string.play_again), onRematch)
             } else if (state.mode == GameMode.VS_PLAYER_NETWORK && !state.opponentLeft && !waitingForRematch) {
                 DialogAction(stringResource(R.string.rematch_offer), onOfferRematch)
@@ -456,6 +478,12 @@ private fun PlayerRow(
     // Re-read after the game: the rating changes when it ends.
     val profile = remember(state.status) { cc.skysparkle.matewave.data.ProfileStore.get() }
     val (name, elo, avatar) = when {
+        // Two people on one phone: the sides are simply White and Black.
+        state.mode == GameMode.LOCAL -> Triple(
+            stringResource(if (side == PieceColor.WHITE) R.string.color_white else R.string.color_black),
+            null,
+            null
+        )
         isMe -> Triple(profile.name, profile.elo, profile.avatarBase64)
         state.mode == GameMode.VS_AI -> Triple(
             stringResource(R.string.game_ai_name, stringResource(difficultyName(state.aiDifficulty))),

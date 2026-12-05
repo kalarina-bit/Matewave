@@ -76,9 +76,10 @@ fun OpeningTrainerScreen(viewModel: OpeningStudyViewModel, onBack: () -> Unit) {
             MovesBar(sans = sans, startBoard = startBoard, opening = opening)
         },
         board = { boardModifier ->
-            val learnArrows = remember(state.mode, state.phase, state.ply, course) {
+            // No arrow at first: the move has to be found. It shows only after repeated mistakes.
+            val learnArrows = remember(state.wrongCount, state.phase, state.ply, course) {
                 val target = course.moves.getOrNull(state.ply)
-                if (state.mode == SessionMode.LEARN && target != null &&
+                if (target != null && state.wrongCount >= ARROW_AFTER_MISTAKES &&
                     (state.phase == TrainerPhase.YOUR_MOVE || state.phase == TrainerPhase.WRONG)
                 ) {
                     listOf(BoardArrow(target.from, target.to, ChessGreen))
@@ -104,7 +105,11 @@ fun OpeningTrainerScreen(viewModel: OpeningStudyViewModel, onBack: () -> Unit) {
     ) {
         when (state.phase) {
             TrainerPhase.YOUR_MOVE -> Text(
-                stringResource(if (state.mode == SessionMode.LEARN) R.string.study_learn_prompt else R.string.study_recall_prompt),
+                if (state.mode == SessionMode.LEARN) {
+                    stringResource(R.string.study_learn_prompt, course.sans.getOrNull(state.ply).orEmpty())
+                } else {
+                    stringResource(R.string.study_recall_prompt)
+                },
                 color = ink,
                 style = MaterialTheme.typography.titleMedium
             )
@@ -196,3 +201,6 @@ fun OpeningTrainerScreen(viewModel: OpeningStudyViewModel, onBack: () -> Unit) {
         }
     }
 }
+
+/** Wrong tries on one move before its arrow is drawn. */
+private const val ARROW_AFTER_MISTAKES = 3

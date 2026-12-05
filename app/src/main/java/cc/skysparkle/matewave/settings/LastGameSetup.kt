@@ -22,6 +22,15 @@ class LastGameSetup(context: Context) {
         get() = timeFor("ai_time", TimeControl.RAPID_10_0)
         set(value) { prefs.edit().putString("ai_time", value.label).apply() }
 
+    /** true when the last game set up here was two players on this phone. */
+    var localOpponent: Boolean
+        get() = prefs.getBoolean("local_opponent", false)
+        set(value) { prefs.edit().putBoolean("local_opponent", value).apply() }
+
+    var localTime: TimeControl
+        get() = timeFor("local_time", TimeControl.RAPID_10_0)
+        set(value) { prefs.edit().putString("local_time", value.label).apply() }
+
     var nearbyTime: TimeControl
         get() = timeFor("nearby_time", TimeControl.BLITZ_5_0)
         set(value) { prefs.edit().putString("nearby_time", value.label).apply() }

@@ -48,7 +48,9 @@ data class LessonState(
     val movesUsed: Int = 0,
     /** Where "Correct +1" shows up; [plusOneTick] changes with every new pop-up. */
     val plusOneSquare: Int? = null,
-    val plusOneTick: Int = 0
+    val plusOneTick: Int = 0,
+    /** Wrong tries on this step; after a few, the right move is shown with an arrow. */
+    val mistakes: Int = 0
 ) {
     val step: LessonStep? get() = lesson?.steps?.getOrNull(stepIndex)
 
@@ -125,7 +127,7 @@ class LessonsViewModel : ViewModel() {
             wrongSquare = null,
             bubbleRes = step.textRes,
             pose = pose,
-            arrows = emptyList(),
+            arrows = solutionArrows(step, s.mistakes),
             collected = emptySet(),
             movesUsed = 0
         )
@@ -199,7 +201,8 @@ class LessonsViewModel : ViewModel() {
             reached(goal, move, after) -> {
                 _state.value = cleared.copy(
                     board = after, lastMove = move, phase = LessonPhase.STEP_DONE,
-                    bubbleRes = react(CORRECT), pose = TeacherPose.CORRECT,
+                    arrows = emptyList(),
+                    bubbleRes = step.doneRes ?: react(CORRECT), pose = TeacherPose.CORRECT,
                     plusOneSquare = move.to, plusOneTick = ++ticks
                 )
             }
@@ -243,15 +246,18 @@ class LessonsViewModel : ViewModel() {
 
     private fun wrong(s: LessonState, step: LessonStep, move: Move) {
         val hint = step.hints.firstOrNull { it.to == move.to }
-        val arrows = if (hint != null) {
-            buildList {
+        val mistakes = s.mistakes + 1
+        val arrows = buildList {
+            if (hint != null) {
                 add(LessonArrow(move.from, move.to, wrong = true))
                 if (hint.extraFrom != null && hint.extraTo != null) add(LessonArrow(hint.extraFrom, hint.extraTo, wrong = true))
             }
-        } else emptyList()
+            addAll(solutionArrows(step, mistakes))
+        }
         _state.value = s.copy(
             phase = LessonPhase.WRONG,
             wrongSquare = move.to,
+            mistakes = mistakes,
             arrows = arrows,
             bubbleRes = hint?.textRes ?: R.string.lesson_react_wrong,
             pose = TeacherPose.MISTAKE
@@ -271,6 +277,7 @@ class LessonsViewModel : ViewModel() {
         is LessonGoal.Reach -> move.to in goal.squares
         is LessonGoal.Castle -> move.isCastleKingSide || move.isCastleQueenSide
         is LessonGoal.Collect -> false
+        is LessonGoal.BestMove -> move.toUci().take(4) == goal.uci.take(4)
         LessonGoal.Check -> ChessEngine.isInCheck(after, after.sideToMove)
         LessonGoal.Checkmate ->
             ChessEngine.isInCheck(after, after.sideToMove) && ChessEngine.legalMoves(after).isEmpty()
@@ -278,7 +285,18 @@ class LessonsViewModel : ViewModel() {
             !ChessEngine.isInCheck(after, after.sideToMove) && ChessEngine.legalMoves(after).isEmpty()
     }
 
+    /** The green arrow to the right move, once the learner has missed it [ARROW_AFTER_MISTAKES] times. */
+    private fun solutionArrows(step: LessonStep, mistakes: Int): List<LessonArrow> {
+        if (mistakes < ARROW_AFTER_MISTAKES) return emptyList()
+        val uci = step.solution ?: (step.goal as? LessonGoal.BestMove)?.uci ?: return emptyList()
+        if (uci.length < 4) return emptyList()
+        return listOf(
+            LessonArrow(Move.squareFromName(uci.substring(0, 2)), Move.squareFromName(uci.substring(2, 4)), wrong = false)
+        )
+    }
+
     private companion object {
+        const val ARROW_AFTER_MISTAKES = 3
         val CORRECT = intArrayOf(R.string.lesson_react_ok_1, R.string.lesson_react_ok_2, R.string.lesson_react_ok_3)
         val EXPLORE = intArrayOf(R.string.lesson_react_explore_1, R.string.lesson_react_explore_2)
     }
