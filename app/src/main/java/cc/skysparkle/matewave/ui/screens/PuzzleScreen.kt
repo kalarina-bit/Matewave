@@ -99,7 +99,7 @@ fun PuzzleSolveScreen(viewModel: GameViewModel, onBack: () -> Unit, onNextPuzzle
                 kingInCheckSquare = remember(state.board) { ChessEngine.checkedKingSquare(state.board) },
                 flipped = state.myColor == PieceColor.BLACK,
                 onSquareClick = viewModel::onSquareClicked,
-                modifier = boardModifier.widthIn(max = 560.dp),
+                modifier = boardModifier,
                 lastMove = state.lastMove,
                 hintSquare = state.puzzleHintFrom,
                 interactionEnabled = state.puzzleStarted && !state.puzzleAutoMoving && !state.puzzleSolved && state.pendingPromotion == null,

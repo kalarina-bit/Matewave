@@ -23,9 +23,10 @@ data class TvGame(
     val lastMove: Move?,
     val whiteSeconds: Int?,
     val blackSeconds: Int?,
-    /** Moves seen since this screen joined the game (the stream sends no earlier ones). */
+    /** All moves of the game: loaded once from the game export, then added after every move. */
     val sans: List<String>,
-    val blackAtBottom: Boolean
+    val blackAtBottom: Boolean,
+    val openingName: String? = null
 )
 
 data class TvState(
@@ -125,6 +126,7 @@ class LiveViewModel : ViewModel() {
                         blackAtBottom = event.blackAtBottom
                     )
                 )
+                loadMoves(event.gameId)
             }
             is TvEvent.Position -> {
                 val game = current.game ?: return
@@ -150,6 +152,24 @@ class LiveViewModel : ViewModel() {
     private var broadcastsLoadedAt = 0L
 
     /** Fetches the tournament list; a list younger than a few minutes is kept as it is. */
+    /** The moves played before the stream joined the game, and its opening. */
+    private fun loadMoves(gameId: String) {
+        viewModelScope.launch {
+            val moves = try {
+                LichessApi.gameMoves(gameId)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (ignored: Exception) {
+                return@launch
+            }
+            val game = _tv.value.game ?: return@launch
+            if (game.gameId != gameId) return@launch
+            // Moves that arrived on the stream meanwhile are already part of the export.
+            val sans = if (moves.sans.size >= game.sans.size) moves.sans else game.sans
+            _tv.value = _tv.value.copy(game = game.copy(sans = sans.takeLast(MAX_SANS), openingName = moves.openingName))
+        }
+    }
+
     fun loadBroadcasts() {
         val now = System.currentTimeMillis()
         if (_broadcasts.value.loaded && !_broadcasts.value.offline && now - broadcastsLoadedAt < BROADCASTS_TTL_MS) return
@@ -200,7 +220,7 @@ class LiveViewModel : ViewModel() {
     private class PausedException : Exception()
 
     companion object {
-        private const val MAX_SANS = 40
+        private const val MAX_SANS = 400
         private const val MAX_BROADCASTS = 8
         private const val ROUND_REFRESH_MS = 8_000L
         private const val ROUND_REFRESH_IDLE_MS = 60_000L

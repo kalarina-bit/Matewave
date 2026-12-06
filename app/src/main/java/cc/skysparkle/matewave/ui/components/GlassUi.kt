@@ -40,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import cc.skysparkle.matewave.R
 import cc.skysparkle.matewave.ui.theme.ChessGreen
@@ -68,6 +69,9 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.min
 import cc.skysparkle.matewave.ui.theme.LandscapeMaxContentWidth
+
+/** Content width of board screens on a tablet held upright. */
+private val TabletBoardMaxWidth = 840.dp
 
 /** Landscape: a phone on its side or a tablet held wide. Board screens then put the board on the left. */
 @Composable
@@ -131,10 +135,12 @@ fun GlassScaffold(
     titleContent: (@Composable RowScope.() -> Unit)? = null,
     /** Lets the caller scroll the content, e.g. to the current tile of the learning path. */
     scrollState: ScrollState? = null,
+    /** How wide the content may get on a tablet. */
+    maxContentWidth: Dp = TabletMaxContentWidth,
     content: @Composable ColumnScope.() -> Unit
 ) {
     Box(modifier = Modifier.fillMaxSize().horizontalSafePadding(), contentAlignment = Alignment.TopCenter) {
-        Column(modifier = Modifier.fillMaxSize().widthIn(max = TabletMaxContentWidth)) {
+        Column(modifier = Modifier.fillMaxSize().widthIn(max = maxContentWidth)) {
             ScaffoldTopBar(title, onBack, actions, titleContent)
 
             val scrollState = scrollState ?: rememberScrollState()
@@ -176,10 +182,23 @@ fun BoardScaffold(
     below: @Composable ColumnScope.() -> Unit = {}
 ) {
     if (!isLandscape()) {
-        GlassScaffold(title = title, onBack = onBack, actions = actions, titleContent = titleContent) {
+        val config = LocalConfiguration.current
+        // A tablet held upright gets a wider column and a bigger board, which still leaves room
+        // above and below it for the players and the controls.
+        val tablet = config.screenWidthDp >= 600
+        val boardMax = (config.screenHeightDp * 0.58f).dp
+        GlassScaffold(
+            title = title,
+            onBack = onBack,
+            actions = actions,
+            titleContent = titleContent,
+            maxContentWidth = if (tablet) TabletBoardMaxWidth else TabletMaxContentWidth
+        ) {
             above()
             if (board != null) {
-                Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) { board(Modifier) }
+                BoxWithConstraints(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+                    board(if (tablet) Modifier.size(min(maxWidth, boardMax)) else Modifier)
+                }
             }
             below()
         }

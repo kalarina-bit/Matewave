@@ -1,5 +1,6 @@
 • Zehn neue Figurensets, die meisten werden im Lernpfad freigeschaltet
-• Neuer Lehrer, neue Lektionen und Aufgabentraining mit Erklärungen
+• Neuer Lehrer und viele neue Lektionen: Grundstellung, Schutz, Kampf, Rochade, En passant, Schach in zwei Zügen, dazu Aufgaben mit Erklärungen
+• Besser auf Tablets
 • Eröffnungstrainer: Der Pfeil erscheint erst nach einigen Fehlern
 • Zu zweit an einem Handy spielen, mit Uhr
 • Top-Partien und Turniere live von Lichess (in den Einstellungen abschaltbar)

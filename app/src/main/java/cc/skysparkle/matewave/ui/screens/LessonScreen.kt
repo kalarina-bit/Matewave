@@ -85,7 +85,7 @@ fun LessonScreen(viewModel: LessonsViewModel, lessonId: String, onBack: () -> Un
                 kingInCheckSquare = remember(state.board) { ChessEngine.checkedKingSquare(state.board) },
                 flipped = false,
                 onSquareClick = viewModel::onSquareClicked,
-                modifier = boardModifier.widthIn(max = 560.dp),
+                modifier = boardModifier,
                 lastMove = state.lastMove,
                 interactionEnabled = state.phase == LessonPhase.PLAYING,
                 flashSquare = if (state.phase == LessonPhase.WRONG) state.wrongSquare else null,

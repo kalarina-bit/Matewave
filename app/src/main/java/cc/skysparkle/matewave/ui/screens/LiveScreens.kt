@@ -43,6 +43,7 @@ import cc.skysparkle.matewave.R
 import cc.skysparkle.matewave.engine.Board
 import cc.skysparkle.matewave.engine.Move
 import cc.skysparkle.matewave.engine.PieceColor
+import cc.skysparkle.matewave.engine.opposite
 import cc.skysparkle.matewave.lichess.BroadcastGame
 import cc.skysparkle.matewave.lichess.BroadcastSummary
 import cc.skysparkle.matewave.lichess.LichessApi
@@ -51,8 +52,9 @@ import cc.skysparkle.matewave.lichess.LichessSettings
 import cc.skysparkle.matewave.lichess.LiveSelection
 import cc.skysparkle.matewave.lichess.LiveViewModel
 import cc.skysparkle.matewave.lichess.TvGame
+import cc.skysparkle.matewave.ui.components.BoardScaffold
 import cc.skysparkle.matewave.ui.components.ChessBoardView
-import cc.skysparkle.matewave.ui.components.GlassScaffold
+import cc.skysparkle.matewave.ui.components.MovesBar
 import cc.skysparkle.matewave.ui.components.SectionCaption
 import cc.skysparkle.matewave.ui.theme.ChessGreen
 import cc.skysparkle.matewave.ui.theme.GlassShape
@@ -83,7 +85,7 @@ fun LichessLiveSection(onWatch: () -> Unit, onOpenBroadcast: (BroadcastSummary) 
     val broadcasts by live.broadcasts.collectAsState()
 
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-        Box(Modifier.size(8.dp).clip(CircleShape).background(LiveRed))
+        LiveDot()
         Spacer(Modifier.width(2.dp))
         Box(Modifier.weight(1f)) { SectionCaption(stringResource(R.string.live_now)) }
         Text(
@@ -103,15 +105,11 @@ fun LichessLiveSection(onWatch: () -> Unit, onOpenBroadcast: (BroadcastSummary) 
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                stringResource(R.string.live_top_game),
-                color = ink.copy(alpha = 0.6f),
-                style = MaterialTheme.typography.labelMedium,
-                modifier = Modifier.weight(1f)
-            )
-            LiveBadge()
-        }
+        Text(
+            stringResource(R.string.live_top_game),
+            color = ink.copy(alpha = 0.6f),
+            style = MaterialTheme.typography.labelMedium
+        )
         val game = tv.game
         if (game == null) {
             LiveMessage(stringResource(if (tv.offline) R.string.live_offline else R.string.live_connecting))
@@ -136,84 +134,138 @@ fun LichessLiveSection(onWatch: () -> Unit, onOpenBroadcast: (BroadcastSummary) 
     )
 }
 
-/** Full screen Lichess TV with the channels to switch between. */
+/** Full screen Lichess TV with the channels to switch between. On a wide screen the board is on the left. */
 @Composable
 fun WatchScreen(onBack: () -> Unit) {
     val live: LiveViewModel = viewModel(key = "watch-live")
     val tv by live.tv.collectAsState()
     DisposableEffect(Unit) {
-        if (tv.game == null) live.watchTv(tv.channel)
+        live.watchTv(tv.channel)
         onDispose { live.stopTv() }
     }
-    GlassScaffold(title = stringResource(R.string.live_tv_title), onBack = onBack) {
-        Row(
-            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            LichessApi.TV_CHANNELS.forEach { channel ->
-                val selected = channel == tv.channel
-                Text(
-                    stringResource(channelName(channel)),
-                    color = if (selected) OnAccent else ink,
-                    style = MaterialTheme.typography.labelLarge,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(50))
-                        .background(if (selected) ChessGreen else Surface2)
-                        .clickable { live.watchTv(channel) }
-                        .padding(horizontal = 16.dp, vertical = 12.dp)
-                )
+    val game = tv.game
+    val bottomIsBlack = game?.blackAtBottom == true
+    BoardScaffold(
+        title = stringResource(R.string.live_tv_title),
+        onBack = onBack,
+        above = {
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                LichessApi.TV_CHANNELS.forEach { channel ->
+                    val selected = channel == tv.channel
+                    Text(
+                        stringResource(channelName(channel)),
+                        color = if (selected) OnAccent else ink,
+                        style = MaterialTheme.typography.labelLarge,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(50))
+                            .background(if (selected) ChessGreen else Surface2)
+                            .clickable { live.watchTv(channel) }
+                            .padding(horizontal = 16.dp, vertical = 12.dp)
+                    )
+                }
             }
-        }
-        val game = tv.game
-        if (game == null) {
-            LiveMessage(stringResource(if (tv.offline) R.string.live_offline else R.string.live_connecting))
-        } else {
-            TvBoard(game, compact = false)
-            if (game.sans.isNotEmpty()) {
-                Text(
-                    game.sans.joinToString("  "),
-                    color = ink.copy(alpha = 0.75f),
-                    style = MaterialTheme.typography.bodyMedium,
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis
-                )
+            if (game == null) {
+                LiveMessage(stringResource(if (tv.offline) R.string.live_offline else R.string.live_connecting))
+            } else {
+                TvPlayer(game, top = true)
             }
+        },
+        board = { boardModifier ->
+            if (game != null) {
+                LiveBoard(game.board, game.lastMove, flipped = bottomIsBlack, modifier = boardModifier.fillMaxWidth())
+            }
+        },
+        below = {
+            if (game != null) {
+                TvPlayer(game, top = false)
+                game.openingName?.let {
+                    Text(it, color = ChessGreen, style = MaterialTheme.typography.titleSmall)
+                }
+                MovesBar(sans = game.sans, startBoard = remember { Board.startPosition() }, opening = null)
+            }
+            Text(stringResource(R.string.live_source), color = ink.copy(alpha = 0.45f), style = MaterialTheme.typography.labelSmall)
         }
-        Text(stringResource(R.string.live_source), color = ink.copy(alpha = 0.45f), style = MaterialTheme.typography.labelSmall)
-    }
+    )
 }
 
-/** One round of a broadcast: the selected game on a board and the list of all games below. */
+/** One round of a broadcast: the selected game on a board and the list of all games beside or below it. */
 @Composable
 fun BroadcastScreen(onBack: () -> Unit) {
     val summary = LiveSelection.broadcast
     val live: LiveViewModel = viewModel(key = "broadcast-live")
     LaunchedEffect(summary) { summary?.let { live.openRound(it) } }
     val round by live.round.collectAsState()
-    GlassScaffold(title = summary?.tourName ?: stringResource(R.string.live_tournaments), onBack = onBack) {
-        if (summary != null && summary.roundName.isNotEmpty()) {
-            Text(summary.roundName, color = ink.copy(alpha = 0.65f), style = MaterialTheme.typography.titleSmall)
-        }
-        val selected = round.selected
-        when {
-            selected != null -> {
-                PlayerLine(selected.black, clockSeconds = selected.blackClockMillis?.let { (it / 1000).toInt() }, ticking = false)
+    val selected = round.selected
+    val position = remember(selected?.fen, selected?.lastMoveUci) {
+        selected?.let { LiveViewModel.boardOf(it.fen, it.lastMoveUci) }
+    }
+    BoardScaffold(
+        title = summary?.tourName ?: stringResource(R.string.live_tournaments),
+        onBack = onBack,
+        above = {
+            if (summary != null && summary.roundName.isNotEmpty()) {
+                Text(summary.roundName, color = ink.copy(alpha = 0.65f), style = MaterialTheme.typography.titleSmall)
+            }
+            if (selected != null && position != null) {
+                BroadcastPlayer(selected, position, PieceColor.BLACK)
+            } else {
+                LiveMessage(
+                    stringResource(
+                        when {
+                            !round.loaded -> R.string.live_connecting
+                            round.offline -> R.string.live_offline
+                            else -> R.string.live_no_games
+                        }
+                    )
+                )
+            }
+        },
+        board = { boardModifier ->
+            if (selected != null && position != null) {
                 LiveBoard(
-                    board = remember(selected.fen) { LiveViewModel.boardOf(selected.fen, selected.lastMoveUci) },
+                    board = position,
                     lastMove = selected.lastMoveUci?.let { runCatching { Move.fromUci(it) }.getOrNull() },
                     flipped = false,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = boardModifier.fillMaxWidth()
                 )
-                PlayerLine(selected.white, clockSeconds = selected.whiteClockMillis?.let { (it / 1000).toInt() }, ticking = false)
             }
-            round.loaded -> LiveMessage(stringResource(if (round.offline) R.string.live_offline else R.string.live_no_games))
-            else -> LiveMessage(stringResource(R.string.live_connecting))
+        },
+        below = {
+            if (selected != null && position != null) BroadcastPlayer(selected, position, PieceColor.WHITE)
+            round.games.forEach { game ->
+                RoundGameRow(game, selected = game.id == selected?.id) { live.selectGame(game.id) }
+            }
+            Text(stringResource(R.string.live_source), color = ink.copy(alpha = 0.45f), style = MaterialTheme.typography.labelSmall)
         }
-        round.games.forEach { game ->
-            RoundGameRow(game, selected = game.id == selected?.id) { live.selectGame(game.id) }
-        }
-        Text(stringResource(R.string.live_source), color = ink.copy(alpha = 0.45f), style = MaterialTheme.typography.labelSmall)
-    }
+    )
+}
+
+/** A player of a broadcast game; the clock of the side to move runs while the game is on. */
+@Composable
+private fun BroadcastPlayer(game: BroadcastGame, board: Board, color: PieceColor) {
+    val player = if (color == PieceColor.WHITE) game.white else game.black
+    val clockMillis = if (color == PieceColor.WHITE) game.whiteClockMillis else game.blackClockMillis
+    val live = game.status == "*"
+    val toMove = live && board.sideToMove == color
+    // The stored clock is from the last move; the side to move has been thinking since then.
+    val seconds = clockMillis?.let { (it / 1000).toInt() - (if (toMove) game.thinkSeconds ?: 0 else 0) }?.coerceAtLeast(0)
+    PlayerLine(player, clockSeconds = seconds, ticking = toMove, moveKey = game.fen)
+}
+
+/** A player of the TV game, above or below the board as Lichess shows it. */
+@Composable
+private fun TvPlayer(game: TvGame, top: Boolean) {
+    val topColor = if (game.blackAtBottom) PieceColor.WHITE else PieceColor.BLACK
+    val color = if (top) topColor else topColor.opposite()
+    PlayerLine(
+        if (color == PieceColor.WHITE) game.white else game.black,
+        clockSeconds = if (color == PieceColor.WHITE) game.whiteSeconds else game.blackSeconds,
+        ticking = game.board.sideToMove == color,
+        moveKey = game.board
+    )
 }
 
 @Composable
@@ -318,7 +370,7 @@ private fun BroadcastCard(item: BroadcastSummary, onClick: () -> Unit) {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (item.ongoing) {
-                LiveBadge()
+                LiveDot()
                 Spacer(Modifier.width(8.dp))
             }
             Text(
@@ -367,19 +419,15 @@ private fun RoundGameRow(game: BroadcastGame, selected: Boolean, onClick: () -> 
             Text(game.white.name, color = ink, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(game.black.name, color = ink.copy(alpha = 0.75f), style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        if (game.status == "*") LiveBadge()
+        if (game.status == "*") LiveDot()
         else Text(game.status, color = ink, style = MaterialTheme.typography.titleSmall)
     }
 }
 
+/** The one mark for "happening now": a small red dot. */
 @Composable
-private fun LiveBadge() {
-    Text(
-        stringResource(R.string.live_badge),
-        color = Color.White,
-        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-        modifier = Modifier.clip(RoundedCornerShape(50)).background(LiveRed).padding(horizontal = 8.dp, vertical = 3.dp)
-    )
+private fun LiveDot() {
+    Box(Modifier.size(8.dp).clip(CircleShape).background(LiveRed))
 }
 
 @Composable

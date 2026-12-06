@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -102,8 +103,14 @@ fun MainMenuScreen(
     var showRatingGate by remember { mutableStateOf(false) }
     var showStats by remember { mutableStateOf(false) }
 
+    // A tablet held wide shows two columns side by side.
+    val wide = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 840
     Box(modifier = Modifier.fillMaxSize().horizontalSafePadding(), contentAlignment = Alignment.TopCenter) {
-        Column(modifier = Modifier.fillMaxSize().widthIn(max = TabletMaxContentWidth)) {
+        Column(
+            modifier = Modifier.fillMaxSize().widthIn(
+                max = if (wide) cc.skysparkle.matewave.ui.theme.LandscapeMaxContentWidth else TabletMaxContentWidth
+            )
+        ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -145,14 +152,8 @@ fun MainMenuScreen(
                 }
             }
 
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp)
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
-            ) {
+            // Play and today's training; on a wide tablet the live games get a column of their own.
+            val playBlocks: @Composable ColumnScope.() -> Unit = {
                 Hero()
 
                 Row(
@@ -207,8 +208,38 @@ fun MainMenuScreen(
                     )
                 }
 
-                LichessLiveSection(onWatch = onWatchLive, onOpenBroadcast = onOpenBroadcast)
-                Spacer(Modifier.height(4.dp))
+            }
+            if (wide) {
+                Row(
+                    modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = 20.dp),
+                    horizontalArrangement = Arrangement.spacedBy(24.dp)
+                ) {
+                    Column(
+                        modifier = Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(14.dp),
+                        content = playBlocks
+                    )
+                    Column(
+                        modifier = Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(top = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                    ) {
+                        LichessLiveSection(onWatch = onWatchLive, onOpenBroadcast = onOpenBroadcast)
+                        Spacer(Modifier.height(4.dp))
+                    }
+                }
+            } else {
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    playBlocks()
+                    LichessLiveSection(onWatch = onWatchLive, onOpenBroadcast = onOpenBroadcast)
+                    Spacer(Modifier.height(4.dp))
+                }
             }
 
             Box(modifier = Modifier.navigationBarsPadding()) {

@@ -1,5 +1,6 @@
 • Dešimt naujų figūrų rinkinių, dauguma atrakinami mokymosi kelyje
-• Naujas mokytojas, naujos pamokos ir uždavinių treniruotės su paaiškinimais
+• Naujas mokytojas ir daug naujų pamokų: pradinė padėtis, apsauga, kova, rokiruotė, kirtimas prasilenkiant, šachas per du ėjimus, uždaviniai su paaiškinimais
+• Patogiau planšetėse
 • Debiutų treniruoklis: rodyklė atsiranda tik po kelių klaidų
 • Du žaidėjai viename telefone, su laikrodžiu
 • Geriausios Lichess partijos ir turnyrai tiesiogiai (galima išjungti nustatymuose)

@@ -1,5 +1,6 @@
 • Ten new piece sets; most are unlocked on the learning path
-• New teacher, new lessons and puzzle practice with explanations
+• New teacher and many new lessons: board setup, protection, combat, castling, en passant, check in two, plus puzzle practice with explanations
+• Better layouts on tablets
 • Opening trainer: the arrow appears only after a few mistakes
 • Two players on one phone, with a clock
 • Live top games and tournaments from Lichess (can be turned off in Settings)

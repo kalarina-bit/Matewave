@@ -29,6 +29,9 @@ sealed interface LessonGoal {
 
     /** Play exactly this move, given in UCI (a puzzle: the key move of a combination). */
     data class BestMove(val uci: String) : LessonGoal
+
+    /** Give check within [maxMoves] moves; the opponent does not move in between. */
+    data class CheckIn(val maxMoves: Int) : LessonGoal
 }
 
 /**
@@ -97,6 +100,18 @@ object Lessons {
                 LessonStep(START, R.string.lesson_board_1),
                 LessonStep(START, R.string.lesson_board_2, LessonGoal.Reach(setOf(sq("e4")), marked = false)),
                 LessonStep(START, R.string.lesson_board_3, LessonGoal.Reach(setOf(sq("f3")), marked = false))
+            )
+        ),
+        Lesson(
+            id = "setup",
+            titleRes = R.string.lesson_setup_title,
+            summaryRes = R.string.lesson_setup_summary,
+            forceCoordinates = true,
+            steps = listOf(
+                LessonStep(START, R.string.lesson_setup_1),
+                LessonStep("rnbqkbnr/pppppppp/8/8/8/R7/8/1NBQKBNR w Kkq - 0 1", R.string.lesson_setup_2, reach("a1")),
+                LessonStep("rnbqkbnr/pppppppp/8/8/8/2N5/8/R1BQKBNR w KQkq - 0 1", R.string.lesson_setup_3, reach("b1")),
+                LessonStep("rnbqkbnr/pppppppp/8/8/8/3Q4/8/RNB1KBNR w KQkq - 0 1", R.string.lesson_setup_4, reach("d1"))
             )
         ),
         Lesson(
@@ -174,6 +189,40 @@ object Lessons {
             )
         ),
         Lesson(
+            id = "protection",
+            titleRes = R.string.lesson_protection_title,
+            summaryRes = R.string.lesson_protection_summary,
+            steps = listOf(
+                LessonStep("k7/8/8/8/8/8/K7/4B2r w - - 0 1", R.string.lesson_protection_1),
+                LessonStep(
+                    "k7/8/8/8/8/8/K7/4B2r w - - 0 1", R.string.lesson_protection_2,
+                    LessonGoal.Reach(setOf(sq("a5"), sq("b4"), sq("c3"), sq("d2"), sq("f2"), sq("g3")), marked = false),
+                    hints = listOf(WrongHint(sq("h4"), R.string.lesson_hint_protection_unsafe))
+                ),
+                LessonStep(
+                    "k7/1b6/8/8/4N3/8/8/K2R4 w - - 0 1", R.string.lesson_protection_3,
+                    LessonGoal.Reach(setOf(sq("e1"), sq("d4")), marked = false),
+                    solution = "d1e1"
+                )
+            )
+        ),
+        Lesson(
+            id = "combat",
+            titleRes = R.string.lesson_combat_title,
+            summaryRes = R.string.lesson_combat_summary,
+            steps = listOf(
+                LessonStep("k7/8/4p3/3n4/8/8/8/K2R3b w - - 0 1", R.string.lesson_combat_1),
+                LessonStep(
+                    "k7/8/4p3/3n4/8/8/8/K2R3b w - - 0 1", R.string.lesson_combat_2, reach("h1"),
+                    hints = listOf(WrongHint(sq("d5"), R.string.lesson_hint_combat_protected)), solution = "d1h1"
+                ),
+                LessonStep(
+                    "k7/8/8/8/p7/1b6/P7/K2Q4 w - - 0 1", R.string.lesson_combat_3, LessonGoal.BestMove("a2b3"),
+                    hints = listOf(WrongHint(sq("b3"), R.string.lesson_hint_combat_queen))
+                )
+            )
+        ),
+        Lesson(
             id = "check",
             titleRes = R.string.lesson_check_title,
             summaryRes = R.string.lesson_check_summary,
@@ -242,9 +291,30 @@ object Lessons {
             titleRes = R.string.lesson_special_title,
             summaryRes = R.string.lesson_special_summary,
             steps = listOf(
+                LessonStep("k7/4P3/8/8/8/8/8/K7 w - - 0 1", R.string.lesson_special_3, reach("e8")),
+                LessonStep("1k6/6P1/8/8/8/8/8/K7 w - - 0 1", R.string.lesson_special_4, LessonGoal.Check)
+            )
+        ),
+        Lesson(
+            id = "castling",
+            titleRes = R.string.lesson_castling_title,
+            summaryRes = R.string.lesson_castling_summary,
+            steps = listOf(
                 LessonStep("4k3/8/8/8/8/8/8/R3K2R w KQ - 0 1", R.string.lesson_special_1, LessonGoal.Castle(sq("g1"))),
+                LessonStep("4k3/8/8/8/8/8/8/R3K2R w KQ - 0 1", R.string.lesson_castling_2, LessonGoal.Castle(sq("c1"))),
+                LessonStep("4k3/8/8/8/2b5/8/8/R3K2R w KQ - 0 1", R.string.lesson_castling_3, LessonGoal.Castle(sq("c1")))
+            )
+        ),
+        Lesson(
+            id = "enpassant",
+            titleRes = R.string.lesson_enpassant_title,
+            summaryRes = R.string.lesson_enpassant_summary,
+            steps = listOf(
                 LessonStep("k7/8/8/3pP3/8/8/8/K7 w - d6 0 1", R.string.lesson_special_2, reach("d6")),
-                LessonStep("k7/4P3/8/8/8/8/8/K7 w - - 0 1", R.string.lesson_special_3, reach("e8"))
+                LessonStep(
+                    "k7/8/8/5pP1/8/8/8/K7 w - f6 0 1", R.string.lesson_enpassant_2, reach("f6"),
+                    hints = listOf(WrongHint(sq("g6"), R.string.lesson_hint_enpassant))
+                )
             )
         ),
         Lesson(
@@ -275,6 +345,17 @@ object Lessons {
                     "k7/8/1q3n2/8/3B4/8/8/K7 w - - 0 1", R.string.lesson_value_3, reach("b6"),
                     hints = listOf(WrongHint(sq("f6"), R.string.lesson_hint_value)), solution = "d4b6"
                 )
+            )
+        ),
+        Lesson(
+            id = "checktwo",
+            titleRes = R.string.lesson_checktwo_title,
+            summaryRes = R.string.lesson_checktwo_summary,
+            section = LearnSection.BEGINNER,
+            steps = listOf(
+                LessonStep("8/8/4k3/8/8/8/8/K5N1 w - - 0 1", R.string.lesson_checktwo_1),
+                LessonStep("8/8/4k3/8/8/8/8/K5N1 w - - 0 1", R.string.lesson_checktwo_2, LessonGoal.CheckIn(2)),
+                LessonStep("4kb2/4p3/8/8/8/8/8/K6R w - - 0 1", R.string.lesson_checktwo_3, LessonGoal.CheckIn(2))
             )
         ),
         Lesson(

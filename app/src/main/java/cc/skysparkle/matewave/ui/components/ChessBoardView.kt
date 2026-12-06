@@ -26,6 +26,7 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
@@ -257,11 +258,14 @@ fun ChessBoardView(
                             val displayFile = if (flipped) 7 - col else col
                             val sqIndex = displayRank * 8 + displayFile
                             val isLight = (displayRank + displayFile) % 2 == 1
-                            var color = if (isLight) theme.light else theme.dark
-                            if (sqIndex == lastFrom || sqIndex == lastTo) color = HighlightLastMove
-                            if (sqIndex == hint) color = HighlightHint
-                            if (sqIndex == selected) color = HighlightMove
-                            if (sqIndex == checkSquare) color = HighlightCheck
+                            // Highlights tint the square rather than replace it, so dark pieces stay
+                            // readable on them.
+                            val base = if (isLight) theme.light else theme.dark
+                            var color = base
+                            if (sqIndex == lastFrom || sqIndex == lastTo) color = HighlightLastMove.compositeOver(base)
+                            if (sqIndex == hint) color = HighlightHint.compositeOver(base)
+                            if (sqIndex == selected) color = HighlightMove.compositeOver(base)
+                            if (sqIndex == checkSquare) color = HighlightCheck.compositeOver(base)
                             drawRect(
                                 color = color,
                                 topLeft = Offset(col * cell, row * cell),

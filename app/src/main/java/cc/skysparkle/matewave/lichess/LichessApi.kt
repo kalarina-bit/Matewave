@@ -58,12 +58,17 @@ data class BroadcastGame(
     val blackClockMillis: Long?,
     val fen: String,
     val lastMoveUci: String?,
+    /** Seconds the side to move has been thinking, when the game is live. */
+    val thinkSeconds: Int?,
     /** "*" while the game goes on, otherwise the result such as "1-0" or "½-½". */
     val status: String
 )
 
+/** The moves so far and the opening of a game shown on TV, from the game export. */
+data class GameMoves(val sans: List<String>, val openingName: String?)
+
 /**
- * The few public Lichess endpoints the app uses: TV channels and tournament broadcasts.
+ * The few public Lichess endpoints the app uses: TV channels, game export and tournament broadcasts.
  * None needs an account; everything is read only.
  */
 object LichessApi {
@@ -117,6 +122,13 @@ object LichessApi {
             conn.disconnect()
         }
     }.flowOn(Dispatchers.IO)
+
+    /** All moves played so far in a game, so a TV game joined midway shows its whole move list. */
+    suspend fun gameMoves(gameId: String): GameMoves {
+        val root = JSONObject(getJson("/game/export/${enc(gameId)}?moves=true&clocks=false&evals=false&opening=true"))
+        val moves = root.str("moves")?.split(" ")?.filter { it.isNotBlank() }.orEmpty()
+        return GameMoves(moves, root.optJSONObject("opening")?.str("name"))
+    }
 
     /** Ongoing rounds first, then the next ones to start. */
     suspend fun topBroadcasts(): List<BroadcastSummary> {
@@ -210,6 +222,7 @@ object LichessApi {
             blackClockMillis = blackClock,
             fen = g.str("fen") ?: return null,
             lastMoveUci = g.str("lastMove"),
+            thinkSeconds = g.intOrNull("thinkTime"),
             status = g.str("status") ?: "*"
         )
     }

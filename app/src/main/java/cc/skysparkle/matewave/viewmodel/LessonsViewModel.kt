@@ -198,6 +198,7 @@ class LessonsViewModel : ViewModel() {
                 scheduleReset(900, TeacherPose.EXPLAIN)
             }
             goal is LessonGoal.Collect -> playCollect(cleared, goal, move, after)
+            goal is LessonGoal.CheckIn && !reached(goal, move, after) -> playCheckIn(cleared, step, goal, move, after)
             reached(goal, move, after) -> {
                 _state.value = cleared.copy(
                     board = after, lastMove = move, phase = LessonPhase.STEP_DONE,
@@ -244,6 +245,23 @@ class LessonsViewModel : ViewModel() {
         }
     }
 
+    /** A move towards a check: the learner moves again, until the moves run out. */
+    private fun playCheckIn(s: LessonState, step: LessonStep, goal: LessonGoal.CheckIn, move: Move, after: Board) {
+        val used = s.movesUsed + 1
+        if (used >= goal.maxMoves) {
+            wrong(s, step, move)
+            return
+        }
+        // The opponent stays still: it is the learner's turn again.
+        _state.value = s.copy(
+            board = after.copy(sideToMove = s.board.sideToMove),
+            lastMove = move,
+            movesUsed = used,
+            bubbleRes = R.string.lesson_react_now_check,
+            pose = TeacherPose.THINKING
+        )
+    }
+
     private fun wrong(s: LessonState, step: LessonStep, move: Move) {
         val hint = step.hints.firstOrNull { it.to == move.to }
         val mistakes = s.mistakes + 1
@@ -275,9 +293,10 @@ class LessonsViewModel : ViewModel() {
 
     private fun reached(goal: LessonGoal, move: Move, after: Board): Boolean = when (goal) {
         is LessonGoal.Reach -> move.to in goal.squares
-        is LessonGoal.Castle -> move.isCastleKingSide || move.isCastleQueenSide
+        is LessonGoal.Castle -> (move.isCastleKingSide || move.isCastleQueenSide) && move.to == goal.kingTarget
         is LessonGoal.Collect -> false
         is LessonGoal.BestMove -> move.toUci().take(4) == goal.uci.take(4)
+        is LessonGoal.CheckIn -> ChessEngine.isInCheck(after, after.sideToMove)
         LessonGoal.Check -> ChessEngine.isInCheck(after, after.sideToMove)
         LessonGoal.Checkmate ->
             ChessEngine.isInCheck(after, after.sideToMove) && ChessEngine.legalMoves(after).isEmpty()
