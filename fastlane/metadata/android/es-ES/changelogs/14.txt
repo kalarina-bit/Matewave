@@ -1,0 +1,6 @@
+• Diez juegos de piezas nuevos; la mayoría se desbloquean en la ruta de aprendizaje
+• Nuevo profesor, nuevas lecciones y práctica con problemas explicados
+• Entrenador de aperturas: la flecha solo aparece tras varios errores
+• Dos jugadores en un móvil, con reloj
+• Partidas destacadas y torneos de Lichess en directo (se pueden desactivar en Ajustes)
+• Pantalla de inicio más limpia

@@ -1,0 +1,6 @@
+• Dešimt naujų figūrų rinkinių, dauguma atrakinami mokymosi kelyje
+• Naujas mokytojas, naujos pamokos ir uždavinių treniruotės su paaiškinimais
+• Debiutų treniruoklis: rodyklė atsiranda tik po kelių klaidų
+• Du žaidėjai viename telefone, su laikrodžiu
+• Geriausios Lichess partijos ir turnyrai tiesiogiai (galima išjungti nustatymuose)
+• Paprastesnis pradžios ekranas
