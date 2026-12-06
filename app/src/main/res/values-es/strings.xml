@@ -183,7 +183,6 @@
     <string name="licenses_radio_hint">La radio de jazz de Ajustes reproduce únicamente Radio Swiss Jazz; si uno de sus enlaces oficiales de emisión no está disponible, la aplicación usa otro.</string>
     <string name="licenses_group_assets">Recursos</string>
     <string name="licenses_note_icons">Iconos de la interfaz del conjunto Material Symbols, obtenidos a través de IconBuddy. El texto de Apache 2.0 está en Bibliotecas.</string>
-    <string name="licenses_note_pieces">Imágenes de las piezas de ajedrez. La licencia CC0 no exige atribución, pero el autor pide un enlace a su página.</string>
     <string name="share_row_title">Compartir la aplicación</string>
     <string name="share_row_subtitle">Envía el APK a un amigo</string>
     <string name="share_wifi_title">Compartir por Wi-Fi</string>

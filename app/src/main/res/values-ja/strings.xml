@@ -183,7 +183,6 @@
     <string name="licenses_radio_hint">設定のジャズラジオは Radio Swiss Jazz だけを再生します。公式リンクのひとつがつながらないときは、別のリンクに切り替わります。</string>
     <string name="licenses_group_assets">素材</string>
     <string name="licenses_note_icons">インターフェースのアイコンは Material Symbols のもので、IconBuddy から入手しました。Apache 2.0 の全文は「ライブラリ」にあります。</string>
-    <string name="licenses_note_pieces">チェスの駒の画像です。CC0 ライセンスでは表示義務はありませんが、作者は自身のページへのリンクを希望しています。</string>
     <string name="share_row_title">アプリを共有</string>
     <string name="share_row_subtitle">APKを友達に送る</string>
     <string name="share_wifi_title">Wi-Fiで共有</string>

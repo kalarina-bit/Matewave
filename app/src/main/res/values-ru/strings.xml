@@ -189,7 +189,6 @@
     <string name="licenses_radio_hint">Джаз-радио в настройках играет только Radio Swiss Jazz; если одна из его официальных ссылок недоступна, приложение берёт другую.</string>
     <string name="licenses_group_assets">Материалы</string>
     <string name="licenses_note_icons">Значки интерфейса из набора Material Symbols, полученные через IconBuddy. Текст лицензии Apache 2.0 — в разделе «Библиотеки».</string>
-    <string name="licenses_note_pieces">Изображения шахматных фигур. Лицензия CC0 не требует указания авторства, но автор просит ссылку на его страницу.</string>
     <string name="share_row_title">Поделиться приложением</string>
     <string name="share_row_subtitle">Передать APK другу</string>
     <string name="share_wifi_title">Передача по Wi-Fi</string>

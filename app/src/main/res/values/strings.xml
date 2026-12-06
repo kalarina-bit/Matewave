@@ -183,7 +183,6 @@
     <string name="licenses_radio_hint">The jazz radio in Settings plays only Radio Swiss Jazz; if one of its official stream links is unavailable, the app uses another.</string>
     <string name="licenses_group_assets">Assets</string>
     <string name="licenses_note_icons">Interface icons from the Material Symbols set, obtained via IconBuddy. The Apache 2.0 text is under Libraries.</string>
-    <string name="licenses_note_pieces">Chess piece images. The CC0 license does not require attribution, but the author asks for a link to their page.</string>
     <string name="share_row_title">Share the app</string>
     <string name="share_row_subtitle">Send the APK to a friend</string>
     <string name="share_wifi_title">Share via Wi-Fi</string>

@@ -112,10 +112,6 @@ private val ASSETS = listOf(
         "https://iconbuddy.com/material-symbols", R.string.licenses_note_icons
     ),
     LicenseEntry(
-        "Vector Chess Pieces", "RhosGFX", null, "CC0 1.0",
-        "https://rhosgfx.itch.io/vector-chess-pieces", R.string.licenses_note_pieces
-    ),
-    LicenseEntry(
         "Unbounded", "The Unbounded Project Authors", null, OFL,
         "https://github.com/googlefonts/unbounded", R.string.licenses_note_fonts
     ),
