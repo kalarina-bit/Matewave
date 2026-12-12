@@ -1,0 +1,4 @@
+Esta es la versión final de Matewave.
+• Análisis de Stockfish: cada jugada recibe una calificación (!!, !, ★, ?!, ?, ??) contra la IA, en un mismo teléfono y por Bluetooth o Wi-Fi
+• Copia de seguridad del perfil, el progreso y los ajustes en un archivo, y restauración desde Cuenta
+• El análisis de Stockfish y las partidas en vivo de Lichess se desactivan en Apariencia

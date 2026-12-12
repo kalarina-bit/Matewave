@@ -111,7 +111,7 @@
     <string name="rating_gate_open">设置水平</string>
     <string name="about_section">关于</string>
     <string name="appearance_title">外观</string>
-    <string name="appearance_subtitle">应用配色、棋盘、棋子</string>
+    <string name="appearance_subtitle">应用配色、棋盘、棋子、分析</string>
     <string name="app_style_title">应用配色</string>
     <string name="app_style_matewave">Matewave</string>
     <string name="app_style_lavender">薰衣草</string>
@@ -618,4 +618,16 @@
     <string name="lesson_checktwo_1">有时没有一步能立刻将军。这时要提前计划：先把棋子调近，再将军。中间对手不会走棋。</string>
     <string name="lesson_checktwo_2">用马在两步内将军。</string>
     <string name="lesson_checktwo_3">现在用车。黑王被自己的棋子挡着，所以需要两步。</string>
+    <string name="appearance_stockfish">Stockfish 分析</string>
+    <string name="appearance_stockfish_hint">对局中为每一步打分（!!、!、?!、?、??）：人机对战、同一部手机双人对战以及蓝牙或 Wi-Fi 对战</string>
+    <string name="backup_section">你的数据</string>
+    <string name="backup_create">备份到本设备</string>
+    <string name="backup_create_hint">资料、等级分、进度、好友和设置保存在一个文件中</string>
+    <string name="backup_restore">从备份恢复</string>
+    <string name="backup_restore_hint">从备份文件取回数据</string>
+    <string name="backup_restore_title">恢复此备份？</string>
+    <string name="backup_restore_confirm">这部手机上的资料、进度和设置将被备份中的内容替换，随后 Matewave 会重新启动。</string>
+    <string name="backup_saved">备份已保存</string>
+    <string name="backup_failed">无法保存备份</string>
+    <string name="backup_invalid">此文件不是 Matewave 备份，或无法读取。</string>
 </resources>

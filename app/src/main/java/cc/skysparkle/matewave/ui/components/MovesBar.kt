@@ -1,5 +1,6 @@
 package cc.skysparkle.matewave.ui.components
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -7,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -20,10 +22,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import cc.skysparkle.matewave.R
+import cc.skysparkle.matewave.analysis.MoveMark
 import cc.skysparkle.matewave.engine.Board
 import cc.skysparkle.matewave.engine.PieceColor
 import cc.skysparkle.matewave.openings.OpeningName
@@ -41,7 +45,9 @@ fun MovesBar(
     startBoard: Board,
     opening: OpeningName?,
     /** Leading moves that are opening theory; they are tinted in the list. */
-    bookPlies: Int = 0
+    bookPlies: Int = 0,
+    /** Stockfish's mark for each move, shown as a small badge after it. */
+    marks: List<MoveMark?> = emptyList()
 ) {
     if (sans.isEmpty() && opening == null) return
     val tokens = remember(sans, startBoard) {
@@ -75,16 +81,29 @@ fun MovesBar(
                         )
                     } else {
                         val current = index == sans.size - 1
-                        Text(
-                            token.text,
-                            color = if (index < bookPlies) BookTint else ink,
-                            fontWeight = if (current) FontWeight.Bold else FontWeight.Medium,
-                            style = MaterialTheme.typography.bodyMedium,
+                        val mark = marks.getOrNull(index)?.takeIf { it != MoveMark.BOOK }
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier
                                 .clip(RoundedCornerShape(8.dp))
                                 .then(if (current) Modifier.background(ChessGreen.copy(alpha = 0.45f)) else Modifier)
                                 .padding(horizontal = 6.dp, vertical = 4.dp)
-                        )
+                        ) {
+                            Text(
+                                token.text,
+                                color = if (index < bookPlies) BookTint else ink,
+                                fontWeight = if (current) FontWeight.Bold else FontWeight.Medium,
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                            if (mark != null) {
+                                Spacer(Modifier.width(3.dp))
+                                Image(
+                                    painter = painterResource(mark.badgeRes),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(14.dp)
+                                )
+                            }
+                        }
                     }
                 }
             }

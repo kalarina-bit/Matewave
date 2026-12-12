@@ -66,6 +66,9 @@ fun GameScreen(viewModel: GameViewModel, onExit: () -> Unit) {
     var showChat by remember { mutableStateOf(false) }
     val context = androidx.compose.ui.platform.LocalContext.current
     val showOpeningBar = remember { cc.skysparkle.matewave.settings.BoardAppearance(context).showOpening }
+    val showAnalysis = remember { cc.skysparkle.matewave.analysis.AnalysisSettings.enabled(context) }
+    val marks = if (showAnalysis && state.mode != GameMode.PUZZLE) state.moveMarks else emptyList()
+    val lastMark = marks.getOrNull(state.moveSans.size - 1)
 
     // Leaving an ongoing network game counts as a loss, so ask first; a game against the AI is saved.
     var confirmLeave by remember { mutableStateOf(false) }
@@ -135,6 +138,8 @@ fun GameScreen(viewModel: GameViewModel, onExit: () -> Unit) {
                 flipped = state.myColor == PieceColor.BLACK,
                 onSquareClick = viewModel::onSquareClicked,
                 lastMove = state.lastMove,
+                badgeSquare = if (lastMark != null) state.lastMove?.to else null,
+                badgeRes = lastMark?.badgeRes,
                 interactionEnabled = state.status == GameStatus.ONGOING && state.pendingPromotion == null &&
                     (state.mode != GameMode.VS_PLAYER_NETWORK ||
                         (state.connectionState == ConnectionState.CONNECTED &&
@@ -150,7 +155,8 @@ fun GameScreen(viewModel: GameViewModel, onExit: () -> Unit) {
                 sans = sans,
                 startBoard = start,
                 opening = null,
-                bookPlies = bookPlies
+                bookPlies = bookPlies,
+                marks = marks
             )
         }
 

@@ -1,0 +1,4 @@
+This is the final version of Matewave.
+• Stockfish analysis: every move gets a mark (!!, !, ★, ?!, ?, ??) during games against the AI, on one phone and over Bluetooth or Wi-Fi
+• Back up your profile, progress and settings to a file and restore them in Account
+• Stockfish analysis and live Lichess games can be turned off in Appearance

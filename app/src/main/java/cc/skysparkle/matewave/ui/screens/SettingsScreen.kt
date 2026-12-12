@@ -63,7 +63,6 @@ fun SettingsScreen(
     var musicOn by remember { mutableStateOf(SoundManager.musicEnabled) }
     var sfxOn by remember { mutableStateOf(SoundManager.sfxEnabled) }
     val context = LocalContext.current
-    var lichessOn by remember { mutableStateOf(cc.skysparkle.matewave.lichess.LichessSettings.enabled(context)) }
 
     val myProfile = remember { cc.skysparkle.matewave.data.ProfileStore.get() }
     val versionName = remember {
@@ -150,18 +149,6 @@ fun SettingsScreen(
                 icon = R.drawable.ic_palette,
                 chevron = true,
                 onClick = onOpenAppearance
-            )
-            ListDivider()
-            ListRow(
-                title = stringResource(R.string.settings_lichess_live),
-                subtitle = stringResource(R.string.settings_lichess_live_subtitle),
-                icon = R.drawable.ic_spectators,
-                trailing = {
-                    SettingSwitch(lichessOn) {
-                        lichessOn = it
-                        cc.skysparkle.matewave.lichess.LichessSettings.setEnabled(context, it)
-                    }
-                }
             )
         }
 

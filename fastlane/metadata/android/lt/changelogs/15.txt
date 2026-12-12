@@ -1,0 +1,4 @@
+Tai galutinė Matewave versija.
+• Stockfish analizė: kiekvienas ėjimas įvertinamas (!!, !, ★, ?!, ?, ??) žaidžiant prieš DI, dviese viename telefone ir per Bluetooth ar Wi-Fi
+• Profilio, pažangos ir nustatymų atsarginė kopija faile ir atkūrimas paskyroje
+• Stockfish analizę ir Lichess tiesiogines partijas galima išjungti skiltyje „Išvaizda“

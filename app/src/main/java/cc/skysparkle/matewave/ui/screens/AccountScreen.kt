@@ -122,6 +122,27 @@ fun AccountScreen(
         cc.skysparkle.matewave.security.DeviceKeys.publicKeyFingerprint(context)
     }
 
+    var pendingRestore by remember { mutableStateOf<android.net.Uri?>(null) }
+    var restoreFailed by remember { mutableStateOf(false) }
+    val backupSaver = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val saved = withContext(Dispatchers.IO) {
+                runCatching {
+                    context.contentResolver.openOutputStream(uri, "wt")?.use { cc.skysparkle.matewave.data.Backup.write(context, it) } != null
+                }.getOrDefault(false)
+            }
+            android.widget.Toast.makeText(
+                context,
+                if (saved) R.string.backup_saved else R.string.backup_failed,
+                android.widget.Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
+    val backupPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) pendingRestore = uri
+    }
+
     LaunchedEffect(Unit) { studyViewModel.init(context) }
     val study by studyViewModel.overview.collectAsState()
     var showStats by remember { mutableStateOf(false) }
@@ -209,6 +230,23 @@ fun AccountScreen(
                     ProfileStore.setBackground(null)
                     profile = ProfileStore.get()
                 }
+            )
+        }
+
+        SectionCaption(stringResource(R.string.backup_section))
+        ListGroup {
+            ListRow(
+                title = stringResource(R.string.backup_create),
+                subtitle = stringResource(R.string.backup_create_hint),
+                icon = R.drawable.ic_backup,
+                onClick = { backupSaver.launch(cc.skysparkle.matewave.data.Backup.fileName()) }
+            )
+            cc.skysparkle.matewave.ui.components.ListDivider()
+            ListRow(
+                title = stringResource(R.string.backup_restore),
+                subtitle = stringResource(R.string.backup_restore_hint),
+                icon = R.drawable.ic_restore,
+                onClick = { backupPicker.launch(arrayOf("*/*")) }
             )
         }
 
@@ -302,6 +340,42 @@ fun AccountScreen(
         )
     }
 
+    pendingRestore?.let { uri ->
+        ConfirmDialog(
+            title = stringResource(R.string.backup_restore_title),
+            text = stringResource(R.string.backup_restore_confirm),
+            onConfirm = {
+                pendingRestore = null
+                scope.launch {
+                    val restored = withContext(Dispatchers.IO) {
+                        runCatching {
+                            context.contentResolver.openInputStream(uri)?.use {
+                                cc.skysparkle.matewave.data.Backup.restore(context, it)
+                            } ?: false
+                        }.getOrDefault(false)
+                    }
+                    val activity = context.findActivity()
+                    if (restored && activity != null) {
+                        cc.skysparkle.matewave.data.Backup.restartApp(activity)
+                    } else {
+                        restoreFailed = !restored
+                    }
+                }
+            },
+            onDismiss = { pendingRestore = null }
+        )
+    }
+
+    if (restoreFailed) {
+        AppDialog(
+            onDismissRequest = { restoreFailed = false },
+            title = stringResource(R.string.backup_restore),
+            actions = { DialogAction(stringResource(R.string.chat_close), { restoreFailed = false }) }
+        ) {
+            DialogText(stringResource(R.string.backup_invalid))
+        }
+    }
+
     if (showLevelPicker) {
         LevelPickerDialog(
             onChoose = { elo ->
@@ -313,6 +387,12 @@ fun AccountScreen(
             onDismiss = { showLevelPicker = false }
         )
     }
+}
+
+private tailrec fun android.content.Context.findActivity(): android.app.Activity? = when (this) {
+    is android.app.Activity -> this
+    is android.content.ContextWrapper -> baseContext.findActivity()
+    else -> null
 }
 
 /** Big name over a dimmed cover, with a large avatar in a neon ring, as in the mockup. */

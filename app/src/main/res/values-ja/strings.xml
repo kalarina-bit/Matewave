@@ -111,7 +111,7 @@
     <string name="rating_gate_open">レベルを指定</string>
     <string name="about_section">このアプリについて</string>
     <string name="appearance_title">外観</string>
-    <string name="appearance_subtitle">アプリの色、盤、駒</string>
+    <string name="appearance_subtitle">アプリの色、盤、駒、解析</string>
     <string name="app_style_title">アプリの色</string>
     <string name="app_style_matewave">Matewave</string>
     <string name="app_style_lavender">ラベンダー</string>
@@ -618,4 +618,16 @@
     <string name="lesson_checktwo_1">すぐにチェックできる手がないこともあります。そんなときは先を読み、まず駒を近づけてからチェックします。その間、相手は動きません。</string>
     <string name="lesson_checktwo_2">ナイトで2手以内にチェックしましょう。</string>
     <string name="lesson_checktwo_3">今度はルークです。黒のキングは自分の駒に守られているので、2手かかります。</string>
+    <string name="appearance_stockfish">Stockfish 解析</string>
+    <string name="appearance_stockfish_hint">対局中に一手ごとに評価します（!!、!、?!、?、??）。AI 戦、1 台での 2 人対局、Bluetooth・Wi-Fi 対局で使えます</string>
+    <string name="backup_section">あなたのデータ</string>
+    <string name="backup_create">この端末にバックアップ</string>
+    <string name="backup_create_hint">プロフィール、レーティング、進捗、友だち、設定を 1 つのファイルに</string>
+    <string name="backup_restore">バックアップから復元</string>
+    <string name="backup_restore_hint">バックアップファイルからデータを戻します</string>
+    <string name="backup_restore_title">このバックアップを復元しますか？</string>
+    <string name="backup_restore_confirm">この端末のプロフィール、進捗、設定がバックアップの内容に置き換わります。その後 Matewave が再起動します。</string>
+    <string name="backup_saved">バックアップを保存しました</string>
+    <string name="backup_failed">バックアップを保存できませんでした</string>
+    <string name="backup_invalid">このファイルは Matewave のバックアップではないか、読み込めませんでした。</string>
 </resources>

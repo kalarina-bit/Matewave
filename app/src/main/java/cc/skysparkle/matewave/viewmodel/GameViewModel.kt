@@ -4,6 +4,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cc.skysparkle.matewave.ai.AiDifficulty
 import cc.skysparkle.matewave.ai.ChessAI
+import cc.skysparkle.matewave.analysis.AnalysisSettings
+import cc.skysparkle.matewave.analysis.MoveClassifier
+import cc.skysparkle.matewave.analysis.MoveMark
+import cc.skysparkle.matewave.analysis.PositionScore
+import cc.skysparkle.matewave.analysis.Stockfish
 import cc.skysparkle.matewave.audio.SoundManager
 import cc.skysparkle.matewave.clock.ClockState
 import cc.skysparkle.matewave.clock.GameClock
@@ -108,7 +113,10 @@ data class GameUiState(
     val activeTransport: TransportType? = null,
 
     /** Spectators watching this LAN game, shown to both players. */
-    val spectatorCount: Int = 0
+    val spectatorCount: Int = 0,
+
+    /** Stockfish's mark for each of [moveSans], null until that move is analysed. */
+    val moveMarks: List<MoveMark?> = emptyList()
 )
 
 data class PendingPromotion(val from: Int, val to: Int)
@@ -143,6 +151,7 @@ class GameViewModel : ViewModel() {
         viewModelScope.launch(Dispatchers.IO) {
             runCatching { cc.skysparkle.matewave.openings.OpeningBook.load(app) }
         }
+        scheduleAnalysis()
     }
 
     private val _uiState = MutableStateFlow(GameUiState())
@@ -286,6 +295,7 @@ class GameViewModel : ViewModel() {
         )
         clock?.stop()
         _resumable.value = resumeInfoOf(_uiState.value)
+        scheduleAnalysis()
         return true
     }
 
@@ -409,6 +419,7 @@ class GameViewModel : ViewModel() {
             status = status,
             lastMove = move
         )
+        scheduleAnalysis()
 
         if (status == GameStatus.ONGOING) clock?.onMoveMade(movedSide) else clock?.stop()
 
@@ -1632,7 +1643,108 @@ class GameViewModel : ViewModel() {
 
     // endregion
 
+    // region Stockfish analysis
+
+    private var analysisJob: Job? = null
+    private var analysisStart: Board? = null
+    private val analysisBoards = ArrayList<Board>()
+    private val analysisMoves = ArrayList<Move>()
+    private val analysisSans = ArrayList<String>()
+    private val positionScores = ArrayList<PositionScore?>()
+
+    /** Marks the moves of the game in the background; a pass already running picks up new moves. */
+    private fun scheduleAnalysis() {
+        val context = appContext ?: return
+        if (_uiState.value.mode == GameMode.PUZZLE || !AnalysisSettings.enabled(context)) return
+        if (analysisJob?.isActive == true) return
+        analysisJob = viewModelScope.launch { runAnalysis() }
+    }
+
+    private suspend fun runAnalysis() {
+        while (true) {
+            val state = _uiState.value
+            if (state.mode == GameMode.PUZZLE) return
+            if (!syncAnalysisLine(state)) return
+            val start = state.startBoard
+            val count = analysisMoves.size
+            val bookPlies = if (Notation.isStandardStart(start)) {
+                cc.skysparkle.matewave.openings.OpeningBook.bookDepth(analysisSans)
+            } else 0
+
+            // Positions before book moves need no score: those moves are marked as theory.
+            val ply = (bookPlies..count).firstOrNull { positionScores[it] == null && terminalWin(it, state) == null }
+            if (ply == null) {
+                publishMarks(state, bookPlies)
+                return
+            }
+            val eval = Stockfish.evaluate(analysisBoards[ply].toFen()) ?: return
+            if (_uiState.value.startBoard !== start || analysisStart !== start) continue
+            positionScores[ply] = MoveClassifier.scoreOf(eval)
+            publishMarks(_uiState.value, bookPlies)
+        }
+    }
+
+    /** Brings the analysed line up to the game's moves; false if they cannot be followed. */
+    private fun syncAnalysisLine(state: GameUiState): Boolean {
+        val sameGame = analysisStart === state.startBoard &&
+            state.moveSans.size >= analysisSans.size &&
+            state.moveSans.subList(0, analysisSans.size) == analysisSans
+        if (!sameGame) {
+            analysisStart = state.startBoard
+            analysisBoards.clear(); analysisMoves.clear(); analysisSans.clear(); positionScores.clear()
+            analysisBoards.add(state.startBoard)
+            positionScores.add(null)
+        }
+        for (i in analysisSans.size until state.moveSans.size) {
+            val board = analysisBoards.last()
+            val move = Notation.fromSan(board, state.moveSans[i]) ?: return false
+            analysisMoves.add(move)
+            analysisSans.add(state.moveSans[i])
+            analysisBoards.add(ChessEngine.applyMove(board, move))
+            positionScores.add(null)
+        }
+        return true
+    }
+
+    /** The mover's winning chance when the game ended on reaching position [ply]; null otherwise. */
+    private fun terminalWin(ply: Int, state: GameUiState): Double? {
+        if (ply == 0) return null
+        val board = analysisBoards[ply]
+        if (ChessEngine.legalMoves(board).isEmpty()) {
+            return if (ChessEngine.isInCheck(board, board.sideToMove)) 100.0 else 50.0
+        }
+        val drawn = state.status == GameStatus.DRAW_REPETITION || state.status == GameStatus.DRAW_50_MOVES ||
+            state.status == GameStatus.DRAW_MATERIAL
+        return if (drawn && ply == analysisMoves.size && state.moveSans.size == ply) 50.0 else null
+    }
+
+    private fun publishMarks(state: GameUiState, bookPlies: Int) {
+        if (state.startBoard !== analysisStart) return
+        val marks = ArrayList<MoveMark?>(analysisMoves.size)
+        for (i in analysisMoves.indices) {
+            val before = positionScores[i]
+            val after = positionScores[i + 1]
+            val ended = if (after == null) terminalWin(i + 1, state) else null
+            marks.add(
+                when {
+                    i < bookPlies -> MoveMark.BOOK
+                    before == null || (after == null && ended == null) -> null
+                    else -> MoveClassifier.classify(
+                        analysisBoards[i], analysisMoves[i], before, after, ended,
+                        inBook = false, previous = marks.getOrNull(i - 1)
+                    )
+                }
+            )
+        }
+        val current = _uiState.value
+        if (current.startBoard !== analysisStart || current.moveSans.size < marks.size) return
+        if (current.moveMarks != marks) _uiState.value = current.copy(moveMarks = marks)
+    }
+
+    // endregion
+
     override fun onCleared() {
+        analysisJob?.cancel()
         aiJob?.cancel()
         handshakeTimeoutJob?.cancel()
         opponentFlagJob?.cancel()

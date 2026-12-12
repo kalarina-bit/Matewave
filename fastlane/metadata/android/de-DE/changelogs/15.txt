@@ -1,0 +1,4 @@
+Dies ist die finale Version von Matewave.
+• Stockfish-Analyse: Jeder Zug bekommt eine Bewertung (!!, !, ★, ?!, ?, ??) – gegen die KI, zu zweit an einem Handy und über Bluetooth oder WLAN
+• Profil, Fortschritt und Einstellungen in einer Datei sichern und im Konto wiederherstellen
+• Stockfish-Analyse und Live-Partien von Lichess lassen sich unter Darstellung abschalten

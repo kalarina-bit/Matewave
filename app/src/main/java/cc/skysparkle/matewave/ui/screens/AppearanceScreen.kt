@@ -59,6 +59,8 @@ fun AppearanceScreen(onBack: () -> Unit) {
     var lastMove by remember { mutableStateOf(appearance.showLastMove) }
     var checkGlow by remember { mutableStateOf(appearance.showCheckHighlight) }
     var openingBar by remember { mutableStateOf(appearance.showOpening) }
+    var analysisOn by remember { mutableStateOf(cc.skysparkle.matewave.analysis.AnalysisSettings.enabled(context)) }
+    var lichessOn by remember { mutableStateOf(cc.skysparkle.matewave.lichess.LichessSettings.enabled(context)) }
 
     GlassScaffold(title = stringResource(R.string.appearance_title), onBack = onBack) {
         Text(
@@ -180,6 +182,20 @@ fun AppearanceScreen(onBack: () -> Unit) {
             subtitle = stringResource(R.string.appearance_opening_in_game_hint),
             checked = openingBar
         ) { openingBar = it; appearance.showOpening = it }
+
+        AppearanceToggle(
+            icon = R.drawable.ic_review,
+            title = stringResource(R.string.appearance_stockfish),
+            subtitle = stringResource(R.string.appearance_stockfish_hint),
+            checked = analysisOn
+        ) { analysisOn = it; cc.skysparkle.matewave.analysis.AnalysisSettings.setEnabled(context, it) }
+
+        AppearanceToggle(
+            icon = R.drawable.ic_spectators,
+            title = stringResource(R.string.settings_lichess_live),
+            subtitle = stringResource(R.string.settings_lichess_live_subtitle),
+            checked = lichessOn
+        ) { lichessOn = it; cc.skysparkle.matewave.lichess.LichessSettings.setEnabled(context, it) }
 
         Text(
             stringResource(R.string.appearance_restart_hint),

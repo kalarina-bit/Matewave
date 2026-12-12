@@ -50,6 +50,10 @@ private const val AOSP = "The Android Open Source Project"
 
 private val LIBRARIES = listOf(
     LicenseEntry(
+        "Stockfish (move analysis)", "The Stockfish developers", "15.1", "GNU GPL v3",
+        "https://github.com/official-stockfish/Stockfish"
+    ),
+    LicenseEntry(
         "Jetpack Compose (UI, Foundation, Material 3)", AOSP, "BOM 2026.09.00", APACHE,
         "https://developer.android.com/jetpack/androidx/releases/compose"
     ),

@@ -116,7 +116,7 @@
     <string name="rating_gate_open">Указать уровень</string>
     <string name="about_section">О программе</string>
     <string name="appearance_title">Оформление</string>
-    <string name="appearance_subtitle">Цвета приложения, доска, фигуры</string>
+    <string name="appearance_subtitle">Цвета приложения, доска, фигуры, анализ</string>
     <string name="app_style_title">Цвета приложения</string>
     <string name="app_style_matewave">Matewave</string>
     <string name="app_style_lavender">Лаванда</string>
@@ -627,4 +627,16 @@
     <string name="lesson_checktwo_1">Иногда ни один ход не даёт шаха сразу. Тогда планируйте: сначала подведите фигуру поближе, затем объявите шах. Соперник между ходами стоит на месте.</string>
     <string name="lesson_checktwo_2">Объявите шах конём за два хода.</string>
     <string name="lesson_checktwo_3">Теперь ладья. Чёрного короля прикрывают его фигуры, поэтому нужно два хода.</string>
+    <string name="appearance_stockfish">Анализ Stockfish</string>
+    <string name="appearance_stockfish_hint">Отмечает каждый ход (!!, !, ?!, ?, ??) прямо в игре: с ИИ, вдвоём на одном телефоне и по Bluetooth или Wi‑Fi</string>
+    <string name="backup_section">Ваши данные</string>
+    <string name="backup_create">Резервная копия на устройство</string>
+    <string name="backup_create_hint">Профиль, рейтинг, прогресс, друзья и настройки в одном файле</string>
+    <string name="backup_restore">Восстановить из копии</string>
+    <string name="backup_restore_hint">Вернуть данные из файла резервной копии</string>
+    <string name="backup_restore_title">Восстановить эту копию?</string>
+    <string name="backup_restore_confirm">Профиль, прогресс и настройки на этом телефоне заменятся данными из копии. После этого Matewave перезапустится.</string>
+    <string name="backup_saved">Резервная копия сохранена</string>
+    <string name="backup_failed">Не удалось сохранить резервную копию</string>
+    <string name="backup_invalid">Это не резервная копия Matewave, или файл не удалось прочитать.</string>
 </resources>

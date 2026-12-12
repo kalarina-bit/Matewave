@@ -111,7 +111,7 @@
     <string name="rating_gate_open">Nurodyti lygį</string>
     <string name="about_section">Apie programą</string>
     <string name="appearance_title">Išvaizda</string>
-    <string name="appearance_subtitle">Programėlės spalvos, lenta, figūros</string>
+    <string name="appearance_subtitle">Programėlės spalvos, lenta, figūros, analizė</string>
     <string name="app_style_title">Programėlės spalvos</string>
     <string name="app_style_matewave">Matewave</string>
     <string name="app_style_lavender">Levanda</string>
@@ -621,4 +621,16 @@
     <string name="lesson_checktwo_1">Kartais joks ėjimas iš karto neskelbia šacho. Tada planuokite: pirma priartinkite figūrą, paskui skelbkite šachą. Priešininkas tarp ėjimų nejuda.</string>
     <string name="lesson_checktwo_2">Žirgu paskelbkite šachą per du ėjimus.</string>
     <string name="lesson_checktwo_3">Dabar bokštas. Juodąjį karalių dengia jo paties figūros, todėl reikia dviejų ėjimų.</string>
+    <string name="appearance_stockfish">Stockfish analizė</string>
+    <string name="appearance_stockfish_hint">Įvertina kiekvieną ėjimą (!!, !, ?!, ?, ??) žaidimo metu: prieš DI, dviese viename telefone ir per Bluetooth ar Wi-Fi</string>
+    <string name="backup_section">Jūsų duomenys</string>
+    <string name="backup_create">Atsarginė kopija įrenginyje</string>
+    <string name="backup_create_hint">Profilis, reitingas, pažanga, draugai ir nustatymai viename faile</string>
+    <string name="backup_restore">Atkurti iš kopijos</string>
+    <string name="backup_restore_hint">Grąžinti duomenis iš atsarginės kopijos failo</string>
+    <string name="backup_restore_title">Atkurti šią kopiją?</string>
+    <string name="backup_restore_confirm">Profilis, pažanga ir nustatymai šiame telefone bus pakeisti kopijos duomenimis. Po to Matewave pasileis iš naujo.</string>
+    <string name="backup_saved">Atsarginė kopija išsaugota</string>
+    <string name="backup_failed">Nepavyko išsaugoti atsarginės kopijos</string>
+    <string name="backup_invalid">Šis failas nėra Matewave atsarginė kopija arba jo nepavyko perskaityti.</string>
 </resources>

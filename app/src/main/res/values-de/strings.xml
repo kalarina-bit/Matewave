@@ -111,7 +111,7 @@
     <string name="rating_gate_open">Niveau angeben</string>
     <string name="about_section">Über die App</string>
     <string name="appearance_title">Darstellung</string>
-    <string name="appearance_subtitle">App-Farben, Brett, Figuren</string>
+    <string name="appearance_subtitle">App-Farben, Brett, Figuren, Analyse</string>
     <string name="app_style_title">App-Farben</string>
     <string name="app_style_matewave">Matewave</string>
     <string name="app_style_lavender">Lavendel</string>
@@ -619,4 +619,16 @@
     <string name="lesson_checktwo_1">Manchmal gibt kein Zug sofort Schach. Dann plane voraus: erst eine Figur näher bringen, dann Schach geben. Der Gegner zieht dazwischen nicht.</string>
     <string name="lesson_checktwo_2">Gib mit dem Springer in zwei Zügen Schach.</string>
     <string name="lesson_checktwo_3">Jetzt der Turm. Eigene Figuren schützen den schwarzen König, also brauchst du zwei Züge.</string>
+    <string name="appearance_stockfish">Stockfish-Analyse</string>
+    <string name="appearance_stockfish_hint">Bewertet jeden Zug (!!, !, ?!, ?, ??) während du spielst: gegen die KI, zu zweit an einem Handy und über Bluetooth oder WLAN</string>
+    <string name="backup_section">Deine Daten</string>
+    <string name="backup_create">Auf diesem Gerät sichern</string>
+    <string name="backup_create_hint">Profil, Wertung, Fortschritt, Freunde und Einstellungen in einer Datei</string>
+    <string name="backup_restore">Aus Sicherung wiederherstellen</string>
+    <string name="backup_restore_hint">Daten aus einer Sicherungsdatei zurückholen</string>
+    <string name="backup_restore_title">Diese Sicherung wiederherstellen?</string>
+    <string name="backup_restore_confirm">Profil, Fortschritt und Einstellungen auf diesem Handy werden durch die Sicherung ersetzt. Danach startet Matewave neu.</string>
+    <string name="backup_saved">Sicherung gespeichert</string>
+    <string name="backup_failed">Die Sicherung konnte nicht gespeichert werden</string>
+    <string name="backup_invalid">Diese Datei ist keine Matewave-Sicherung oder konnte nicht gelesen werden.</string>
 </resources>

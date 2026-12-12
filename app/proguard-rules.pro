@@ -8,3 +8,6 @@
     public static int d(...);
     public static int v(...);
 }
+
+# Stockfish is reached through JNI.
+-keep class cc.skysparkle.matewave.analysis.StockfishNative { native <methods>; }

@@ -111,9 +111,13 @@ fun ChessBoardView(
     /** A short text such as "+1" that floats up from a square; [popupProgress] runs 0..1. */
     popupSquare: Int? = null,
     popupText: String? = null,
-    popupProgress: Float = 0f
+    popupProgress: Float = 0f,
+    /** A small round badge in the corner of a square, e.g. Stockfish's mark for the last move. */
+    badgeSquare: Int? = null,
+    badgeRes: Int? = null
 ) {
     val context = LocalContext.current
+    val badgeImage = remember(badgeRes) { badgeRes?.let { BadgeImages.get(context, it) } }
     // Read once: the appearance changes only in settings, while no board is on screen.
     val appearance = remember { BoardAppearance(context) }
     val theme = remember { appearance.theme }
@@ -415,12 +419,40 @@ fun ChessBoardView(
                             popupText, c.x, c.y - cell * (0.3f + 0.6f * popupProgress), popupPaint
                         )
                     }
+                    if (badgeSquare != null && badgeImage != null) {
+                        val r = badgeSquare / 8
+                        val f = badgeSquare % 8
+                        val row = if (flipped) r else 7 - r
+                        val col = if (flipped) 7 - f else f
+                        val badgeSize = (cell * 0.44f).roundToInt()
+                        // Top-right corner of the square, kept inside the board.
+                        val x = (col * cell + cell - badgeSize * 0.75f).coerceAtMost(cell * 8 - badgeSize)
+                        val y = (row * cell - badgeSize * 0.25f).coerceAtLeast(0f)
+                        drawImage(
+                            image = badgeImage,
+                            dstOffset = IntOffset(x.roundToInt(), y.roundToInt()),
+                            dstSize = IntSize(badgeSize, badgeSize),
+                            filterQuality = FilterQuality.High
+                        )
+                    }
                 }
             }
     )
 }
 
 private const val LIFT_SCALE = 1.6f
+
+/** Badge pictures, decoded once each. */
+internal object BadgeImages {
+    private val cache = HashMap<Int, ImageBitmap>()
+
+    fun get(context: Context, res: Int): ImageBitmap? = synchronized(cache) {
+        cache[res] ?: runCatching {
+            val options = BitmapFactory.Options().apply { inScaled = false }
+            BitmapFactory.decodeResource(context.resources, res, options).asImageBitmap()
+        }.getOrNull()?.also { cache[res] = it }
+    }
+}
 
 /** Lichess animates a move in 150 ms. */
 private const val PIECE_ANIM_MS = 150

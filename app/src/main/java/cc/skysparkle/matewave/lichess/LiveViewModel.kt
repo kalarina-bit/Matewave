@@ -252,7 +252,7 @@ object LichessLive {
     }
 }
 
-/** The switch in Settings: live games from Lichess on the home screen. On by default. */
+/** The switch in Appearance: live games from Lichess on the home screen. On by default. */
 object LichessSettings {
     private const val PREFS = "lichess_live"
     private const val KEY = "enabled"

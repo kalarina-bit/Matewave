@@ -111,7 +111,7 @@
     <string name="rating_gate_open">Indicar nivel</string>
     <string name="about_section">Acerca de</string>
     <string name="appearance_title">Apariencia</string>
-    <string name="appearance_subtitle">Colores de la app, tablero, piezas</string>
+    <string name="appearance_subtitle">Colores de la app, tablero, piezas, análisis</string>
     <string name="app_style_title">Colores de la app</string>
     <string name="app_style_matewave">Matewave</string>
     <string name="app_style_lavender">Lavanda</string>
@@ -621,4 +621,16 @@
     <string name="lesson_checktwo_1">A veces ninguna jugada da jaque de inmediato. Entonces planifica: primero acerca una pieza y luego da jaque. El rival no mueve entre medias.</string>
     <string name="lesson_checktwo_2">Da jaque con el caballo en dos jugadas.</string>
     <string name="lesson_checktwo_3">Ahora la torre. Sus propias piezas protegen al rey negro, así que necesitas dos jugadas.</string>
+    <string name="appearance_stockfish">Análisis de Stockfish</string>
+    <string name="appearance_stockfish_hint">Califica cada jugada (!!, !, ?!, ?, ??) mientras juegas: contra la IA, en un mismo teléfono y por Bluetooth o Wi-Fi</string>
+    <string name="backup_section">Tus datos</string>
+    <string name="backup_create">Copia de seguridad en este dispositivo</string>
+    <string name="backup_create_hint">Perfil, puntuación, progreso, amigos y ajustes en un solo archivo</string>
+    <string name="backup_restore">Restaurar una copia</string>
+    <string name="backup_restore_hint">Recupera los datos de un archivo de copia</string>
+    <string name="backup_restore_title">¿Restaurar esta copia?</string>
+    <string name="backup_restore_confirm">El perfil, el progreso y los ajustes de este teléfono se sustituirán por los de la copia. Después Matewave se reiniciará.</string>
+    <string name="backup_saved">Copia de seguridad guardada</string>
+    <string name="backup_failed">No se pudo guardar la copia de seguridad</string>
+    <string name="backup_invalid">Este archivo no es una copia de Matewave o no se pudo leer.</string>
 </resources>

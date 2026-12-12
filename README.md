@@ -34,6 +34,8 @@
 - **Puzzles** picked for your rating.
 - **Opening trainer** — learn lines and their variations step by step.
 - **Play nearby** over Bluetooth or Wi-Fi/LAN, with up to 20 spectators.
+- **Stockfish analysis** marks every move (brilliant, best, mistake, blunder…) while you play.
+- **Backups** of your profile, progress and settings to a file on the device.
 - **Share the app** with a friend via QR code.
 - **Optional jazz radio**, dark colour styles and no ads.
 - **Seven languages** — English, Russian, German, Japanese, Lithuanian, Chinese and Spanish.
@@ -54,7 +56,7 @@ apksigner verify --print-certs Matewave-v<version>.apk
 
 ## Build
 
-JDK 17+ and Android Studio with AGP 9.2 support:
+JDK 17+ and Android Studio with AGP 9.2 support. Stockfish is built from source in `app/src/main/cpp`, so the Android NDK and CMake 3.22.1 are needed too (Android Studio installs them on first build):
 
 ```sh
 ./gradlew assembleDebug
@@ -73,4 +75,4 @@ Matewave is free and ad-free. If you'd like to, you can [support the project](ht
 
 ## License
 
-[GPL-3.0-or-later](LICENSE)
+[GPL-3.0-or-later](LICENSE). Stockfish 15.1 in `app/src/main/cpp/stockfish` is GPL-3.0 by the Stockfish developers; Matewave changes only its default for the "Use NNUE" option.
