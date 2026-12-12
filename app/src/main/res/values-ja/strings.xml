@@ -630,4 +630,42 @@
     <string name="backup_saved">バックアップを保存しました</string>
     <string name="backup_failed">バックアップを保存できませんでした</string>
     <string name="backup_invalid">このファイルは Matewave のバックアップではないか、読み込めませんでした。</string>
+
+    <!-- Puzzle paths, premoves, two players on one phone, game review -->
+    <string name="puzzle_path_easy">初心者コース</string>
+    <string name="puzzle_path_medium">クラブコース</string>
+    <string name="puzzle_path_hard">マスターコース</string>
+    <string name="puzzle_path_easy_range">1000まで</string>
+    <string name="puzzle_path_medium_range">1000–1400</string>
+    <string name="puzzle_path_hard_range">1400+</string>
+    <string name="puzzle_path_progress">%1$d/%2$d</string>
+    <string name="puzzle_rated_button">あなたのレーティングのパズル · %1$d</string>
+    <string name="puzzle_level_title">レベル %1$d · %2$s</string>
+    <string name="puzzle_next_level">次のレベル</string>
+    <string name="puzzle_path_complete">コース達成！</string>
+    <string name="puzzle_level_locked">先に前のレベルを解いてください</string>
+    <string name="appearance_premoves">プレムーブ</string>
+    <string name="appearance_premoves_hint">相手が考えている間に次の手を予約。まだ指せる手ならすぐに指されます</string>
+    <string name="appearance_face_to_face">1台で向かい合って</string>
+    <string name="appearance_face_to_face_hint">1台の端末で2人対局：黒の駒と時計を向かいのプレイヤーに向けます</string>
+    <string name="continue_local_title">2人対局を続ける</string>
+    <string name="home_white_move">白の番</string>
+    <string name="home_black_move">黒の番</string>
+    <string name="review_title">対局の振り返り</string>
+    <string name="review_button">振り返る</string>
+    <string name="review_accuracy">精度</string>
+    <string name="review_analysing">Stockfishが手を確認中 · %1$d%%</string>
+    <string name="review_start">開始局面</string>
+    <string name="review_not_scored">未確認</string>
+    <string name="review_best_was">最善は %1$s</string>
+    <string name="review_mark_brilliant">妙手</string>
+    <string name="review_mark_great">好手</string>
+    <string name="review_mark_best">最善手</string>
+    <string name="review_mark_excellent">優秀</string>
+    <string name="review_mark_good">良い手</string>
+    <string name="review_mark_book">定跡</string>
+    <string name="review_mark_inaccuracy">疑問手</string>
+    <string name="review_mark_mistake">悪手</string>
+    <string name="review_mark_miss">見逃し</string>
+    <string name="review_mark_blunder">大悪手</string>
 </resources>

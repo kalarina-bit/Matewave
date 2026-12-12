@@ -632,4 +632,42 @@
     <string name="backup_saved">Backup saved</string>
     <string name="backup_failed">The backup could not be saved</string>
     <string name="backup_invalid">This file is not a Matewave backup, or it could not be read.</string>
+
+    <!-- Puzzle paths, premoves, two players on one phone, game review -->
+    <string name="puzzle_path_easy">Beginner path</string>
+    <string name="puzzle_path_medium">Club path</string>
+    <string name="puzzle_path_hard">Master path</string>
+    <string name="puzzle_path_easy_range">Up to 1000</string>
+    <string name="puzzle_path_medium_range">1000–1400</string>
+    <string name="puzzle_path_hard_range">1400+</string>
+    <string name="puzzle_path_progress">%1$d/%2$d</string>
+    <string name="puzzle_rated_button">Puzzle for your rating · %1$d</string>
+    <string name="puzzle_level_title">Level %1$d · %2$s</string>
+    <string name="puzzle_next_level">Next level</string>
+    <string name="puzzle_path_complete">Path complete!</string>
+    <string name="puzzle_level_locked">Solve the level before to open this one</string>
+    <string name="appearance_premoves">Premoves</string>
+    <string name="appearance_premoves_hint">Set up your next move while the opponent thinks; it is played at once if it is still legal</string>
+    <string name="appearance_face_to_face">Face to face on one phone</string>
+    <string name="appearance_face_to_face_hint">Two players on one phone: Black\'s pieces and clock are turned to the player across the table</string>
+    <string name="continue_local_title">Continue two-player game</string>
+    <string name="home_white_move">White to move</string>
+    <string name="home_black_move">Black to move</string>
+    <string name="review_title">Game review</string>
+    <string name="review_button">Review game</string>
+    <string name="review_accuracy">accuracy</string>
+    <string name="review_analysing">Stockfish is checking the moves · %1$d%%</string>
+    <string name="review_start">Start position</string>
+    <string name="review_not_scored">Not checked yet</string>
+    <string name="review_best_was">Best was %1$s</string>
+    <string name="review_mark_brilliant">Brilliant</string>
+    <string name="review_mark_great">Great move</string>
+    <string name="review_mark_best">Best</string>
+    <string name="review_mark_excellent">Excellent</string>
+    <string name="review_mark_good">Good</string>
+    <string name="review_mark_book">Book</string>
+    <string name="review_mark_inaccuracy">Inaccuracy</string>
+    <string name="review_mark_mistake">Mistake</string>
+    <string name="review_mark_miss">Miss</string>
+    <string name="review_mark_blunder">Blunder</string>
 </resources>

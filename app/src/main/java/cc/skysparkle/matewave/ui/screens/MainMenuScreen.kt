@@ -359,10 +359,17 @@ private fun SmallModeCard(
     }
 }
 
-/** An unfinished game against the AI: move number, whose turn and the clock, one tap to resume. */
+/** An unfinished game, against the AI or on one phone: move number, whose turn and the clock. */
 @Composable
 private fun ContinueCard(info: ResumeInfo, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val turn = stringResource(if (info.myTurn) R.string.home_your_move else R.string.home_ai_move)
+    val turn = stringResource(
+        when {
+            info.local && info.myTurn -> R.string.home_white_move
+            info.local -> R.string.home_black_move
+            info.myTurn -> R.string.home_your_move
+            else -> R.string.home_ai_move
+        }
+    )
     val clock = info.myMillis?.let { ms ->
         val s = ms.coerceAtLeast(0) / 1000
         "%d:%02d".format(s / 60, s % 60)
@@ -387,7 +394,7 @@ private fun ContinueCard(info: ResumeInfo, modifier: Modifier = Modifier, onClic
         }
         Spacer(Modifier.weight(1f))
         Text(
-            stringResource(R.string.continue_game_title),
+            stringResource(if (info.local) R.string.continue_local_title else R.string.continue_game_title),
             color = OnAccent,
             style = MaterialTheme.typography.titleMedium,
             maxLines = 2,

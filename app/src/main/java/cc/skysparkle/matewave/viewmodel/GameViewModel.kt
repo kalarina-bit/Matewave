@@ -15,6 +15,8 @@ import cc.skysparkle.matewave.clock.GameClock
 import cc.skysparkle.matewave.clock.TimeControl
 import cc.skysparkle.matewave.data.FriendsStore
 import cc.skysparkle.matewave.data.GameSaveStore
+import cc.skysparkle.matewave.data.LocalGameStore
+import cc.skysparkle.matewave.data.SavedLocalGame
 import cc.skysparkle.matewave.data.Profile
 import cc.skysparkle.matewave.data.ProfileStore
 import cc.skysparkle.matewave.data.SavedGame
@@ -53,8 +55,12 @@ import cc.skysparkle.matewave.ui.components.isAcceptableIncomingImage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlin.math.exp
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -86,6 +92,9 @@ data class GameUiState(
     val puzzleAutoMoving: Boolean = false,
     val puzzleHintFrom: Int? = null,
     val puzzleSolutionRevealed: Boolean = false,
+    /** The puzzle path and level (1-based) the puzzle belongs to; null for a puzzle picked by rating. */
+    val puzzlePath: cc.skysparkle.matewave.puzzles.PuzzlePath? = null,
+    val puzzleLevel: Int = 0,
     val timedOutSide: PieceColor? = null,
     val resignedSide: PieceColor? = null,
     val connectionState: ConnectionState = ConnectionState.DISCONNECTED,
@@ -96,6 +105,8 @@ data class GameUiState(
     val newPeerFingerprint: String? = null,
 
     val lastMove: Move? = null,
+    /** A move set up while the opponent thinks; it is played as soon as it is legal. */
+    val premove: Move? = null,
     val pendingPromotion: PendingPromotion? = null,
 
     val chatMessages: List<ChatEntry> = emptyList(),
@@ -130,7 +141,35 @@ data class ChatEntry(
 enum class OpponentNotice { DRAW_DECLINED, REMATCH_DECLINED }
 
 /** An unfinished game against the AI that can be continued from the home screen. */
-data class ResumeInfo(val moveNumber: Int, val myTurn: Boolean, val myMillis: Long?)
+/**
+ * The whole game as Stockfish sees it, for the review screen. [whiteWin] holds White's winning
+ * chance for each position (index 0 is the start), null where it is not known yet or the
+ * position is still in the opening book; [bestMoves] the engine's move in each position.
+ */
+data class GameReview(
+    val startBoard: Board,
+    val boards: List<Board>,
+    val moves: List<Move>,
+    val sans: List<String>,
+    val whiteWin: List<Double?>,
+    val bestMoves: List<String?>,
+    val marks: List<MoveMark?>,
+    val bookPlies: Int,
+    /** Share of the positions already scored, 0 to 1. */
+    val progress: Float,
+    val whiteAccuracy: Double?,
+    val blackAccuracy: Double?
+) {
+    val done: Boolean get() = progress >= 1f
+}
+
+data class ResumeInfo(
+    val moveNumber: Int,
+    val myTurn: Boolean,
+    val myMillis: Long?,
+    /** A game between two people on one phone; [myTurn] then means White is to move. */
+    val local: Boolean = false
+)
 
 /**
  * Game state for every mode: vs AI, puzzles and network play.
@@ -150,6 +189,13 @@ class GameViewModel : ViewModel() {
         knownPeers = KnownPeers(app)
         viewModelScope.launch(Dispatchers.IO) {
             runCatching { cc.skysparkle.matewave.openings.OpeningBook.load(app) }
+            // Six thousand puzzles: read once in the background so opening a puzzle does not wait.
+            runCatching { cc.skysparkle.matewave.puzzles.PuzzleRepository.byId(app, 0) }
+            val local = LocalGameStore.load(app)
+            withContext(Dispatchers.Main) {
+                _localResumable.value = local?.let { localResumeInfoOf(it) }
+                _localIsLatest.value = LocalGameStore.latestIsLocal(app)
+            }
         }
         scheduleAnalysis()
     }
@@ -165,9 +211,17 @@ class GameViewModel : ViewModel() {
     val clockState: StateFlow<ClockState?> = _clockState
 
     private val _resumable = MutableStateFlow<ResumeInfo?>(null)
+    private val _localResumable = MutableStateFlow<ResumeInfo?>(null)
+    private val _localIsLatest = MutableStateFlow(false)
 
-    /** The game against the AI that is saved and can be continued, or null. */
-    val resumable: StateFlow<ResumeInfo?> = _resumable
+    /**
+     * The saved game to continue from the home screen, or null: the game against the AI or the
+     * one on one phone, whichever was played last.
+     */
+    val resumable: StateFlow<ResumeInfo?> =
+        combine(_resumable, _localResumable, _localIsLatest) { ai, local, localLatest ->
+            if (local != null && (localLatest || ai == null)) local else ai
+        }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     private var clock: GameClock? = null
     private var clockCollectorJob: Job? = null
@@ -325,11 +379,48 @@ class GameViewModel : ViewModel() {
             )
         )
         _resumable.value = resumeInfoOf(state)
+        appContext?.let { LocalGameStore.markAiLatest(it) }
+        _localIsLatest.value = false
     }
 
     private fun clearSavedGame() {
         GameSaveStore.clear()
         _resumable.value = null
+    }
+
+    private fun localResumeInfoOf(game: SavedLocalGame): ResumeInfo {
+        val plies = game.movesUci.trim().split(' ').count { it.isNotEmpty() }
+        val whiteToMove = plies % 2 == 0
+        val millis = if (game.initialSeconds == Int.MAX_VALUE) null
+        else (if (whiteToMove) game.whiteMillis else game.blackMillis).takeIf { it >= 0 }
+        return ResumeInfo(plies / 2 + 1, whiteToMove, millis, local = true)
+    }
+
+    /** Keeps the game on one phone after every move, so it survives leaving the screen or the app. */
+    private fun persistLocal() {
+        val context = appContext ?: return
+        val state = _uiState.value
+        if (state.mode != GameMode.LOCAL || state.status != GameStatus.ONGOING) return
+        // Saved as moves from the start; a game with no move yet is not worth offering.
+        if (moveLog.isEmpty() || !Notation.isStandardStart(state.startBoard)) return
+        val tc = lastLocalTime ?: return
+        val cs = clock?.state?.value
+        val game = SavedLocalGame(
+            movesUci = moveLog.joinToString(" "),
+            initialSeconds = tc.initialSeconds,
+            incrementSeconds = tc.incrementSeconds,
+            whiteMillis = cs?.whiteMillis ?: -1,
+            blackMillis = cs?.blackMillis ?: -1
+        )
+        LocalGameStore.save(context, game)
+        _localResumable.value = localResumeInfoOf(game)
+        _localIsLatest.value = true
+    }
+
+    private fun clearLocal() {
+        appContext?.let { LocalGameStore.clear(it) }
+        _localResumable.value = null
+        _localIsLatest.value = false
     }
 
     // endregion
@@ -341,8 +432,11 @@ class GameViewModel : ViewModel() {
         if (state.status != GameStatus.ONGOING) return
         if (state.pendingPromotion != null) return
         if (state.mode == GameMode.PUZZLE && (!state.puzzleStarted || state.puzzleAutoMoving)) return
-        // On one phone both sides are played here; otherwise only my own side.
-        if (state.mode != GameMode.LOCAL && state.board.sideToMove != state.myColor) return
+        // On one phone both sides are played here; otherwise only my own side, or a premove.
+        if (state.mode != GameMode.LOCAL && state.board.sideToMove != state.myColor) {
+            if (premovesAllowed(state)) onPremoveClick(state, square)
+            return
+        }
         if (state.mode == GameMode.VS_PLAYER_NETWORK && !canSendGameMessages()) return
 
         val selected = state.selectedSquare
@@ -436,7 +530,7 @@ class GameViewModel : ViewModel() {
             }
             GameMode.PUZZLE -> handlePuzzleMove(move, state, status)
             // A game between two people on one phone changes no rating or statistics.
-            GameMode.LOCAL -> Unit
+            GameMode.LOCAL -> if (status == GameStatus.ONGOING) persistLocal() else clearLocal()
             GameMode.VS_PLAYER_NETWORK -> {
                 if (sendToNetwork) {
                     val remaining = clock?.state?.value?.let {
@@ -448,7 +542,75 @@ class GameViewModel : ViewModel() {
                 if (result != null) applyNetworkResultElo(result)
             }
         }
+
+        // The opponent has moved: a premove set meanwhile is played now.
+        if (status == GameStatus.ONGOING && movedSide != state.myColor &&
+            (state.mode == GameMode.VS_AI || state.mode == GameMode.VS_PLAYER_NETWORK)
+        ) {
+            playPremove()
+        }
     }
+
+    // region Premoves
+
+    private fun premovesAllowed(state: GameUiState): Boolean {
+        val context = appContext ?: return false
+        if (!cc.skysparkle.matewave.settings.BoardAppearance(context).premoves) return false
+        return when (state.mode) {
+            GameMode.VS_AI -> true
+            GameMode.VS_PLAYER_NETWORK -> canSendGameMessages()
+            else -> false
+        }
+    }
+
+    /**
+     * Taps while the opponent is to move, as on Lichess: pick one of my pieces, then a square it
+     * could go to once it is my turn. Any tap cancels a premove that is already set.
+     */
+    private fun onPremoveClick(state: GameUiState, square: Int) {
+        val base = if (state.premove != null) state.copy(premove = null) else state
+        val selected = base.selectedSquare
+        if (selected != null && selected != square) {
+            val chosen = base.legalTargetsFromSelected.filter { it.to == square }
+            if (chosen.isNotEmpty()) {
+                // A pawn premoved to the last rank becomes a queen.
+                val move = chosen.firstOrNull { it.promotion == null || it.promotion == PieceType.QUEEN } ?: chosen.first()
+                Haptics.select()
+                _uiState.value = base.copy(premove = move, selectedSquare = null, legalTargetsFromSelected = emptyList())
+                return
+            }
+        }
+        val piece = base.board.pieceAt(square)
+        _uiState.value = if (selected != square && piece != null && piece.color == base.myColor) {
+            val targets = premoveTargets(base.board, square, base.myColor)
+            base.copy(selectedSquare = square.takeIf { targets.isNotEmpty() }, legalTargetsFromSelected = targets)
+        } else {
+            base.copy(selectedSquare = null, legalTargetsFromSelected = emptyList())
+        }
+    }
+
+    /** Where the piece on [from] could go if it were my move now. */
+    private fun premoveTargets(board: Board, from: Int, me: PieceColor): List<Move> =
+        ChessEngine.legalMovesFrom(board.copy(sideToMove = me, enPassantTarget = null), from)
+
+    /** Plays the premove right after the opponent's move, or drops it if it is no longer legal. */
+    private fun playPremove() {
+        val premove = _uiState.value.premove ?: return
+        viewModelScope.launch {
+            // A moment for the opponent's move to show before the answer slides in.
+            delay(PREMOVE_DELAY_MS)
+            val now = _uiState.value
+            if (now.premove != premove) return@launch
+            _uiState.value = now.copy(premove = null)
+            if (now.status != GameStatus.ONGOING || now.board.sideToMove != now.myColor) return@launch
+            if (now.mode == GameMode.VS_PLAYER_NETWORK && !canSendGameMessages()) return@launch
+            val candidates = ChessEngine.legalMovesFrom(now.board, premove.from).filter { it.to == premove.to }
+            val move = candidates.firstOrNull { it.promotion == premove.promotion } ?: candidates.firstOrNull()
+            if (move != null) makeMove(move)
+        }
+    }
+
+    // endregion
 
     /** My score for a finished game (1 win, 0.5 draw, 0 loss), or null while it goes on. */
     private fun resultFor(status: GameStatus, board: Board, myColor: PieceColor): Double? = when (status) {
@@ -575,13 +737,83 @@ class GameViewModel : ViewModel() {
         if (state.mode != GameMode.LOCAL || state.status != GameStatus.ONGOING) return
         clock?.stop()
         _uiState.value = state.copy(status = GameStatus.DRAW_AGREEMENT)
+        clearLocal()
     }
+
+    /** Continues the saved game on one phone; false if there is none or it cannot be replayed. */
+    fun resumeLocal(): Boolean {
+        val current = _uiState.value
+        if (current.mode == GameMode.LOCAL && current.status == GameStatus.ONGOING && current.gameStarted) {
+            clock?.start(current.board.sideToMove)
+            return true
+        }
+        val context = appContext ?: return false
+        val saved = LocalGameStore.load(context) ?: return false
+        val start = Board.startPosition()
+        var board = start
+        val sans = ArrayList<String>()
+        val ucis = ArrayList<String>()
+        val keys = arrayListOf(Notation.positionKey(board))
+        var lastMove: Move? = null
+        for (uci in saved.movesUci.trim().split(' ').filter { it.isNotEmpty() }) {
+            val move = Notation.fromUci(board, uci)
+            if (move == null) { clearLocal(); return false }
+            sans.add(Notation.toSan(board, move))
+            board = ChessEngine.applyMove(board, move)
+            ucis.add(move.toUci())
+            keys.add(Notation.positionKey(board))
+            lastMove = move
+        }
+        if (ChessEngine.gameStatus(board, keys) != GameStatus.ONGOING) { clearLocal(); return false }
+
+        cancelAi()
+        disposeClock()
+        fenHistory.clear(); fenHistory.addAll(keys)
+        moveLog.clear(); moveLog.addAll(ucis)
+        val timeControl = TimeControl("", saved.initialSeconds, saved.incrementSeconds)
+        lastLocalTime = timeControl
+        _clockState.value = null
+        _uiState.value = GameUiState(
+            board = board,
+            startBoard = start,
+            moveSans = sans,
+            mode = GameMode.LOCAL,
+            myColor = PieceColor.WHITE,
+            gameStarted = true,
+            lastMove = lastMove
+        )
+        setupClock(
+            timeControl,
+            startSide = board.sideToMove,
+            restoreWhiteMillis = saved.whiteMillis,
+            restoreBlackMillis = saved.blackMillis
+        )
+        scheduleAnalysis()
+        return true
+    }
+
+    /** Continues whichever saved game the home screen offers. */
+    fun resumeLatest(): Boolean =
+        if (resumable.value?.local == true) resumeLocal() else resumeVsAi()
 
     // endregion
 
     // region Puzzles
 
-    fun startPuzzle(puzzle: Puzzle) {
+    /** Opens [level] of [path]; false if that level is still locked or missing. */
+    fun startPathLevel(path: cc.skysparkle.matewave.puzzles.PuzzlePath, level: Int): Boolean {
+        val context = appContext ?: return false
+        if (!cc.skysparkle.matewave.puzzles.PuzzlePaths.isOpen(context, path, level)) return false
+        val puzzle = cc.skysparkle.matewave.puzzles.PuzzlePaths.puzzle(context, path, level) ?: return false
+        startPuzzle(puzzle, path, level)
+        return true
+    }
+
+    fun startPuzzle(
+        puzzle: Puzzle,
+        path: cc.skysparkle.matewave.puzzles.PuzzlePath? = null,
+        level: Int = 0
+    ) {
         cancelAi()
         disposeClock()
         val board = runCatching { Board.fromFen(puzzle.fen) }.getOrNull() ?: return
@@ -595,7 +827,9 @@ class GameViewModel : ViewModel() {
             puzzle = puzzle,
             puzzleMoveIndex = 0,
             puzzleStarted = true,
-            gameStarted = true
+            gameStarted = true,
+            puzzlePath = path,
+            puzzleLevel = level
         )
     }
 
@@ -634,6 +868,11 @@ class GameViewModel : ViewModel() {
         val nextIndex = state.puzzleMoveIndex + 1
         if (nextIndex >= puzzle.solutionUci.size) {
             Stats.markPuzzleSolved(puzzle.id)
+            val path = state.puzzlePath
+            val context = appContext
+            if (path != null && context != null) {
+                cc.skysparkle.matewave.puzzles.PuzzlePaths.markSolved(context, path, state.puzzleLevel)
+            }
             _uiState.value = _uiState.value.copy(
                 puzzleSolved = true,
                 puzzleFailedAttempt = false,
@@ -1238,6 +1477,7 @@ class GameViewModel : ViewModel() {
             cancelAi()
             clock?.stop()
             persistIfResumable()
+            persistLocal()
             return
         }
 
@@ -1380,7 +1620,8 @@ class GameViewModel : ViewModel() {
                 recordAiResult(state.aiDifficulty, 0.0)
                 clearSavedGame()
             }
-            GameMode.PUZZLE, GameMode.LOCAL -> Unit
+            GameMode.LOCAL -> clearLocal()
+            GameMode.PUZZLE -> Unit
         }
     }
 
@@ -1636,6 +1877,7 @@ class GameViewModel : ViewModel() {
                     status = if (draw) GameStatus.TIMEOUT_DRAW else GameStatus.TIMEOUT,
                     timedOutSide = flag
                 )
+                clearLocal()
             }
             GameMode.PUZZLE -> Unit
         }
@@ -1652,10 +1894,38 @@ class GameViewModel : ViewModel() {
     private val analysisSans = ArrayList<String>()
     private val positionScores = ArrayList<PositionScore?>()
 
+    /** Set while the review screen wants the game scored, even with move marks switched off. */
+    private var reviewWanted = false
+    private val _review = MutableStateFlow<GameReview?>(null)
+    val review: StateFlow<GameReview?> = _review
+
+    /** Opens the review of the game on the board and scores every position in the background. */
+    fun startReview() {
+        val state = _uiState.value
+        if (state.mode == GameMode.PUZZLE || state.moveSans.isEmpty()) return
+        reviewWanted = true
+        if (analysisStart !== state.startBoard || analysisSans != state.moveSans) {
+            // Show the moves at once; the scores fill in as Stockfish gets to them.
+            syncAnalysisLine(state)
+        }
+        val bookPlies = bookPliesOf(state.startBoard)
+        publishReview(state, bookPlies, state.moveMarks)
+        if (analysisJob?.isActive != true) analysisJob = viewModelScope.launch { runAnalysis() }
+    }
+
+    private fun bookPliesOf(start: Board): Int = if (Notation.isStandardStart(start)) {
+        cc.skysparkle.matewave.openings.OpeningBook.bookDepth(analysisSans)
+    } else 0
+
+    private fun analysisAllowed(): Boolean {
+        val context = appContext ?: return false
+        return reviewWanted || AnalysisSettings.enabled(context)
+    }
+
     /** Marks the moves of the game in the background; a pass already running picks up new moves. */
     private fun scheduleAnalysis() {
         val context = appContext ?: return
-        if (_uiState.value.mode == GameMode.PUZZLE || !AnalysisSettings.enabled(context)) return
+        if (_uiState.value.mode == GameMode.PUZZLE || !(reviewWanted || AnalysisSettings.enabled(context))) return
         if (analysisJob?.isActive == true) return
         analysisJob = viewModelScope.launch { runAnalysis() }
     }
@@ -1665,11 +1935,10 @@ class GameViewModel : ViewModel() {
             val state = _uiState.value
             if (state.mode == GameMode.PUZZLE) return
             if (!syncAnalysisLine(state)) return
+            if (!analysisAllowed()) return
             val start = state.startBoard
             val count = analysisMoves.size
-            val bookPlies = if (Notation.isStandardStart(start)) {
-                cc.skysparkle.matewave.openings.OpeningBook.bookDepth(analysisSans)
-            } else 0
+            val bookPlies = bookPliesOf(start)
 
             // Positions before book moves need no score: those moves are marked as theory.
             val ply = (bookPlies..count).firstOrNull { positionScores[it] == null && terminalWin(it, state) == null }
@@ -1690,6 +1959,11 @@ class GameViewModel : ViewModel() {
             state.moveSans.size >= analysisSans.size &&
             state.moveSans.subList(0, analysisSans.size) == analysisSans
         if (!sameGame) {
+            // Another game: the review of the last one is over.
+            if (analysisStart != null && analysisStart !== state.startBoard) {
+                reviewWanted = false
+                _review.value = null
+            }
             analysisStart = state.startBoard
             analysisBoards.clear(); analysisMoves.clear(); analysisSans.clear(); positionScores.clear()
             analysisBoards.add(state.startBoard)
@@ -1739,6 +2013,67 @@ class GameViewModel : ViewModel() {
         val current = _uiState.value
         if (current.startBoard !== analysisStart || current.moveSans.size < marks.size) return
         if (current.moveMarks != marks) _uiState.value = current.copy(moveMarks = marks)
+        if (reviewWanted) publishReview(current, bookPlies, marks)
+    }
+
+    /** Builds the review from what is scored so far. */
+    private fun publishReview(state: GameUiState, bookPlies: Int, marks: List<MoveMark?>) {
+        if (state.startBoard !== analysisStart) return
+        val count = analysisMoves.size
+        val whiteWin = ArrayList<Double?>(count + 1)
+        var needed = 0
+        var scored = 0
+        for (ply in 0..count) {
+            val board = analysisBoards[ply]
+            val score = positionScores[ply]
+            val ended = terminalWin(ply, state)
+            if (ply >= bookPlies) {
+                needed++
+                if (score != null || ended != null) scored++
+            }
+            whiteWin.add(
+                when {
+                    score != null -> if (board.sideToMove == PieceColor.WHITE) score.bestWin else 100.0 - score.bestWin
+                    // A finished game: the winning chance of the side that made the last move.
+                    ended != null -> if (board.sideToMove == PieceColor.WHITE) 100.0 - ended else ended
+                    // Book theory counts as level.
+                    ply < bookPlies -> 50.0
+                    else -> null
+                }
+            )
+        }
+        _review.value = GameReview(
+            startBoard = state.startBoard,
+            boards = analysisBoards.toList(),
+            moves = analysisMoves.toList(),
+            sans = analysisSans.toList(),
+            whiteWin = whiteWin,
+            bestMoves = positionScores.map { it?.bestMove },
+            marks = List(count) { marks.getOrNull(it) },
+            bookPlies = bookPlies,
+            progress = if (needed == 0) 1f else scored.toFloat() / needed,
+            whiteAccuracy = accuracyOf(PieceColor.WHITE, whiteWin, bookPlies),
+            blackAccuracy = accuracyOf(PieceColor.BLACK, whiteWin, bookPlies)
+        )
+    }
+
+    /**
+     * Average accuracy of one side's moves after the book, from the winning chance each move gave
+     * away, with the curve Lichess uses. Null until at least one such move is scored.
+     */
+    private fun accuracyOf(side: PieceColor, whiteWin: List<Double?>, bookPlies: Int): Double? {
+        var sum = 0.0
+        var n = 0
+        for (i in bookPlies until analysisMoves.size) {
+            val mover = analysisBoards[i].sideToMove
+            if (mover != side) continue
+            val before = whiteWin[i] ?: continue
+            val after = whiteWin[i + 1] ?: continue
+            val drop = if (mover == PieceColor.WHITE) before - after else after - before
+            sum += (103.1668 * exp(-0.04354 * drop.coerceAtLeast(0.0)) - 3.1669).coerceIn(0.0, 100.0)
+            n++
+        }
+        return if (n == 0) null else sum / n
     }
 
     // endregion
@@ -1776,5 +2111,6 @@ class GameViewModel : ViewModel() {
         const val HANDSHAKE_TIMEOUT_MS = 20_000L
         const val OPPONENT_FLAG_GRACE_MS = 4_000L
         const val LEAVE_FLUSH_MS = 700L
+        const val PREMOVE_DELAY_MS = 120L
     }
 }

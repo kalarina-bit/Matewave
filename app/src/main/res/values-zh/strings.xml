@@ -630,4 +630,42 @@
     <string name="backup_saved">备份已保存</string>
     <string name="backup_failed">无法保存备份</string>
     <string name="backup_invalid">此文件不是 Matewave 备份，或无法读取。</string>
+
+    <!-- Puzzle paths, premoves, two players on one phone, game review -->
+    <string name="puzzle_path_easy">新手之路</string>
+    <string name="puzzle_path_medium">俱乐部之路</string>
+    <string name="puzzle_path_hard">大师之路</string>
+    <string name="puzzle_path_easy_range">1000 以下</string>
+    <string name="puzzle_path_medium_range">1000–1400</string>
+    <string name="puzzle_path_hard_range">1400+</string>
+    <string name="puzzle_path_progress">%1$d/%2$d</string>
+    <string name="puzzle_rated_button">适合你等级分的谜题 · %1$d</string>
+    <string name="puzzle_level_title">第 %1$d 关 · %2$s</string>
+    <string name="puzzle_next_level">下一关</string>
+    <string name="puzzle_path_complete">路线完成！</string>
+    <string name="puzzle_level_locked">请先解开上一关</string>
+    <string name="appearance_premoves">预走</string>
+    <string name="appearance_premoves_hint">对手思考时先定好下一步；若仍合法会立即走出</string>
+    <string name="appearance_face_to_face">一台手机面对面</string>
+    <string name="appearance_face_to_face_hint">两人用一台手机：黑方棋子和棋钟朝向对面的玩家</string>
+    <string name="continue_local_title">继续双人对局</string>
+    <string name="home_white_move">白方走</string>
+    <string name="home_black_move">黑方走</string>
+    <string name="review_title">对局复盘</string>
+    <string name="review_button">复盘</string>
+    <string name="review_accuracy">准确率</string>
+    <string name="review_analysing">Stockfish 正在检查着法 · %1$d%%</string>
+    <string name="review_start">初始局面</string>
+    <string name="review_not_scored">尚未检查</string>
+    <string name="review_best_was">最佳着法是 %1$s</string>
+    <string name="review_mark_brilliant">妙着</string>
+    <string name="review_mark_great">好棋</string>
+    <string name="review_mark_best">最佳</string>
+    <string name="review_mark_excellent">优秀</string>
+    <string name="review_mark_good">不错</string>
+    <string name="review_mark_book">定式</string>
+    <string name="review_mark_inaccuracy">不精确</string>
+    <string name="review_mark_mistake">错误</string>
+    <string name="review_mark_miss">错失良机</string>
+    <string name="review_mark_blunder">大漏着</string>
 </resources>

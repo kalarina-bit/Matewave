@@ -171,20 +171,10 @@ private fun AppNavHost() {
                 viewModel = viewModel,
                 studyViewModel = studyViewModel,
                 onContinueGame = {
-                    if (viewModel.resumeVsAi()) navController.navigate("game")
+                    if (viewModel.resumeLatest()) navController.navigate("game")
                 },
                 onVsAiClick = { navController.navigate("vsAiSetup") },
-                onPuzzlesClick = {
-                    val puzzle = cc.skysparkle.matewave.puzzles.PuzzleRepository.pickForRating(
-                        context,
-                        cc.skysparkle.matewave.data.ProfileStore.get().elo,
-                        cc.skysparkle.matewave.stats.Stats.solvedPuzzles()
-                    )
-                    if (puzzle != null) {
-                        viewModel.startPuzzle(puzzle)
-                        navController.navigate("puzzleSolve")
-                    }
-                },
+                onPuzzlesClick = { navController.navigate("puzzles") },
                 onStudyClick = { navController.navigate("learn") },
                 onVsPlayerClick = { navController.navigate("connectionNearby") },
                 onSettingsClick = { navController.navigate("settings") },
@@ -315,7 +305,15 @@ private fun AppNavHost() {
             PlayScreenMusic()
             GameScreen(
                 viewModel = viewModel,
-                onExit = { navController.popBackStack("menu", inclusive = false) }
+                onExit = { navController.popBackStack("menu", inclusive = false) },
+                onReview = { navController.navigate("review") }
+            )
+        }
+
+        composable("review") {
+            cc.skysparkle.matewave.ui.screens.ReviewScreen(
+                viewModel = viewModel,
+                onBack = { navController.popBackStack() }
             )
         }
 
@@ -357,11 +355,33 @@ private fun AppNavHost() {
             )
         }
 
+        composable("puzzles") {
+            cc.skysparkle.matewave.ui.screens.PuzzlePathsScreen(
+                onBack = { navController.popBackStack() },
+                onRatedPuzzle = {
+                    val puzzle = cc.skysparkle.matewave.puzzles.PuzzleRepository.pickForRating(
+                        context,
+                        cc.skysparkle.matewave.data.ProfileStore.get().elo,
+                        cc.skysparkle.matewave.stats.Stats.solvedPuzzles()
+                    )
+                    if (puzzle != null) {
+                        viewModel.startPuzzle(puzzle)
+                        navController.navigate("puzzleSolve")
+                    }
+                },
+                onOpenLevel = { path, level ->
+                    val opened = viewModel.startPathLevel(path, level)
+                    if (opened) navController.navigate("puzzleSolve")
+                    opened
+                }
+            )
+        }
+
         composable("puzzleSolve") {
             PlayScreenMusic()
             PuzzleSolveScreen(
                 viewModel = viewModel,
-                onBack = { navController.popBackStack("menu", inclusive = false) },
+                onBack = { navController.popBackStack() },
                 onNextPuzzle = { next -> viewModel.startPuzzle(next) }
             )
         }

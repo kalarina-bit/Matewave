@@ -639,4 +639,42 @@
     <string name="backup_saved">Резервная копия сохранена</string>
     <string name="backup_failed">Не удалось сохранить резервную копию</string>
     <string name="backup_invalid">Это не резервная копия Matewave, или файл не удалось прочитать.</string>
+
+    <!-- Puzzle paths, premoves, two players on one phone, game review -->
+    <string name="puzzle_path_easy">Путь новичка</string>
+    <string name="puzzle_path_medium">Путь клубного игрока</string>
+    <string name="puzzle_path_hard">Путь мастера</string>
+    <string name="puzzle_path_easy_range">До 1000</string>
+    <string name="puzzle_path_medium_range">1000–1400</string>
+    <string name="puzzle_path_hard_range">1400+</string>
+    <string name="puzzle_path_progress">%1$d/%2$d</string>
+    <string name="puzzle_rated_button">Задача под ваш рейтинг · %1$d</string>
+    <string name="puzzle_level_title">Уровень %1$d · %2$s</string>
+    <string name="puzzle_next_level">Следующий уровень</string>
+    <string name="puzzle_path_complete">Путь пройден!</string>
+    <string name="puzzle_level_locked">Сначала решите предыдущий уровень</string>
+    <string name="appearance_premoves">Премувы</string>
+    <string name="appearance_premoves_hint">Задайте следующий ход, пока соперник думает, — он сыграется сразу, если ещё возможен</string>
+    <string name="appearance_face_to_face">Лицом к лицу на одном телефоне</string>
+    <string name="appearance_face_to_face_hint">Двое на одном телефоне: фигуры и часы чёрных повёрнуты к игроку напротив</string>
+    <string name="continue_local_title">Продолжить партию вдвоём</string>
+    <string name="home_white_move">ход белых</string>
+    <string name="home_black_move">ход чёрных</string>
+    <string name="review_title">Разбор партии</string>
+    <string name="review_button">Разбор партии</string>
+    <string name="review_accuracy">точность</string>
+    <string name="review_analysing">Stockfish проверяет ходы · %1$d%%</string>
+    <string name="review_start">Начальная позиция</string>
+    <string name="review_not_scored">Ещё не проверен</string>
+    <string name="review_best_was">Лучше было %1$s</string>
+    <string name="review_mark_brilliant">Блестящий ход</string>
+    <string name="review_mark_great">Отличный ход</string>
+    <string name="review_mark_best">Лучший ход</string>
+    <string name="review_mark_excellent">Превосходно</string>
+    <string name="review_mark_good">Хороший ход</string>
+    <string name="review_mark_book">Теория</string>
+    <string name="review_mark_inaccuracy">Неточность</string>
+    <string name="review_mark_mistake">Ошибка</string>
+    <string name="review_mark_miss">Упущение</string>
+    <string name="review_mark_blunder">Зевок</string>
 </resources>

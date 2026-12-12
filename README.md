@@ -30,11 +30,13 @@
 
 ## Features
 
-- **AI opponent** with adjustable difficulty.
-- **Puzzles** picked for your rating.
+- **AI opponent** with adjustable difficulty, and premoves.
+- **Two players on one phone**, face to face, with the game saved to continue later.
+- **6,000+ puzzles** picked for your rating, plus three paths of 100 levels each.
 - **Opening trainer** — learn lines and their variations step by step.
 - **Play nearby** over Bluetooth or Wi-Fi/LAN, with up to 20 spectators.
 - **Stockfish analysis** marks every move (brilliant, best, mistake, blunder…) while you play.
+- **Game review** after every game: accuracy for both sides, an advantage graph and the better move where one was missed.
 - **Backups** of your profile, progress and settings to a file on the device.
 - **Share the app** with a friend via QR code.
 - **Optional jazz radio**, dark colour styles and no ads.

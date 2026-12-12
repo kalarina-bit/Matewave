@@ -633,4 +633,42 @@
     <string name="backup_saved">Atsarginė kopija išsaugota</string>
     <string name="backup_failed">Nepavyko išsaugoti atsarginės kopijos</string>
     <string name="backup_invalid">Šis failas nėra Matewave atsarginė kopija arba jo nepavyko perskaityti.</string>
+
+    <!-- Puzzle paths, premoves, two players on one phone, game review -->
+    <string name="puzzle_path_easy">Pradedančiųjų kelias</string>
+    <string name="puzzle_path_medium">Klubo kelias</string>
+    <string name="puzzle_path_hard">Meistro kelias</string>
+    <string name="puzzle_path_easy_range">Iki 1000</string>
+    <string name="puzzle_path_medium_range">1000–1400</string>
+    <string name="puzzle_path_hard_range">1400+</string>
+    <string name="puzzle_path_progress">%1$d/%2$d</string>
+    <string name="puzzle_rated_button">Galvosūkis pagal jūsų reitingą · %1$d</string>
+    <string name="puzzle_level_title">Lygis %1$d · %2$s</string>
+    <string name="puzzle_next_level">Kitas lygis</string>
+    <string name="puzzle_path_complete">Kelias įveiktas!</string>
+    <string name="puzzle_level_locked">Pirma išspręskite ankstesnį lygį</string>
+    <string name="appearance_premoves">Išankstiniai ėjimai</string>
+    <string name="appearance_premoves_hint">Nurodykite kitą ėjimą, kol varžovas galvoja; jis bus atliktas iškart, jei dar galimas</string>
+    <string name="appearance_face_to_face">Akis į akį viename telefone</string>
+    <string name="appearance_face_to_face_hint">Du žaidėjai viename telefone: juodųjų figūros ir laikrodis atsukti į priešais sėdintį žaidėją</string>
+    <string name="continue_local_title">Tęsti partiją dviese</string>
+    <string name="home_white_move">baltųjų ėjimas</string>
+    <string name="home_black_move">juodųjų ėjimas</string>
+    <string name="review_title">Partijos apžvalga</string>
+    <string name="review_button">Peržiūrėti partiją</string>
+    <string name="review_accuracy">tikslumas</string>
+    <string name="review_analysing">Stockfish tikrina ėjimus · %1$d%%</string>
+    <string name="review_start">Pradinė pozicija</string>
+    <string name="review_not_scored">Dar nepatikrinta</string>
+    <string name="review_best_was">Geriau buvo %1$s</string>
+    <string name="review_mark_brilliant">Puikus ėjimas</string>
+    <string name="review_mark_great">Stiprus ėjimas</string>
+    <string name="review_mark_best">Geriausias</string>
+    <string name="review_mark_excellent">Labai geras</string>
+    <string name="review_mark_good">Geras</string>
+    <string name="review_mark_book">Teorija</string>
+    <string name="review_mark_inaccuracy">Netikslumas</string>
+    <string name="review_mark_mistake">Klaida</string>
+    <string name="review_mark_miss">Praleista proga</string>
+    <string name="review_mark_blunder">Grubi klaida</string>
 </resources>

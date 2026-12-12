@@ -631,4 +631,42 @@
     <string name="backup_saved">Sicherung gespeichert</string>
     <string name="backup_failed">Die Sicherung konnte nicht gespeichert werden</string>
     <string name="backup_invalid">Diese Datei ist keine Matewave-Sicherung oder konnte nicht gelesen werden.</string>
+
+    <!-- Puzzle paths, premoves, two players on one phone, game review -->
+    <string name="puzzle_path_easy">Anfängerpfad</string>
+    <string name="puzzle_path_medium">Vereinspfad</string>
+    <string name="puzzle_path_hard">Meisterpfad</string>
+    <string name="puzzle_path_easy_range">Bis 1000</string>
+    <string name="puzzle_path_medium_range">1000–1400</string>
+    <string name="puzzle_path_hard_range">1400+</string>
+    <string name="puzzle_path_progress">%1$d/%2$d</string>
+    <string name="puzzle_rated_button">Aufgabe für deine Wertung · %1$d</string>
+    <string name="puzzle_level_title">Stufe %1$d · %2$s</string>
+    <string name="puzzle_next_level">Nächste Stufe</string>
+    <string name="puzzle_path_complete">Pfad geschafft!</string>
+    <string name="puzzle_level_locked">Löse zuerst die Stufe davor</string>
+    <string name="appearance_premoves">Vorauszüge</string>
+    <string name="appearance_premoves_hint">Lege deinen nächsten Zug fest, während der Gegner überlegt; er wird sofort gespielt, wenn er noch erlaubt ist</string>
+    <string name="appearance_face_to_face">Gegenüber an einem Handy</string>
+    <string name="appearance_face_to_face_hint">Zwei Spieler an einem Handy: Figuren und Uhr von Schwarz zeigen zum Spieler gegenüber</string>
+    <string name="continue_local_title">Partie zu zweit fortsetzen</string>
+    <string name="home_white_move">Weiß am Zug</string>
+    <string name="home_black_move">Schwarz am Zug</string>
+    <string name="review_title">Partieanalyse</string>
+    <string name="review_button">Partie analysieren</string>
+    <string name="review_accuracy">Genauigkeit</string>
+    <string name="review_analysing">Stockfish prüft die Züge · %1$d%%</string>
+    <string name="review_start">Ausgangsstellung</string>
+    <string name="review_not_scored">Noch nicht geprüft</string>
+    <string name="review_best_was">Besser war %1$s</string>
+    <string name="review_mark_brilliant">Brillant</string>
+    <string name="review_mark_great">Starker Zug</string>
+    <string name="review_mark_best">Bester Zug</string>
+    <string name="review_mark_excellent">Ausgezeichnet</string>
+    <string name="review_mark_good">Gut</string>
+    <string name="review_mark_book">Theorie</string>
+    <string name="review_mark_inaccuracy">Ungenauigkeit</string>
+    <string name="review_mark_mistake">Fehler</string>
+    <string name="review_mark_miss">Verpasst</string>
+    <string name="review_mark_blunder">Patzer</string>
 </resources>

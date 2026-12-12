@@ -633,4 +633,42 @@
     <string name="backup_saved">Copia de seguridad guardada</string>
     <string name="backup_failed">No se pudo guardar la copia de seguridad</string>
     <string name="backup_invalid">Este archivo no es una copia de Matewave o no se pudo leer.</string>
+
+    <!-- Puzzle paths, premoves, two players on one phone, game review -->
+    <string name="puzzle_path_easy">Camino principiante</string>
+    <string name="puzzle_path_medium">Camino de club</string>
+    <string name="puzzle_path_hard">Camino de maestro</string>
+    <string name="puzzle_path_easy_range">Hasta 1000</string>
+    <string name="puzzle_path_medium_range">1000–1400</string>
+    <string name="puzzle_path_hard_range">1400+</string>
+    <string name="puzzle_path_progress">%1$d/%2$d</string>
+    <string name="puzzle_rated_button">Problema para tu puntuación · %1$d</string>
+    <string name="puzzle_level_title">Nivel %1$d · %2$s</string>
+    <string name="puzzle_next_level">Siguiente nivel</string>
+    <string name="puzzle_path_complete">¡Camino completado!</string>
+    <string name="puzzle_level_locked">Resuelve antes el nivel anterior</string>
+    <string name="appearance_premoves">Premovimientos</string>
+    <string name="appearance_premoves_hint">Prepara tu siguiente jugada mientras el rival piensa; se juega al instante si sigue siendo legal</string>
+    <string name="appearance_face_to_face">Cara a cara en un móvil</string>
+    <string name="appearance_face_to_face_hint">Dos jugadores en un móvil: las piezas y el reloj de las negras miran al jugador de enfrente</string>
+    <string name="continue_local_title">Seguir partida a dos</string>
+    <string name="home_white_move">juegan blancas</string>
+    <string name="home_black_move">juegan negras</string>
+    <string name="review_title">Revisión de la partida</string>
+    <string name="review_button">Revisar partida</string>
+    <string name="review_accuracy">precisión</string>
+    <string name="review_analysing">Stockfish revisa las jugadas · %1$d%%</string>
+    <string name="review_start">Posición inicial</string>
+    <string name="review_not_scored">Aún sin revisar</string>
+    <string name="review_best_was">Mejor era %1$s</string>
+    <string name="review_mark_brilliant">Brillante</string>
+    <string name="review_mark_great">Gran jugada</string>
+    <string name="review_mark_best">Mejor</string>
+    <string name="review_mark_excellent">Excelente</string>
+    <string name="review_mark_good">Buena</string>
+    <string name="review_mark_book">Teoría</string>
+    <string name="review_mark_inaccuracy">Imprecisión</string>
+    <string name="review_mark_mistake">Error</string>
+    <string name="review_mark_miss">Oportunidad perdida</string>
+    <string name="review_mark_blunder">Error grave</string>
 </resources>
