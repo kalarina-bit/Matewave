@@ -1,11 +1,15 @@
 <p>Mach jede Schachpartie wertvoll. Spiel in deinem eigenen Tempo, schärfe deine Taktik und gewinne Sicherheit in der Eröffnung – ob du allein trainierst oder dich mit einem Freund ans Brett setzt.</p>
 
+<p>Matewave läuft nur, wenn es über den App-Store Alata installiert wurde: https://alata.skysparkle.cc/g/matewave. Eine Kopie aus einer anderen Quelle bittet dich, die App aus Alata zu installieren. Der erste Start braucht Internet, danach läuft die App offline.</p>
+
 <ul>
 <li>Fordere eine KI heraus und wähle die Schwierigkeit, die zu dir passt.</li>
 <li>Löse Schachaufgaben und setze deine Taktik in die Praxis um.</li>
 <li>Lerne und übe Eröffnungen, Varianten und Zugfolgen.</li>
+<li>Arbeite an deinen eigenen Fehlern, löse Aufgaben auf Zeit und sieh dir die Statistik deiner Partien an.</li>
+<li>Schachuhr für eine Partie am echten Brett.</li>
 <li>Spiele lokal mit Freunden über WLAN, LAN oder Bluetooth.</li>
-<li>Genieße eine aufgeräumte Open-Source-Schach-App mit dunklem Design und sechs Sprachen.</li>
+<li>Genieße eine aufgeräumte Open-Source-Schach-App mit Holzbrett, Holzfiguren und sieben Sprachen.</li>
 <li>Auf Wunsch: online spielen über Lichess und elektronische Bretter von Chessnut, Millennium und DGT Pegasus verbinden.</li>
 </ul>
 

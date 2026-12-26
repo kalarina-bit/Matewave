@@ -375,7 +375,7 @@ private fun Pill(text: String, onClick: () -> Unit) {
         color = OnAccent,
         style = MaterialTheme.typography.labelLarge,
         modifier = Modifier
-            .clip(RoundedCornerShape(50))
+            .clip(RoundedCornerShape(10.dp))
             .background(Lime)
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 6.dp)

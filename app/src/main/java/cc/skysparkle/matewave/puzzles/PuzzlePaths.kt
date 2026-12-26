@@ -6,9 +6,9 @@ import org.json.JSONObject
 
 /** The three puzzle paths of 100 levels each, from beginner tactics to hard combinations. */
 enum class PuzzlePath(val key: String, val titleRes: Int, val rangeRes: Int, val pieceRes: Int) {
-    EASY("easy", R.string.puzzle_path_easy, R.string.puzzle_path_easy_range, R.drawable.path_piece_pawn),
-    MEDIUM("medium", R.string.puzzle_path_medium, R.string.puzzle_path_medium_range, R.drawable.path_piece_rook),
-    HARD("hard", R.string.puzzle_path_hard, R.string.puzzle_path_hard_range, R.drawable.path_piece_queen)
+    EASY("easy", R.string.puzzle_path_easy, R.string.puzzle_path_easy_range, R.drawable.piece_wood_white_pawn),
+    MEDIUM("medium", R.string.puzzle_path_medium, R.string.puzzle_path_medium_range, R.drawable.piece_wood_white_rook),
+    HARD("hard", R.string.puzzle_path_hard, R.string.puzzle_path_hard_range, R.drawable.piece_wood_white_queen)
 }
 
 /**

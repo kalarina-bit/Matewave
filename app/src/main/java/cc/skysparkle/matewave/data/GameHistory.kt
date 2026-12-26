@@ -36,7 +36,9 @@ data class HistoryEntry(
     /** The player's rating change, when the game was rated. */
     val ratingDiff: Int? = null,
     /** The game's page on Lichess, once it is there (played there or imported). */
-    val lichessUrl: String? = null
+    val lichessUrl: String? = null,
+    /** The player's accuracy from the review, in percent; null until the game was reviewed. */
+    val accuracy: Double? = null
 ) {
     /** 1 win, 0.5 draw, 0 loss for the player; null when both sides were played here. */
     val myScore: Double?
@@ -54,7 +56,7 @@ data class HistoryEntry(
         .put("result", result).put("ending", ending).putOpt("myColor", myColor)
         .put("moves", sans.joinToString(" ")).putOpt("initialFen", initialFen)
         .putOpt("opening", opening).putOpt("speed", speed).put("rated", rated)
-        .putOpt("ratingDiff", ratingDiff).putOpt("lichessUrl", lichessUrl)
+        .putOpt("ratingDiff", ratingDiff).putOpt("lichessUrl", lichessUrl).putOpt("accuracy", accuracy)
 
     companion object {
         fun fromJson(o: JSONObject): HistoryEntry? = runCatching {
@@ -75,7 +77,8 @@ data class HistoryEntry(
                 speed = o.optString("speed").takeIf { it.isNotEmpty() },
                 rated = o.optBoolean("rated", false),
                 ratingDiff = if (o.has("ratingDiff")) o.getInt("ratingDiff") else null,
-                lichessUrl = o.optString("lichessUrl").takeIf { it.isNotEmpty() }
+                lichessUrl = o.optString("lichessUrl").takeIf { it.isNotEmpty() },
+                accuracy = if (o.has("accuracy")) o.getDouble("accuracy") else null
             )
         }.getOrNull()
     }
@@ -138,6 +141,24 @@ object GameHistory {
             val list = _entries.value.filter { it.source != source }
             _entries.value = list
             save(context, list)
+        }
+    }
+
+    /** The games of this phone for a backup; Lichess games come back with the sign-in. */
+    fun export(context: Context): JSONArray {
+        load(context)
+        val arr = JSONArray()
+        for (e in _entries.value) if (e.source != GameSource.LICHESS) arr.put(e.toJson())
+        return arr
+    }
+
+    /** Replaces the games with those of a backup. */
+    fun import(context: Context, games: JSONArray) {
+        val list = (0 until games.length()).mapNotNull { i -> games.optJSONObject(i)?.let { HistoryEntry.fromJson(it) } }
+        load(context)
+        synchronized(this) {
+            _entries.value = list.sortedByDescending { it.playedAt }.take(LIMIT)
+            save(context, _entries.value)
         }
     }
 

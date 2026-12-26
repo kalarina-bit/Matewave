@@ -1,5 +1,7 @@
 package cc.skysparkle.matewave.ui.screens
 
+import cc.skysparkle.matewave.ui.theme.Good
+import cc.skysparkle.matewave.ui.theme.Warn
 import cc.skysparkle.matewave.ui.components.ListDivider
 import cc.skysparkle.matewave.ui.components.ListGroup
 import cc.skysparkle.matewave.ui.components.ListRow
@@ -252,7 +254,7 @@ private fun PlayChip(onClick: () -> Unit) {
         color = OnAccent,
         style = MaterialTheme.typography.labelLarge,
         modifier = Modifier
-            .clip(RoundedCornerShape(50))
+            .clip(RoundedCornerShape(10.dp))
             .background(Lime)
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 6.dp)
@@ -314,7 +316,7 @@ private fun FriendCard(friend: FriendEntry, status: PresenceStatus, onDismiss: (
                 Text(
                     statusText(status, maxOf(friend.lastPlayedMs, friend.lastSeenMs)),
                     color = when (status) {
-                        PresenceStatus.ONLINE -> Color(0xFF7BE495)
+                        PresenceStatus.ONLINE -> Good
                         PresenceStatus.IN_GAME -> InGameColor
                         PresenceStatus.OFFLINE -> ink.copy(alpha = 0.6f)
                     },
@@ -378,7 +380,7 @@ private fun FriendRow(
     )
 }
 
-private val InGameColor = Color(0xFFFFB86B)
+private val InGameColor = Warn
 
 private const val PROBE_INTERVAL_MS = 3_000L
 
@@ -407,7 +409,7 @@ private fun WatchChip(status: FriendGameStatus, onClick: () -> Unit) {
         style = MaterialTheme.typography.labelLarge,
         maxLines = 1,
         modifier = Modifier
-            .clip(RoundedCornerShape(50))
+            .clip(RoundedCornerShape(10.dp))
             .background(if (enabled) Lime else ink.copy(alpha = 0.12f))
             .then(if (enabled) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(horizontal = 14.dp, vertical = 6.dp)

@@ -12,8 +12,8 @@ android {
         applicationId = "cc.skysparkle.matewave"
         minSdk = 26
         targetSdk = 36
-        versionCode = 15
-        versionName = "2.0.0"
+        versionCode = 16
+        versionName = "2.1.0"
 
         externalNativeBuild {
             cmake {
@@ -37,6 +37,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     // Stockfish, built from source for move analysis.
@@ -112,6 +113,8 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
 
     implementation(libs.zxing.core)
+
+    implementation(libs.alata.sdk)
 
     testImplementation(libs.junit)
     testImplementation(libs.org.json)

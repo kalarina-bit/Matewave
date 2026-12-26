@@ -250,8 +250,12 @@ class GameViewModel : ViewModel() {
             opening = cc.skysparkle.matewave.openings.OpeningBook.openingName(state.moveSans)?.name,
             speed = lastTimeLabel()
         )
+        lastHistoryId = entry.id
         viewModelScope.launch(Dispatchers.IO) { cc.skysparkle.matewave.data.GameHistory.add(context, entry) }
     }
+
+    /** The finished game's id in "My games", so its review can store the accuracy there. */
+    private var lastHistoryId: String? = null
 
     /** The time control of the game that just ended, e.g. "5+3". */
     private fun lastTimeLabel(): String? {
@@ -2018,8 +2022,11 @@ class GameViewModel : ViewModel() {
             timedOutSide = state.timedOutSide,
             resignedSide = state.resignedSide,
             flipped = state.mode != GameMode.LOCAL && state.myColor == PieceColor.BLACK,
+            mySide = if (state.mode == GameMode.LOCAL) null else state.myColor,
             knownScores = if (sameLine) positionScores.toList() else emptyList(),
-            key = "current:" + System.identityHashCode(state.startBoard) + ":" + state.moveSans.size
+            key = lastHistoryId?.takeIf { state.status != GameStatus.ONGOING }
+                ?.let { ReviewViewModel.HISTORY_KEY + it }
+                ?: ("current:" + System.identityHashCode(state.startBoard) + ":" + state.moveSans.size)
         )
     }
 
@@ -2045,6 +2052,7 @@ class GameViewModel : ViewModel() {
             val ply = (bookPlies..count).firstOrNull { positionScores[it] == null && terminalWin(it, state) == null }
             if (ply == null) {
                 publishMarks(state, bookPlies)
+                collectMistakes()
                 return
             }
             val eval = Stockfish.evaluate(analysisBoards[ply].toFen()) ?: return
@@ -2052,6 +2060,16 @@ class GameViewModel : ViewModel() {
             positionScores[ply] = MoveClassifier.scoreOf(eval)
             publishMarks(_uiState.value, bookPlies)
         }
+    }
+
+    /** Once the game is over, the moves the player missed go to the mistakes to work on. */
+    private fun collectMistakes() {
+        val context = appContext ?: return
+        val state = _uiState.value
+        if (state.status == GameStatus.ONGOING || state.mode == GameMode.LOCAL || state.moveSans != analysisSans) return
+        cc.skysparkle.matewave.training.MistakeBook.collect(
+            context, state.myColor, analysisBoards, analysisMoves, positionScores.map { it?.bestMove }, state.moveMarks
+        )
     }
 
     /** Brings the analysed line up to the game's moves; false if they cannot be followed. */

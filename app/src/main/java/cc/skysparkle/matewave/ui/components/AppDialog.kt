@@ -52,7 +52,7 @@ import androidx.compose.ui.window.Dialog
 
 val DialogSurface: Color get() = cc.skysparkle.matewave.ui.theme.Surface1
 val DialogAccent: Color get() = cc.skysparkle.matewave.ui.theme.ChessGreen
-val DialogShape = RoundedCornerShape(28.dp)
+val DialogShape = RoundedCornerShape(18.dp)
 
 @Composable
 fun AppDialog(
@@ -177,7 +177,7 @@ fun DialogAction(
         color = if (enabled) color else color.copy(alpha = 0.4f),
         style = MaterialTheme.typography.titleSmall,
         modifier = Modifier
-            .clip(RoundedCornerShape(50))
+            .clip(RoundedCornerShape(10.dp))
             .then(if (enabled) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(horizontal = 12.dp, vertical = 10.dp)
     )

@@ -1,5 +1,6 @@
 package cc.skysparkle.matewave.ui.components
 
+import cc.skysparkle.matewave.ui.theme.Bad
 import android.content.Context
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Canvas
@@ -189,7 +190,7 @@ fun LichessRatingChips(user: LichessUser) {
                         Spacer(Modifier.width(4.dp))
                         Text(
                             (if (perf.progress > 0) "+" else "") + perf.progress,
-                            color = if (perf.progress > 0) ChessGreen else Color(0xFFFF6B6B),
+                            color = if (perf.progress > 0) ChessGreen else Bad,
                             style = MaterialTheme.typography.labelSmall
                         )
                     }
@@ -213,7 +214,7 @@ fun LichessRatingHistory(history: List<RatingSeries>) {
                     historyName(s.name),
                     color = if (on) OnAccent else ink,
                     style = MaterialTheme.typography.labelMedium,
-                    modifier = Modifier.clip(RoundedCornerShape(50)).background(if (on) Lime else Surface2)
+                    modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(if (on) Lime else Surface2)
                         .clickable { selected = s.name }.padding(horizontal = 10.dp, vertical = 6.dp)
                 )
             }

@@ -1,9 +1,13 @@
 <p>Matewave is a free chess app that works fully offline. Play the computer, solve puzzles at your level, learn openings step by step, or play a friend sitting next to you. No account needed and no ads — just chess. If you like, sign in with Lichess to play online, or connect an electronic board.</p>
 
+<p>Matewave works only when it is installed through the Alata app store: https://alata.skysparkle.cc/g/matewave. A copy from any other source asks you to install it from Alata. The first start needs the internet, after that the app works offline.</p>
+
 <p><b>♟️ Play against the AI</b></p>
 <ul>
 <li>Four levels: Easy, Medium, Hard and Expert, with premoves.</li>
 <li>A review after every game: accuracy, an advantage graph and the better move where one was missed.</li>
+<li>My mistakes: the positions you missed come back until you find the right move.</li>
+<li>Statistics: results by colour, your openings and accuracy.</li>
 </ul>
 
 <p><b>🧩 Puzzles for your rating</b></p>
@@ -11,6 +15,7 @@
 <li>About 5,000 Lichess puzzles from about 700 to 2400, picked to match your level, and three paths of 100 levels each.</li>
 <li>Mate in 1, 2 and 3, forks, pins, skewers, discovered attacks, deflection, sacrifices, hanging pieces and zugzwang.</li>
 <li>Endgame practice: rook, pawn, bishop and knight endings.</li>
+<li>Puzzle sprint: three minutes, three misses, harder every time.</li>
 </ul>
 
 <p><b>📖 Opening trainer</b></p>
@@ -43,7 +48,8 @@
 <p><b>🎷 And a little more</b></p>
 <ul>
 <li>Optional jazz radio while you play.</li>
-<li>Dark design with 16 piece sets from Lichess, most of them earned on the learning path.</li>
+<li>A wooden chess set made for the app, plus 16 piece sets from Lichess, most of them earned on the learning path.</li>
+<li>Chess clock for a game on a real board.</li>
 <li>Two players on one phone, face to face, with a clock; the game is saved to continue later.</li>
 <li>English, Spanish, Lithuanian, Russian, German, Japanese and Chinese.</li>
 <li>Free and open source (GPL-3.0-or-later).</li>

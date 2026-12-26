@@ -31,6 +31,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
@@ -260,7 +267,7 @@ private fun StyleSwatch(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
-    val shape = RoundedCornerShape(18.dp)
+    val shape = RoundedCornerShape(12.dp)
     Column(
         modifier = modifier
             .clip(shape)
@@ -300,38 +307,46 @@ private fun StyleSwatch(
     }
 }
 
+/** The top left corner of the board: two by two squares with two pieces on them. */
 @Composable
 private fun ThemePreview(theme: BoardTheme) {
     val set = PieceSetState.current
-    val shape = RoundedCornerShape(6.dp)
-    Column(modifier = Modifier.size(56.dp).clip(shape).border(1.dp, PanelBorder, shape)) {
-        repeat(2) { row ->
-            Row(modifier = Modifier.weight(1f)) {
-                repeat(2) { col ->
-                    val light = (row + col) % 2 == 0
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxWidth()
-                            .background(if (light) theme.light else theme.dark),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        if (row == 0 && col == 0) {
-                            Image(
-                                painter = painterResource(set.res(PieceType.KING, PieceColor.WHITE)),
-                                contentDescription = null,
-                                modifier = Modifier.size(22.dp)
-                            )
-                        }
-                        if (row == 1 && col == 1) {
-                            Image(
-                                painter = painterResource(set.res(PieceType.KNIGHT, PieceColor.BLACK)),
-                                contentDescription = null,
-                                modifier = Modifier.size(22.dp)
-                            )
-                        }
-                    }
-                }
+    val shape = RoundedCornerShape(8.dp)
+    Box(
+        modifier = Modifier
+            .size(60.dp)
+            .clip(shape)
+            .boardSquares(theme, columns = 2, rows = 2)
+            .border(1.dp, PanelBorder, shape)
+    ) {
+        Image(
+            painter = painterResource(set.res(PieceType.KING, PieceColor.WHITE)),
+            contentDescription = null,
+            modifier = Modifier.align(Alignment.TopStart).size(30.dp).padding(1.dp)
+        )
+        Image(
+            painter = painterResource(set.res(PieceType.KNIGHT, PieceColor.BLACK)),
+            contentDescription = null,
+            modifier = Modifier.align(Alignment.BottomEnd).size(30.dp).padding(1.dp)
+        )
+    }
+}
+
+/** A part of the chosen board behind the content: its picture, or plain squares in its colours. */
+@Composable
+private fun Modifier.boardSquares(theme: BoardTheme, columns: Int, rows: Int): Modifier {
+    val texture = theme.texture?.let { ImageBitmap.imageResource(it) }
+    return drawBehind {
+        val cell = Size(size.width / columns, size.height / rows)
+        if (texture != null) {
+            val square = texture.width / 8
+            drawImage(
+                texture, srcSize = IntSize(square * columns, square * rows),
+                dstSize = IntSize(size.width.toInt(), size.height.toInt()), filterQuality = FilterQuality.Medium
+            )
+        } else {
+            for (row in 0 until rows) for (col in 0 until columns) {
+                drawRect(if ((row + col) % 2 == 0) theme.light else theme.dark, Offset(col * cell.width, row * cell.height), cell)
             }
         }
     }
@@ -347,12 +362,10 @@ private fun PieceSetPreview(set: PieceSet, theme: BoardTheme) {
         PieceType.KNIGHT to PieceColor.WHITE,
         PieceType.PAWN to PieceColor.BLACK
     )
-    Row(modifier = Modifier.clip(shape).border(1.dp, PanelBorder, shape)) {
-        pieces.forEachIndexed { i, (type, color) ->
+    Row(modifier = Modifier.clip(shape).boardSquares(theme, columns = pieces.size, rows = 1).border(1.dp, PanelBorder, shape)) {
+        pieces.forEach { (type, color) ->
             Box(
-                modifier = Modifier
-                    .size(36.dp)
-                    .background(if (i % 2 == 0) theme.light else theme.dark),
+                modifier = Modifier.size(36.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Image(

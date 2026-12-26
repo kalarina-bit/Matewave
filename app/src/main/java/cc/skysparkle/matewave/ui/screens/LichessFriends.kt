@@ -63,7 +63,7 @@ internal fun LichessFollowing(list: List<LichessFriend>, onChallenge: (String) -
                         color = OnAccent,
                         style = MaterialTheme.typography.labelLarge,
                         modifier = Modifier
-                            .clip(RoundedCornerShape(50))
+                            .clip(RoundedCornerShape(10.dp))
                             .background(Lime)
                             .clickable { onChallenge(f.user.username) }
                             .padding(horizontal = 14.dp, vertical = 6.dp)

@@ -1,5 +1,6 @@
 package cc.skysparkle.matewave.ui.screens
 
+import cc.skysparkle.matewave.ui.theme.Bad
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -51,7 +52,7 @@ import cc.skysparkle.matewave.ui.theme.ink
 import cc.skysparkle.matewave.viewmodel.GameViewModel
 import kotlinx.coroutines.delay
 
-private val WrongRed = Color(0xFFFF6B6B)
+private val WrongRed = Bad
 
 @Composable
 fun PuzzleSolveScreen(viewModel: GameViewModel, onBack: () -> Unit, onNextPuzzle: (Puzzle) -> Unit) {
@@ -83,7 +84,7 @@ fun PuzzleSolveScreen(viewModel: GameViewModel, onBack: () -> Unit, onNextPuzzle
         actions = {
             if (puzzle != null) {
                 Text(
-                    stringResource(puzzle.themeTitleRes()).uppercase(),
+                    stringResource(puzzle.themeTitleRes()),
                     color = ChessGreen,
                     style = MaterialTheme.typography.labelSmall,
                     maxLines = 1,
@@ -135,7 +136,7 @@ fun PuzzleSolveScreen(viewModel: GameViewModel, onBack: () -> Unit, onNextPuzzle
                     Modifier
                         .size(10.dp)
                         .clip(CircleShape)
-                        .background(if (state.myColor == PieceColor.WHITE) Color(0xFFF0F0F0) else Color(0xFF222222))
+                        .background(if (state.myColor == PieceColor.WHITE) Color(0xFFF1DDBB) else Color(0xFF241812))
                         .border(1.dp, ink.copy(alpha = 0.5f), CircleShape)
                 )
             }

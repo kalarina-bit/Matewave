@@ -1,5 +1,6 @@
 package cc.skysparkle.matewave.ui.screens
 
+import cc.skysparkle.matewave.ui.theme.Warn
 import androidx.compose.animation.core.animateFloat
 
 import androidx.compose.foundation.layout.Spacer
@@ -69,7 +70,7 @@ import cc.skysparkle.matewave.ui.theme.OnAccent
 
 private enum class Hint { BLUETOOTH_PERMISSION, BLUETOOTH_OFF, WIFI_OFF }
 
-private val WarningAmber = Color(0xFFFFC46B)
+private val WarningAmber = Warn
 
 /** A player found over either transport. */
 private data class NearbyEntry(
@@ -264,7 +265,7 @@ fun ConnectionScreen(
                                 color = OnAccent,
                                 style = MaterialTheme.typography.labelLarge,
                                 modifier = Modifier
-                                    .clip(RoundedCornerShape(50))
+                                    .clip(RoundedCornerShape(10.dp))
                                     .background(Lime)
                                     .clickable { onJoin(entry.type, timeControl, entry.address, entry.playerId) }
                                     .padding(horizontal = 14.dp, vertical = 6.dp)

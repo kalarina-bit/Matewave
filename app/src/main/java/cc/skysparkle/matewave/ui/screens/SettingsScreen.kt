@@ -1,5 +1,6 @@
 package cc.skysparkle.matewave.ui.screens
 
+import cc.skysparkle.matewave.ui.theme.Bad
 import cc.skysparkle.matewave.ui.components.ListDivider
 import cc.skysparkle.matewave.ui.components.ListGroup
 import cc.skysparkle.matewave.ui.components.ListRow
@@ -124,7 +125,7 @@ fun SettingsScreen(
                     RadioState.ERROR -> stringResource(R.string.settings_radio_error)
                     else -> null
                 },
-                valueColor = if (radioState == RadioState.ERROR) Color(0xFFFF6B6B) else ink.copy(alpha = 0.55f),
+                valueColor = if (radioState == RadioState.ERROR) Bad else ink.copy(alpha = 0.55f),
                 trailing = { SettingSwitch(musicOn) { musicOn = it; SoundManager.setMusicEnabled(it) } }
             )
             ListDivider()
@@ -175,9 +176,9 @@ fun SettingsScreen(
             ListRow(
                 title = stringResource(R.string.permissions_card_title),
                 icon = if (permissionsMissing) R.drawable.ic_permissions else R.drawable.ic_check_permission,
-                iconTint = if (permissionsMissing) Color(0xFFFF6B6B) else ChessGreen,
+                iconTint = if (permissionsMissing) Bad else ChessGreen,
                 value = stringResource(if (permissionsMissing) R.string.permissions_card_blocked_short else R.string.permissions_card_ok_short),
-                valueColor = if (permissionsMissing) Color(0xFFFF6B6B) else ink.copy(alpha = 0.55f),
+                valueColor = if (permissionsMissing) Bad else ink.copy(alpha = 0.55f),
                 chevron = true,
                 onClick = onOpenPermissions
             )
@@ -234,7 +235,7 @@ fun SettingsScreen(
                 Image(
                     painter = painterResource(R.drawable.ic_launcher_card),
                     contentDescription = null,
-                    modifier = Modifier.size(72.dp).clip(RoundedCornerShape(16.dp))
+                    modifier = Modifier.size(72.dp).clip(RoundedCornerShape(12.dp))
                 )
                 Text(
                     stringResource(R.string.app_title),
@@ -282,7 +283,7 @@ fun SettingsScreen(
     }
 }
 
-private val DonateRed = Color(0xFFFF6B8A)
+private val DonateRed = Color(0xFFE98A6B)
 
 @Composable
 private fun AboutRow(iconRes: Int, title: String, subtitle: String, onClick: () -> Unit) {

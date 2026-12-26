@@ -1,5 +1,6 @@
 package cc.skysparkle.matewave.ui.screens
 
+import cc.skysparkle.matewave.ui.theme.Bad
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -120,7 +121,7 @@ fun OpeningTrainerScreen(viewModel: OpeningStudyViewModel, onBack: () -> Unit) {
             )
             TrainerPhase.WRONG -> Text(
                 stringResource(R.string.study_wrong),
-                color = Color(0xFFFF8A80),
+                color = Bad,
                 style = MaterialTheme.typography.titleMedium
             )
             TrainerPhase.COMPLETE -> {
@@ -140,7 +141,7 @@ fun OpeningTrainerScreen(viewModel: OpeningStudyViewModel, onBack: () -> Unit) {
                         change != null && change.after > change.before ->
                             stringResource(R.string.study_star_gained) to StarGold
                         change != null && change.after < change.before ->
-                            stringResource(R.string.study_star_lost) to Color(0xFFFF8A80)
+                            stringResource(R.string.study_star_lost) to Bad
                         stars >= 3 -> stringResource(R.string.study_all_stars) to StarGold
                         state.mode == SessionMode.PRACTICE -> stringResource(R.string.study_practice_no_stars) to ink.copy(alpha = 0.65f)
                         stars > 0 -> stringResource(R.string.study_reviews_to_next, result?.reviewsToNext ?: 0) to ink.copy(alpha = 0.8f)

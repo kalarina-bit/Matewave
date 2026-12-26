@@ -27,7 +27,16 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -40,7 +49,7 @@ import cc.skysparkle.matewave.ui.theme.PanelBorder
 
 enum class BottomTab { HOME, FRIENDS, SETTINGS, ACCOUNT }
 
-/** Floating pill; the active tab is a lime circle, the others are plain icons. */
+/** Floating ledge; the open tab is a light block with its name, the others are plain icons. */
 @Composable
 fun AppBottomBar(
     current: BottomTab,
@@ -51,16 +60,20 @@ fun AppBottomBar(
 
     accountAvatarBase64: String? = null
 ) {
-    val shape = RoundedCornerShape(50)
+    val shape = RoundedCornerShape(16.dp)
+    // On a tablet the ledge stays within reach instead of spanning the screen
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 24.dp, vertical = 8.dp)
+            .wrapContentWidth()
+            .widthIn(max = 520.dp)
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp)
             .clip(shape)
             .background(FloatingBarFill)
             .border(1.dp, PanelBorder, shape)
-            .padding(horizontal = 8.dp, vertical = 8.dp)
-            .height(52.dp),
+            .padding(6.dp)
+            .height(48.dp),
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -98,9 +111,12 @@ private fun RowScope.NavItem(
     icon: @Composable (tint: Color) -> Unit
 ) {
     val fill by animateColorAsState(if (active) Lime else Lime.copy(alpha = 0f), label = "navFill")
-    Box(
+    Row(
         modifier = Modifier
-            .weight(1f)
+            .weight(if (active) 1.9f else 1f)
+            .fillMaxHeight()
+            .clip(RoundedCornerShape(11.dp))
+            .background(fill)
             .semantics {
                 contentDescription = label
                 selected = active
@@ -110,17 +126,22 @@ private fun RowScope.NavItem(
                 indication = null,
                 role = Role.Tab,
                 onClick = onClick
-            ),
-        contentAlignment = Alignment.Center
+            )
+            .padding(horizontal = 6.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
-            modifier = Modifier
-                .size(52.dp)
-                .clip(CircleShape)
-                .background(fill),
-            contentAlignment = Alignment.Center
-        ) {
-            icon(if (active) OnAccent else ink.copy(alpha = 0.6f))
+        icon(if (active) OnAccent else ink.copy(alpha = 0.62f))
+        if (active) {
+            Spacer(Modifier.width(8.dp))
+            Text(
+                label,
+                color = OnAccent,
+                style = MaterialTheme.typography.labelLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.clearAndSetSemantics { }
+            )
         }
     }
 }

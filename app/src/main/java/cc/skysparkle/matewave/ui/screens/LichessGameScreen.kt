@@ -1,5 +1,7 @@
 package cc.skysparkle.matewave.ui.screens
 
+import cc.skysparkle.matewave.ui.theme.Bad
+import cc.skysparkle.matewave.ui.theme.Warn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -137,7 +139,7 @@ fun LichessGameScreen(
 
         s.opponentGoneSeconds?.let { secs ->
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                AppIcon(R.drawable.ic_signal_disconnected, size = 18.dp, tint = Color(0xFFFFB86B))
+                AppIcon(R.drawable.ic_signal_disconnected, size = 18.dp, tint = Warn)
                 Text(
                     if (secs > 0) stringResource(R.string.lichess_opponent_gone_wait, secs) else stringResource(R.string.lichess_opponent_gone),
                     color = ink,
@@ -157,7 +159,7 @@ fun LichessGameScreen(
                 kotlinx.coroutines.delay(2500)
                 viewModel.clearError()
             }
-            StatusLine(stringResource(if (it == "move") R.string.lichess_move_refused else R.string.lichess_action_failed), Color(0xFFFF6B6B))
+            StatusLine(stringResource(if (it == "move") R.string.lichess_move_refused else R.string.lichess_action_failed), Bad)
         }
 
         if (s.ongoing && !s.loading) {
@@ -277,7 +279,7 @@ private fun LichessPlayerRow(
     clock: StateFlow<ClockState?>
 ) {
     val active = s.ongoing && s.board.sideToMove == color
-    val shape = RoundedCornerShape(18.dp)
+    val shape = RoundedCornerShape(12.dp)
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -297,7 +299,7 @@ private fun LichessPlayerRow(
         Column(modifier = Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 side.title?.let {
-                    Text(it, color = Color(0xFFFFC35A), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
+                    Text(it, color = Warn, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
                 }
                 Text(
                     side.name,

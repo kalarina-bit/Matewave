@@ -149,9 +149,9 @@ fun EBoardScreen(onBack: () -> Unit) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(RoundedCornerShape(12.dp))
                         .background(Surface1)
-                        .border(1.dp, PanelBorder, RoundedCornerShape(16.dp))
+                        .border(1.dp, PanelBorder, RoundedCornerShape(12.dp))
                         .clickable { EBoardManager.connect(context, b) }
                         .padding(14.dp),
                     verticalAlignment = Alignment.CenterVertically

@@ -1,5 +1,6 @@
 package cc.skysparkle.matewave.ui.components
 
+import cc.skysparkle.matewave.ui.theme.Warn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -92,7 +93,7 @@ fun EBoardBridge(board: Board, lastMove: Move?, canMove: Boolean, onMove: (Move)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        AppIcon(R.drawable.ic_eboard, size = 18.dp, tint = if (warn) Color(0xFFFFB04D) else ChessGreen)
+        AppIcon(R.drawable.ic_eboard, size = 18.dp, tint = if (warn) Warn else ChessGreen)
         Spacer(Modifier.width(8.dp))
         Text(text, color = ink.copy(alpha = 0.85f), style = MaterialTheme.typography.bodySmall)
     }

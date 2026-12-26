@@ -1,5 +1,6 @@
 package cc.skysparkle.matewave.ui.components
 
+import cc.skysparkle.matewave.ui.theme.Bad
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -47,7 +48,7 @@ enum class TeacherPose(val key: String) {
     RETRY("retry")
 }
 
-private val MistakeRed = Color(0xFFFF6B6B)
+private val MistakeRed = Bad
 
 @Composable
 fun TeacherAvatar(pose: TeacherPose, size: Dp = 72.dp, modifier: Modifier = Modifier) {

@@ -9,10 +9,12 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 
 val PanelFill: Color get() = Surface1
-val PanelBorder = Color.White.copy(alpha = 0.06f)
+val PanelBorder: Color get() = ink.copy(alpha = 0.08f)
 
-val UiCornerRadius = 22.dp
+/** Corners as on a planed block of wood: eased, not round. */
+val UiCornerRadius = 14.dp
 val GlassShape: Shape = RoundedCornerShape(UiCornerRadius)
+val BlockShape = RoundedCornerShape(12.dp)
 
 val TabletMaxContentWidth = 600.dp
 /** Landscape board screens: board and side panel together. */

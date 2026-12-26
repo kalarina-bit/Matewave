@@ -20,12 +20,15 @@ data class AppPalette(
     val background: Color,
     val surface1: Color,
     val surface2: Color,
-    /** The forest backdrop keeps its green cast only with the original colours. */
-    val greenBackdrop: Boolean = false
+    /** Text and icons on the dark background. */
+    val ink: Color = Color.White,
+    /** The wooden look: real wood on the home board and the warm grain behind the screens. */
+    val wooden: Boolean = false
 )
 
 enum class AppStyle(val titleRes: Int) {
-    MATEWAVE(R.string.app_style_matewave),
+    WOOD(R.string.app_style_wood),
+    GRAPHITE(R.string.app_style_graphite),
     LAVENDER(R.string.app_style_lavender),
     PEACH(R.string.app_style_peach),
     MINT(R.string.app_style_mint),
@@ -40,8 +43,20 @@ enum class AppStyle(val titleRes: Int) {
     }
 }
 
+// A tournament board by lamplight: smoked walnut, maple and warm white
+private val WoodPalette = AppPalette(
+    accent = Color(0xFFE6BE84),
+    action = Color(0xFFF0CF98),
+    onAccent = Color(0xFF27160B),
+    background = Color(0xFF120B07),
+    surface1 = Color(0xFF20150E),
+    surface2 = Color(0xFF2E2016),
+    ink = Color(0xFFFBF1E3),
+    wooden = true
+)
+
 // Graphite with white, like the black and white knight logo
-private val MatewavePalette = AppPalette(
+private val GraphitePalette = AppPalette(
     accent = Color(0xFFEDEDF0),
     action = Color(0xFFFFFFFF),
     onAccent = Color(0xFF0A0A0B),
@@ -91,10 +106,10 @@ object AppThemeState {
     private const val PREFS = "app_theme"
     private const val KEY_STYLE = "style"
 
-    var style by mutableStateOf(AppStyle.MATEWAVE)
+    var style by mutableStateOf(AppStyle.WOOD)
         private set
 
-    var palette by mutableStateOf(MatewavePalette)
+    var palette by mutableStateOf(WoodPalette)
         private set
 
     /** Reads the saved style; call once before the first frame. */
@@ -102,7 +117,7 @@ object AppThemeState {
         val saved = context.applicationContext
             .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getString(KEY_STYLE, null)
-        val style = AppStyle.entries.firstOrNull { it.name == saved } ?: AppStyle.MATEWAVE
+        val style = AppStyle.entries.firstOrNull { it.name == saved } ?: AppStyle.WOOD
         applyStyle(context, style)
     }
 
@@ -114,14 +129,15 @@ object AppThemeState {
     }
 
     private fun applyStyle(context: Context, requested: AppStyle) {
-        val style = if (requested == AppStyle.DEVICE && !AppStyle.deviceSupported) AppStyle.MATEWAVE else requested
+        val style = if (requested == AppStyle.DEVICE && !AppStyle.deviceSupported) AppStyle.WOOD else requested
         this.style = style
         palette = paletteFor(context, style)
     }
 
     /** Preview colours for the style picker. */
     fun paletteFor(context: Context, style: AppStyle): AppPalette = when (style) {
-        AppStyle.MATEWAVE -> MatewavePalette
+        AppStyle.WOOD -> WoodPalette
+        AppStyle.GRAPHITE -> GraphitePalette
         AppStyle.LAVENDER -> LavenderPalette
         AppStyle.PEACH -> PeachPalette
         AppStyle.MINT -> MintPalette
@@ -130,7 +146,7 @@ object AppThemeState {
     }
 
     private fun devicePalette(context: Context): AppPalette {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return MatewavePalette
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return WoodPalette
         val scheme = dynamicDarkColorScheme(context)
         return AppPalette(
             accent = scheme.primary,

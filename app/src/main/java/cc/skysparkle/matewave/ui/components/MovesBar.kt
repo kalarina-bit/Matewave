@@ -36,7 +36,7 @@ import cc.skysparkle.matewave.ui.theme.ink
 
 private data class MoveToken(val text: String, val moveIndex: Int?)
 
-private val BookTint = androidx.compose.ui.graphics.Color(0xFF93DBA3)
+private val BookTint = cc.skysparkle.matewave.ui.theme.Good
 
 /** Compact move list that scrolls to the last move, with the opening name underneath. */
 @Composable

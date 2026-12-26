@@ -15,6 +15,7 @@ import cc.skysparkle.matewave.ui.theme.ink
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
@@ -162,7 +163,7 @@ fun VsAiSetupScreen(
             }
 
             SectionCaption(stringResource(R.string.your_color))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 ColorChip(listOf(PieceColor.WHITE), stringResource(R.string.color_white), color == PieceColor.WHITE) { color = PieceColor.WHITE }
                 ColorChip(listOf(PieceColor.BLACK), stringResource(R.string.color_black), color == PieceColor.BLACK) { color = PieceColor.BLACK }
                 ColorChip(listOf(PieceColor.WHITE, PieceColor.BLACK), stringResource(R.string.color_random), color == null) { color = null }
@@ -183,16 +184,16 @@ private fun aiDescription(d: AiDifficulty): Int = when (d) {
 
 @Composable
 private fun ColorChip(kings: List<PieceColor>, text: String, selected: Boolean, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(50)
+    val shape = RoundedCornerShape(10.dp)
     Row(
         modifier = Modifier
             .clip(shape)
             .background(if (selected) ChessGreen.copy(alpha = 0.35f) else ink.copy(alpha = 0.10f))
             .border(1.dp, if (selected) ChessGreen else PanelBorder, shape)
             .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 8.dp),
+            .padding(horizontal = 11.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = Arrangement.spacedBy(7.dp)
     ) {
         // The king from the board's own piece set; random is half white, half black
         Box(
@@ -213,7 +214,7 @@ private fun ColorChip(kings: List<PieceColor>, text: String, selected: Boolean, 
                 )
             }
         }
-        Text(text, color = ink, style = MaterialTheme.typography.bodySmall)
+        Text(text, color = ink, style = MaterialTheme.typography.bodySmall, maxLines = 1, softWrap = false)
     }
 }
 

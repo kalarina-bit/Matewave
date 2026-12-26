@@ -21,6 +21,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -32,7 +33,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
@@ -57,9 +57,9 @@ import cc.skysparkle.matewave.ui.theme.ink
 
 /** Path colours, the same ones the learning path uses for its sections. */
 internal fun pathColor(path: PuzzlePath): Color = when (path) {
-    PuzzlePath.EASY -> Color(0xFF3DDC84)
-    PuzzlePath.MEDIUM -> Color(0xFFFFA64D)
-    PuzzlePath.HARD -> Color(0xFFB36BFF)
+    PuzzlePath.EASY -> Color(0xFF93BE8F)
+    PuzzlePath.MEDIUM -> Color(0xFFE4B06A)
+    PuzzlePath.HARD -> Color(0xFFDB8156)
 }
 
 /**
@@ -70,9 +70,12 @@ internal fun pathColor(path: PuzzlePath): Color = when (path) {
 fun PuzzlePathsScreen(
     onBack: () -> Unit,
     onRatedPuzzle: () -> Unit,
+    onSprint: () -> Unit = {},
+    onMistakes: () -> Unit = {},
     onOpenLevel: (PuzzlePath, Int) -> Boolean
 ) {
     val context = LocalContext.current
+    LaunchedEffect(Unit) { cc.skysparkle.matewave.training.MistakeBook.load(context) }
     val elo = remember { cc.skysparkle.matewave.lichess.LichessTraining.puzzleRating() }
     val lichessRated = remember { cc.skysparkle.matewave.lichess.LichessAccount.username.value != null }
     var selectedKey by rememberSaveable {
@@ -108,12 +111,6 @@ fun PuzzlePathsScreen(
     val lockedText = stringResource(R.string.puzzle_level_locked)
 
     Box(Modifier.fillMaxSize()) {
-        Image(
-            painter = painterResource(R.drawable.learn_path_background),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize()
-        )
         GlassScaffold(
             title = stringResource(R.string.puzzles_title),
             onBack = onBack,
@@ -135,6 +132,29 @@ fun PuzzlePathsScreen(
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth()
             )
+
+            val mistakes by cc.skysparkle.matewave.training.MistakeBook.entries.collectAsState()
+            val sprintBest = remember { cc.skysparkle.matewave.training.SprintRules.best(context) }
+            cc.skysparkle.matewave.ui.components.ListGroup {
+                cc.skysparkle.matewave.ui.components.ListRow(
+                    title = stringResource(R.string.sprint_title),
+                    subtitle = if (sprintBest > 0) stringResource(R.string.sprint_best, sprintBest) else stringResource(R.string.sprint_menu),
+                    icon = R.drawable.ic_quick_game,
+                    iconTint = cc.skysparkle.matewave.ui.theme.Lime,
+                    chevron = true,
+                    onClick = onSprint
+                )
+                cc.skysparkle.matewave.ui.components.ListDivider()
+                cc.skysparkle.matewave.ui.components.ListRow(
+                    title = stringResource(R.string.mistakes_title),
+                    subtitle = if (mistakes.isEmpty()) stringResource(R.string.mistakes_menu_empty)
+                    else stringResource(R.string.mistakes_menu, mistakes.size),
+                    icon = R.drawable.ic_review,
+                    iconTint = cc.skysparkle.matewave.ui.theme.Lime,
+                    chevron = true,
+                    onClick = onMistakes
+                )
+            }
 
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 PuzzlePath.entries.forEach { path ->
@@ -199,7 +219,7 @@ private fun PathChoice(
     onClick: () -> Unit
 ) {
     val color = pathColor(path)
-    val shape = RoundedCornerShape(18.dp)
+    val shape = RoundedCornerShape(12.dp)
     Column(
         modifier = modifier
             .clip(shape)
@@ -209,8 +229,9 @@ private fun PathChoice(
             .padding(vertical = 10.dp, horizontal = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Image(painter = painterResource(path.pieceRes), contentDescription = null, modifier = Modifier.size(44.dp))
-        Text(stringResource(path.titleRes), color = ink, style = MaterialTheme.typography.titleSmall, maxLines = 1)
+        // The name does not fit three in a row; the banner of the chosen path below has it in full
+        Image(painter = painterResource(path.pieceRes), contentDescription = stringResource(path.titleRes), modifier = Modifier.size(44.dp))
+        Text(stringResource(path.rangeRes), color = ink, style = MaterialTheme.typography.titleSmall, maxLines = 1)
         Text(
             stringResource(R.string.puzzle_path_progress, solved, total),
             color = if (selected) color else ink.copy(alpha = 0.55f),
@@ -228,7 +249,7 @@ private fun PathBanner(path: PuzzlePath) {
             modifier = Modifier
                 .align(Alignment.BottomStart)
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
+                .clip(RoundedCornerShape(12.dp))
                 .background(color)
                 .padding(start = 16.dp, end = 84.dp, top = 10.dp, bottom = 10.dp)
         ) {

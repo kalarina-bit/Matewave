@@ -22,6 +22,8 @@ data class ReviewSource(
     val blackName: String? = null,
     /** Show the board from Black's side. */
     val flipped: Boolean = false,
+    /** The player's side; null when both sides were played on this phone. */
+    val mySide: PieceColor? = null,
     /** Scores already worked out during the game, by position; reused instead of searched again. */
     val knownScores: List<PositionScore?> = emptyList(),
     /** An id for the game, so a review in progress is not started over for the same game. */

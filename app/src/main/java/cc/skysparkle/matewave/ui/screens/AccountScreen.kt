@@ -1,5 +1,6 @@
 package cc.skysparkle.matewave.ui.screens
 
+import cc.skysparkle.matewave.ui.theme.Bad
 import cc.skysparkle.matewave.ui.components.ListGroup
 import cc.skysparkle.matewave.ui.components.ListRow
 import cc.skysparkle.matewave.ui.components.SectionCaption
@@ -60,7 +61,6 @@ import cc.skysparkle.matewave.ui.components.ButtonIcon
 import cc.skysparkle.matewave.ui.components.GlassButton
 import cc.skysparkle.matewave.ui.components.GlassScaffold
 import cc.skysparkle.matewave.ui.components.rememberChatImage
-import cc.skysparkle.matewave.ui.components.wavePattern
 import cc.skysparkle.matewave.ui.components.encodeImageForChat
 import cc.skysparkle.matewave.ui.theme.ChessGreen
 import cc.skysparkle.matewave.ui.theme.PanelBorder
@@ -81,7 +81,8 @@ fun AccountScreen(
     onHomeClick: () -> Unit,
     onFriendsClick: () -> Unit,
     onSettingsClick: () -> Unit,
-    onStudyClick: () -> Unit
+    onStudyClick: () -> Unit,
+    onInsights: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -194,6 +195,15 @@ fun AccountScreen(
 
         // Signed in, the counts wait for Lichess instead of showing the app's own for a moment.
         if (lichessName == null) StatTiles() else lichessUser?.let { StatTiles(it) }
+        ListGroup {
+            cc.skysparkle.matewave.ui.components.ListRow(
+                title = stringResource(R.string.insights_title),
+                icon = R.drawable.ic_leaderboard,
+                iconTint = Lime,
+                chevron = true,
+                onClick = onInsights
+            )
+        }
 
         // Progress: the reason to open a profile.
         SectionCaption(stringResource(R.string.account_progress))
@@ -207,7 +217,7 @@ fun AccountScreen(
             )
             HighlightCard(
                 iconRes = R.drawable.ic_puzzle,
-                title = stringResource(R.string.puzzles_title),
+                title = stringResource(R.string.home_puzzles),
                 value = "${cc.skysparkle.matewave.stats.Stats.solvedPuzzles().size}",
                 modifier = Modifier.weight(1f),
                 onClick = null
@@ -329,7 +339,7 @@ fun AccountScreen(
             DialogText(stringResource(R.string.account_trusted_keys_hint))
             Text(
                 stringResource(R.string.account_forget_keys),
-                color = Color(0xFFFF9B9B),
+                color = Bad,
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier
                     .clickable { showSecurity = false; showForgetConfirm = true }
@@ -452,7 +462,7 @@ private fun ProfileHero(
                 contentDescription = null,
                 modifier = Modifier.fillMaxWidth().height(heroHeight),
                 contentScale = ContentScale.Crop,
-                alpha = 0.45f
+                alpha = 0.8f
             )
         }
         Box(
@@ -462,7 +472,7 @@ private fun ProfileHero(
                     0.6f to Surface1.copy(alpha = 0.6f),
                     1.0f to Surface1.copy(alpha = 0.95f)
                 )
-            ).wavePattern(ChessGreen.copy(alpha = 0.12f))
+            )
         )
 
         Box(
@@ -637,7 +647,7 @@ private fun LevelPickerDialog(onChoose: (Int) -> Unit, onDismiss: () -> Unit) {
         }
     ) {
         SKILL_LEVELS.forEach { level ->
-            val rowShape = RoundedCornerShape(16.dp)
+            val rowShape = RoundedCornerShape(12.dp)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
