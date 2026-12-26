@@ -9,7 +9,7 @@
 
     <string name="continue_game_title">Продолжить партию</string>
     <string name="mode_ai_title">Против ИИ</string>
-    <string name="mode_ai_subtitle">Или вдвоём на одном телефоне</string>
+    <string name="mode_ai_subtitle">Или вдвоём на телефоне</string>
     <string name="mode_online_title">С другом</string>
     <string name="mode_online_subtitle">По Bluetooth или Wi-Fi рядом</string>
 
