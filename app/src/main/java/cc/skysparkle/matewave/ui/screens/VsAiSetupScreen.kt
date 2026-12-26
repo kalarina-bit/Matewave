@@ -191,7 +191,7 @@ private fun ColorChip(kings: List<PieceColor>, text: String, selected: Boolean, 
             .background(if (selected) ChessGreen.copy(alpha = 0.35f) else ink.copy(alpha = 0.10f))
             .border(1.dp, if (selected) ChessGreen else PanelBorder, shape)
             .clickable(onClick = onClick)
-            .padding(horizontal = 11.dp, vertical = 8.dp),
+            .padding(horizontal = 9.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(7.dp)
     ) {
