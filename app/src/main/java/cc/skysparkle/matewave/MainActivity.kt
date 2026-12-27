@@ -14,6 +14,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -161,6 +163,8 @@ private fun AppNavHost() {
     val context = androidx.compose.ui.platform.LocalContext.current
 
     androidx.compose.runtime.LaunchedEffect(Unit) { viewModel.init(context) }
+    // The last sure moment before the app can be swiped away
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.saveProgress() }
 
     // Presence is shared with the background service, so the lists stay the same in both.
     val presence = remember { PresenceHub.get(context) }

@@ -3,3 +3,4 @@
 • Mis errores: vuelven hasta que encuentras la jugada correcta
 • Sprint de problemas, reloj de ajedrez y estadísticas
 • La copia de seguridad incluye tus partidas
+• Corregido: cerrar la app ya no devuelve tiempo al reloj

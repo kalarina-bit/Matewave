@@ -3,3 +3,4 @@
 • Meine Fehler: verpasste Züge kommen wieder, bis du den richtigen findest
 • Aufgaben-Sprint, Schachuhr und Statistik
 • Die Sicherung enthält auch deine Partien
+• Behoben: Wer die App schließt, bekommt keine Bedenkzeit mehr zurück

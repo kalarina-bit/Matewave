@@ -293,6 +293,8 @@ class GameViewModel : ViewModel() {
 
     private var clock: GameClock? = null
     private var clockCollectorJob: Job? = null
+    /** Both clocks together when they were last saved, to save them again after a few seconds. */
+    private var savedClockMillis = 0L
     private var transport: ConnectionTransport? = null
 
     /** Position keys after every move, the start included, for threefold repetition. */
@@ -392,6 +394,8 @@ class GameViewModel : ViewModel() {
             keys.add(Notation.positionKey(board))
             lastMove = null
         }
+        // A finished game is not one to continue: without this its clock would start again.
+        if (ChessEngine.gameStatus(board, keys) != GameStatus.ONGOING) { clearSavedGame(); return false }
 
         cancelAi()
         disposeClock()
@@ -433,7 +437,6 @@ class GameViewModel : ViewModel() {
         val state = _uiState.value
         // The untouched initial state is no game: saving it would offer a game nobody started.
         if (state.mode != GameMode.VS_AI || state.status != GameStatus.ONGOING || !state.gameStarted) return
-        val clockState = clock?.state?.value
         GameSaveStore.save(
             SavedGame(
                 fen = state.board.toFen(),
@@ -441,8 +444,8 @@ class GameViewModel : ViewModel() {
                 difficultyName = state.aiDifficulty.name,
                 initialSeconds = lastVsAiSettings?.third?.initialSeconds ?: TimeControl.RAPID_10_0.initialSeconds,
                 incrementSeconds = lastVsAiSettings?.third?.incrementSeconds ?: 0,
-                whiteMillis = clockState?.whiteMillis ?: -1,
-                blackMillis = clockState?.blackMillis ?: -1,
+                whiteMillis = clock?.remainingMillis(PieceColor.WHITE) ?: -1,
+                blackMillis = clock?.remainingMillis(PieceColor.BLACK) ?: -1,
                 movesUci = if (Notation.isStandardStart(state.startBoard)) moveLog.joinToString(" ") else ""
             )
         )
@@ -472,17 +475,28 @@ class GameViewModel : ViewModel() {
         // Saved as moves from the start; a game with no move yet is not worth offering.
         if (moveLog.isEmpty() || !Notation.isStandardStart(state.startBoard)) return
         val tc = lastLocalTime ?: return
-        val cs = clock?.state?.value
         val game = SavedLocalGame(
             movesUci = moveLog.joinToString(" "),
             initialSeconds = tc.initialSeconds,
             incrementSeconds = tc.incrementSeconds,
-            whiteMillis = cs?.whiteMillis ?: -1,
-            blackMillis = cs?.blackMillis ?: -1
+            whiteMillis = clock?.remainingMillis(PieceColor.WHITE) ?: -1,
+            blackMillis = clock?.remainingMillis(PieceColor.BLACK) ?: -1
         )
         LocalGameStore.save(context, game)
         _localResumable.value = localResumeInfoOf(game)
         _localIsLatest.value = true
+    }
+
+    /**
+     * Saves the time already spent on the current move, so closing the app does not give it back.
+     * A paused game is saved already.
+     */
+    fun saveProgress() {
+        val cs = clock?.state?.value ?: return
+        if (cs.running == null) return
+        savedClockMillis = cs.whiteMillis + cs.blackMillis
+        persistIfResumable()
+        persistLocal()
     }
 
     private fun clearLocal() {
@@ -747,7 +761,7 @@ class GameViewModel : ViewModel() {
     /** Continues the saved game against the AI, reloading it if another mode was played meanwhile. */
     fun resumeVsAi(): Boolean {
         val current = _uiState.value
-        if (current.mode != GameMode.VS_AI || current.status != GameStatus.ONGOING) {
+        if (current.mode != GameMode.VS_AI || current.status != GameStatus.ONGOING || !current.gameStarted) {
             val saved = GameSaveStore.load() ?: return false
             if (!restoreSaved(saved)) return false
         }
@@ -1932,6 +1946,7 @@ class GameViewModel : ViewModel() {
             newClock.restore(restoreWhiteMillis, restoreBlackMillis)
         }
         newClock.start(startSide)
+        savedClockMillis = newClock.state.value.let { it.whiteMillis + it.blackMillis }
     }
 
     private fun onClockTick(cs: ClockState) {
@@ -1940,7 +1955,12 @@ class GameViewModel : ViewModel() {
         // Spectators get the clock as before, when it was part of the game state.
         if (spectatorWatcher?.isActive == true) onStateForSpectators(current)
         val flag = cs.flagged
-        if (flag == null || current.status != GameStatus.ONGOING) return
+        if (current.status != GameStatus.ONGOING) return
+        if (flag == null) {
+            // The app can also be killed without a warning, so the time is saved while it runs.
+            if (kotlin.math.abs(savedClockMillis - cs.whiteMillis - cs.blackMillis) >= CLOCK_SAVE_STEP_MS) saveProgress()
+            return
+        }
         when (current.mode) {
             GameMode.VS_PLAYER_NETWORK -> {
                 if (flag == current.myColor) {
@@ -2140,7 +2160,7 @@ class GameViewModel : ViewModel() {
         pendingLeave?.second?.disconnect()
         pendingLeave = null
         stopSpectating()
-        persistIfResumable()
+        saveProgress()
         clock?.stop()
 
         ephemeralKeys = null
@@ -2160,6 +2180,7 @@ class GameViewModel : ViewModel() {
         const val MAX_CHAT_TEXT_CHARS = 8_000
         const val MAX_CHAT_IMAGE_CHARS = 400_000
         const val CLOCK_TOLERANCE_MS = 2_000L
+        const val CLOCK_SAVE_STEP_MS = 5_000L
         const val MAX_CHAT_ENTRIES = 200
         const val HANDSHAKE_TIMEOUT_MS = 20_000L
         const val OPPONENT_FLAG_GRACE_MS = 4_000L
