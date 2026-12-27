@@ -175,7 +175,22 @@
     <string name="licenses_group_assets">Recursos</string>
     <string name="licenses_note_icons">Iconos de la interfaz del conjunto Material Symbols, obtenidos a través de IconBuddy. El texto de Apache 2.0 está en Bibliotecas.</string>
     <string name="share_row_title">Compartir la aplicación</string>
-    <string name="share_row_subtitle">Enviar el enlace a un amigo</string>
+    <string name="share_row_subtitle">Envía el APK a un amigo</string>
+    <string name="share_wifi_title">Compartir por Wi-Fi</string>
+    <string name="share_wifi_subtitle">Pide a la otra persona que escanee este código QR</string>
+    <string name="share_apk_size">Tamaño del APK: %1$s</string>
+    <string name="share_instructions_title">Instrucciones</string>
+    <string name="share_step_1">Ambos teléfonos deben estar en la misma red Wi-Fi</string>
+    <string name="share_step_2">Abre la cámara en el otro teléfono y escanea el código QR de arriba</string>
+    <string name="share_step_3">Toca el enlace para abrirlo en un navegador</string>
+    <string name="share_step_4">Descarga e instala el APK</string>
+    <string name="share_other_title">O compártela de otra forma</string>
+    <string name="share_other_hint">Usa Bluetooth, Quick Share o cualquier otra aplicación para compartir que tengas instalada.</string>
+    <string name="share_button">Compartir APK mediante…</string>
+    <string name="share_preparing">Preparando el archivo…</string>
+    <string name="share_no_wifi">No se ha encontrado ninguna red Wi-Fi. Conéctate a una red Wi-Fi o activa un punto de acceso y vuelve a abrir esta pantalla.</string>
+    <string name="share_split_warning">Esta copia se instaló como paquete dividido (por ejemplo, desde Google Play), por lo que puede que el archivo compartido no se instale en otro teléfono.</string>
+    <string name="share_failed">No se pudo preparar el archivo para compartirlo.</string>
     <string name="settings_vibration">Vibración</string>
     <string name="settings_vibration_subtitle">Movimientos, capturas y jaque</string>
     <string name="appearance_last_move">Resaltar la última jugada</string>
@@ -809,19 +824,4 @@
         <item quantity="other">problemas resueltos</item>
     </plurals>
     <string name="home_puzzles">Problemas</string>
-    <string name="store_title">Matewave funciona con Alata</string>
-    <string name="store_missing">Instala la tienda de aplicaciones Alata y descarga Matewave desde ella.</string>
-    <string name="store_not_genuine">El Alata de este dispositivo no es el oficial. Descárgalo del sitio de Alata.</string>
-    <string name="store_not_from">Esta copia no se instaló desde Alata. Elimínala e instala Matewave desde Alata.</string>
-    <string name="store_not_listed">Matewave no está ahora en el catálogo de Alata. Inténtalo más tarde.</string>
-    <string name="store_offline">La primera comprobación necesita internet. Conéctate e inténtalo de nuevo. Después Matewave funciona sin conexión.</string>
-    <string name="store_get">Descargar Alata</string>
-    <string name="store_open">Abrir Alata</string>
-    <string name="store_retry">Comprobar de nuevo</string>
-    <string name="store_page">Página de Matewave</string>
-    <string name="store_backup_hint">Tus partidas y tu progreso siguen aquí. Guárdalos en un archivo y restáuralos en la copia nueva.</string>
-    <string name="store_open_page">Abrir en Alata</string>
-    <string name="share_link_title">Matewave para un amigo</string>
-    <string name="share_link_text">Pide a la otra persona que escanee el código: abre la página de Matewave en Alata.</string>
-    <string name="share_link_button">Compartir el enlace</string>
 </resources>

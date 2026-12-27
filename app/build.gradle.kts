@@ -37,7 +37,6 @@ android {
 
     buildFeatures {
         compose = true
-        buildConfig = true
     }
 
     // Stockfish, built from source for move analysis.
@@ -113,8 +112,6 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
 
     implementation(libs.zxing.core)
-
-    implementation(libs.alata.sdk)
 
     testImplementation(libs.junit)
     testImplementation(libs.org.json)

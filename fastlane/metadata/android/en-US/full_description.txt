@@ -1,7 +1,5 @@
 <p>Matewave is a free chess app that works fully offline. Play the computer, solve puzzles at your level, learn openings step by step, or play a friend sitting next to you. No account needed and no ads — just chess. If you like, sign in with Lichess to play online, or connect an electronic board.</p>
 
-<p>Matewave works only when it is installed through the Alata app store: https://alata.skysparkle.cc/g/matewave. A copy from any other source asks you to install it from Alata. The first start needs the internet, after that the app works offline.</p>
-
 <p><b>♟️ Play against the AI</b></p>
 <ul>
 <li>Four levels: Easy, Medium, Hard and Expert, with premoves.</li>

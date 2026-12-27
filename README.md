@@ -28,9 +28,7 @@
 
 ## Install
 
-Install [Alata](https://alata.skysparkle.cc), then open [Matewave](https://alata.skysparkle.cc/g/matewave) in it.
-
-Since version 2.1.0, copies from F-Droid, GitHub or a sideloaded APK open only a page that leads to Alata, where you can save a backup of your games first. The Google Play version will work without Alata.
+Get Matewave from [Alata](https://alata.skysparkle.cc/g/matewave), [F-Droid](https://f-droid.org/packages/cc.skysparkle.matewave) or [GitHub releases](https://github.com/kalarina-bit/Matewave/releases/latest).
 
 ## Features
 

@@ -175,7 +175,22 @@
     <string name="licenses_group_assets">素材</string>
     <string name="licenses_note_icons">界面图标来自 Material Symbols 图标集，通过 IconBuddy 获取。Apache 2.0 全文见“库”部分。</string>
     <string name="share_row_title">分享应用</string>
-    <string name="share_row_subtitle">把链接发给朋友</string>
+    <string name="share_row_subtitle">把 APK 发给朋友</string>
+    <string name="share_wifi_title">通过 Wi-Fi 分享</string>
+    <string name="share_wifi_subtitle">请对方扫描此二维码</string>
+    <string name="share_apk_size">APK 大小：%1$s</string>
+    <string name="share_instructions_title">说明</string>
+    <string name="share_step_1">两部手机必须连接同一个 Wi-Fi 网络</string>
+    <string name="share_step_2">在对方手机上打开相机应用，扫描上方的二维码</string>
+    <string name="share_step_3">点按链接，在浏览器中打开</string>
+    <string name="share_step_4">下载并安装 APK</string>
+    <string name="share_other_title">或使用其他方式分享</string>
+    <string name="share_other_hint">可使用蓝牙、快速分享或任何其他已安装的分享应用。</string>
+    <string name="share_button">通过…分享 APK</string>
+    <string name="share_preparing">正在准备文件…</string>
+    <string name="share_no_wifi">未找到 Wi-Fi 网络。请连接 Wi-Fi 或开启热点，然后重新打开此页面。</string>
+    <string name="share_split_warning">此应用是以拆分包形式安装的（例如来自 Google Play），因此分享的文件可能无法在另一部手机上安装。</string>
+    <string name="share_failed">无法准备要分享的文件。</string>
     <string name="settings_vibration">振动</string>
     <string name="settings_vibration_subtitle">走子、吃子和将军</string>
     <string name="appearance_last_move">高亮上一步</string>
@@ -804,19 +819,4 @@
         <item quantity="other">题已解出</item>
     </plurals>
     <string name="home_puzzles">谜题</string>
-    <string name="store_title">Matewave 需要 Alata</string>
-    <string name="store_missing">请安装应用商店 Alata，然后从中获取 Matewave。</string>
-    <string name="store_not_genuine">此设备上的 Alata 不是官方版本。请从 Alata 网站获取。</string>
-    <string name="store_not_from">此副本不是通过 Alata 安装的。请将其卸载，然后从 Alata 安装 Matewave。</string>
-    <string name="store_not_listed">Alata 目录中目前没有 Matewave。请稍后再试。</string>
-    <string name="store_offline">首次验证需要联网。请连接网络后重试。之后 Matewave 可离线使用。</string>
-    <string name="store_get">获取 Alata</string>
-    <string name="store_open">打开 Alata</string>
-    <string name="store_retry">重新检查</string>
-    <string name="store_page">Matewave 页面</string>
-    <string name="store_backup_hint">你的对局和进度仍在。请保存到文件，然后在新副本中恢复。</string>
-    <string name="store_open_page">在 Alata 中打开</string>
-    <string name="share_link_title">把 Matewave 推荐给朋友</string>
-    <string name="share_link_text">让对方扫描二维码，即可打开 Alata 中的 Matewave 页面。</string>
-    <string name="share_link_button">分享链接</string>
 </resources>

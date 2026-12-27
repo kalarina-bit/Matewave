@@ -82,10 +82,6 @@ private val LIBRARIES = listOf(
         "https://github.com/zxing/zxing"
     ),
     LicenseEntry(
-        "Alata SDK", "Skysparkle", "1.11.0", "MIT License",
-        "https://github.com/kalarina-bit/alata-android/tree/main/sdk"
-    ),
-    LicenseEntry(
         "kotlinx.coroutines", "JetBrains", "1.11.0", APACHE,
         "https://github.com/Kotlin/kotlinx.coroutines"
     ),

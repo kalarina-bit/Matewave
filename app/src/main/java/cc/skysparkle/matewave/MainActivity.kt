@@ -32,7 +32,7 @@ import cc.skysparkle.matewave.ui.screens.AppearanceScreen
 import cc.skysparkle.matewave.ui.screens.PermissionsScreen
 import cc.skysparkle.matewave.ui.screens.PuzzleSolveScreen
 import cc.skysparkle.matewave.ui.screens.SettingsScreen
-import cc.skysparkle.matewave.ui.screens.ShareAppScreen
+import cc.skysparkle.matewave.ui.screens.ShareApkScreen
 import cc.skysparkle.matewave.ui.screens.VsAiSetupScreen
 import cc.skysparkle.matewave.ui.theme.MatewaveTheme
 import cc.skysparkle.matewave.viewmodel.GameViewModel
@@ -90,7 +90,7 @@ class MainActivity : ComponentActivity() {
                     modifier = androidx.compose.ui.Modifier.fillMaxSize()
                 ) {
                     cc.skysparkle.matewave.ui.components.AppBackdrop()
-                    cc.skysparkle.matewave.ui.screens.StoreGate { AppNavHost() }
+                    AppNavHost()
                 }
             }
         }
@@ -339,7 +339,7 @@ private fun AppNavHost() {
         }
 
         composable("shareApk") {
-            ShareAppScreen(onBack = { navController.popBackStack() })
+            ShareApkScreen(onBack = { navController.popBackStack() })
         }
 
         composable("licenses") {

@@ -1,7 +1,5 @@
 <p>Mach jede Schachpartie wertvoll. Spiel in deinem eigenen Tempo, schärfe deine Taktik und gewinne Sicherheit in der Eröffnung – ob du allein trainierst oder dich mit einem Freund ans Brett setzt.</p>
 
-<p>Matewave läuft nur, wenn es über den App-Store Alata installiert wurde: https://alata.skysparkle.cc/g/matewave. Eine Kopie aus einer anderen Quelle bittet dich, die App aus Alata zu installieren. Der erste Start braucht Internet, danach läuft die App offline.</p>
-
 <ul>
 <li>Fordere eine KI heraus und wähle die Schwierigkeit, die zu dir passt.</li>
 <li>Löse Schachaufgaben und setze deine Taktik in die Praxis um.</li>

@@ -175,7 +175,22 @@
     <string name="licenses_group_assets">素材</string>
     <string name="licenses_note_icons">インターフェースのアイコンは Material Symbols のもので、IconBuddy から入手しました。Apache 2.0 の全文は「ライブラリ」にあります。</string>
     <string name="share_row_title">アプリを共有</string>
-    <string name="share_row_subtitle">友だちにリンクを送る</string>
+    <string name="share_row_subtitle">APKを友達に送る</string>
+    <string name="share_wifi_title">Wi-Fiで共有</string>
+    <string name="share_wifi_subtitle">相手にこのQRコードを読み取ってもらいます</string>
+    <string name="share_apk_size">APKサイズ: %1$s</string>
+    <string name="share_instructions_title">手順</string>
+    <string name="share_step_1">2台とも同じWi-Fiネットワークに接続してください</string>
+    <string name="share_step_2">相手のスマホでカメラアプリを開き、上のQRコードを読み取ります</string>
+    <string name="share_step_3">リンクをタップしてブラウザで開きます</string>
+    <string name="share_step_4">APKをダウンロードしてインストールします</string>
+    <string name="share_other_title">ほかの方法で共有</string>
+    <string name="share_other_hint">Bluetooth、クイック共有、またはインストール済みのほかの共有アプリを使えます。</string>
+    <string name="share_button">APKを共有…</string>
+    <string name="share_preparing">ファイルを準備中…</string>
+    <string name="share_no_wifi">Wi-Fiネットワークが見つかりません。Wi-Fiに接続するかテザリングをオンにして、この画面を開き直してください。</string>
+    <string name="share_split_warning">このアプリは分割パッケージ（例: Google Play）としてインストールされているため、共有したファイルは別のスマホにインストールできない場合があります。</string>
+    <string name="share_failed">共有用のファイルを準備できませんでした。</string>
     <string name="settings_vibration">バイブレーション</string>
     <string name="settings_vibration_subtitle">移動、駒を取る、王手</string>
     <string name="appearance_last_move">直前の手をハイライト</string>
@@ -804,19 +819,4 @@
         <item quantity="other">問正解</item>
     </plurals>
     <string name="home_puzzles">パズル</string>
-    <string name="store_title">MatewaveにはAlataが必要です</string>
-    <string name="store_missing">アプリストアAlataをインストールし、そこからMatewaveを入手してください。</string>
-    <string name="store_not_genuine">この端末のAlataは公式版ではありません。Alataのサイトから入手してください。</string>
-    <string name="store_not_from">このアプリはAlata経由でインストールされていません。削除してから、AlataでMatewaveをインストールしてください。</string>
-    <string name="store_not_listed">現在、AlataのカタログにMatewaveがありません。後でもう一度お試しください。</string>
-    <string name="store_offline">最初の確認にはインターネットが必要です。接続してもう一度お試しください。その後はオフラインでも使えます。</string>
-    <string name="store_get">Alataを入手</string>
-    <string name="store_open">Alataを開く</string>
-    <string name="store_retry">再確認</string>
-    <string name="store_page">Matewaveのページ</string>
-    <string name="store_backup_hint">対局と進捗は残っています。ファイルに保存して、新しいアプリで復元してください。</string>
-    <string name="store_open_page">Alataで開く</string>
-    <string name="share_link_title">友だちにもMatewaveを</string>
-    <string name="share_link_text">相手にコードを読み取ってもらうと、AlataのMatewaveのページが開きます。</string>
-    <string name="share_link_button">リンクを共有</string>
 </resources>

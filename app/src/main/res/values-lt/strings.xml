@@ -175,7 +175,22 @@
     <string name="licenses_group_assets">Medžiaga</string>
     <string name="licenses_note_icons">Sąsajos piktogramos iš rinkinio „Material Symbols“, gautos per „IconBuddy“. Apache 2.0 tekstas — skyriuje „Bibliotekos“.</string>
     <string name="share_row_title">Dalytis programa</string>
-    <string name="share_row_subtitle">Siųsti nuorodą draugui</string>
+    <string name="share_row_subtitle">Nusiųsti APK draugui</string>
+    <string name="share_wifi_title">Dalytis per Wi-Fi</string>
+    <string name="share_wifi_subtitle">Tegul kitas žmogus nuskaito šį QR kodą</string>
+    <string name="share_apk_size">APK dydis: %1$s</string>
+    <string name="share_instructions_title">Instrukcija</string>
+    <string name="share_step_1">Abu telefonai turi būti tame pačiame Wi-Fi tinkle</string>
+    <string name="share_step_2">Kitame telefone atidarykite fotoaparato programą ir nuskaitykite aukščiau esantį QR kodą</string>
+    <string name="share_step_3">Palieskite nuorodą, kad atidarytumėte ją naršyklėje</string>
+    <string name="share_step_4">Atsisiųskite ir įdiekite APK</string>
+    <string name="share_other_title">Arba kitu būdu</string>
+    <string name="share_other_hint">Naudokite „Bluetooth“, „Quick Share“ ar bet kurią kitą įdiegtą dalijimosi programą.</string>
+    <string name="share_button">Dalytis APK per…</string>
+    <string name="share_preparing">Ruošiamas failas…</string>
+    <string name="share_no_wifi">Wi-Fi tinklo nerasta. Prisijunkite prie Wi-Fi arba įjunkite viešosios prieigos tašką ir vėl atidarykite šį ekraną.</string>
+    <string name="share_split_warning">Ši programa įdiegta kaip dalių rinkinys (pavyzdžiui, iš „Google Play“), todėl bendrinamas failas gali neįsidiegti kitame telefone.</string>
+    <string name="share_failed">Nepavyko paruošti failo dalijimuisi.</string>
     <string name="settings_vibration">Vibracija</string>
     <string name="settings_vibration_subtitle">Ėjimas, paėmimas ir šachas</string>
     <string name="appearance_last_move">Paryškinti paskutinį ėjimą</string>
@@ -810,19 +825,4 @@
         <item quantity="other">uždavinių išspręsta</item>
     </plurals>
     <string name="home_puzzles">Galvosūkiai</string>
-    <string name="store_title">Matewave veikia su Alata</string>
-    <string name="store_missing">Įdiekite programėlių parduotuvę Alata ir atsisiųskite Matewave iš jos.</string>
-    <string name="store_not_genuine">Šiame įrenginyje esanti Alata nėra oficiali. Atsisiųskite ją iš Alata svetainės.</string>
-    <string name="store_not_from">Ši kopija įdiegta ne per Alata. Pašalinkite ją ir įdiekite Matewave iš Alata.</string>
-    <string name="store_not_listed">Šiuo metu Matewave nėra Alata kataloge. Bandykite vėliau.</string>
-    <string name="store_offline">Pirmajam patikrinimui reikia interneto. Prisijunkite ir bandykite dar kartą. Vėliau Matewave veikia ir be tinklo.</string>
-    <string name="store_get">Atsisiųsti Alata</string>
-    <string name="store_open">Atidaryti Alata</string>
-    <string name="store_retry">Tikrinti dar kartą</string>
-    <string name="store_page">Matewave puslapis</string>
-    <string name="store_backup_hint">Jūsų partijos ir pažanga tebėra čia. Įrašykite jas į failą ir atkurkite naujoje kopijoje.</string>
-    <string name="store_open_page">Atidaryti per Alata</string>
-    <string name="share_link_title">Matewave draugui</string>
-    <string name="share_link_text">Tegul kitas žmogus nuskaito kodą: atsidarys Matewave puslapis Alata parduotuvėje.</string>
-    <string name="share_link_button">Dalytis nuoroda</string>
 </resources>

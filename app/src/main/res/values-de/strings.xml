@@ -175,7 +175,22 @@
     <string name="licenses_group_assets">Materialien</string>
     <string name="licenses_note_icons">Oberflächen-Symbole aus dem Set Material Symbols, bezogen über IconBuddy. Der Text der Apache-2.0-Lizenz steht unter „Bibliotheken“.</string>
     <string name="share_row_title">App teilen</string>
-    <string name="share_row_subtitle">Einem Freund den Link schicken</string>
+    <string name="share_row_subtitle">APK an einen Freund senden</string>
+    <string name="share_wifi_title">Per WLAN teilen</string>
+    <string name="share_wifi_subtitle">Die andere Person scannt diesen QR-Code</string>
+    <string name="share_apk_size">APK-Größe: %1$s</string>
+    <string name="share_instructions_title">Anleitung</string>
+    <string name="share_step_1">Beide Handys müssen im selben WLAN sein</string>
+    <string name="share_step_2">Öffne auf dem anderen Handy die Kamera-App und scanne den QR-Code oben</string>
+    <string name="share_step_3">Tippe auf den Link, um ihn im Browser zu öffnen</string>
+    <string name="share_step_4">Lade die APK herunter und installiere sie</string>
+    <string name="share_other_title">Oder auf anderem Weg teilen</string>
+    <string name="share_other_hint">Nutze Bluetooth, Quick Share oder eine andere installierte Teilen-App.</string>
+    <string name="share_button">APK teilen über…</string>
+    <string name="share_preparing">Datei wird vorbereitet…</string>
+    <string name="share_no_wifi">Kein WLAN gefunden. Verbinde dich mit einem WLAN oder schalte einen Hotspot ein und öffne diese Seite erneut.</string>
+    <string name="share_split_warning">Diese App wurde als Paket aus mehreren Teilen installiert (z. B. über Google Play). Die geteilte Datei lässt sich deshalb eventuell auf einem anderen Handy nicht installieren.</string>
+    <string name="share_failed">Die Datei konnte nicht zum Teilen vorbereitet werden.</string>
     <string name="settings_vibration">Vibration</string>
     <string name="settings_vibration_subtitle">Zug, Schlagen und Schach</string>
     <string name="appearance_last_move">Letzten Zug hervorheben</string>
@@ -806,19 +821,4 @@
         <item quantity="other">Aufgaben gelöst</item>
     </plurals>
     <string name="home_puzzles">Aufgaben</string>
-    <string name="store_title">Matewave läuft mit Alata</string>
-    <string name="store_missing">Installiere den App-Store Alata und hole dir Matewave von dort.</string>
-    <string name="store_not_genuine">Das Alata auf diesem Gerät ist nicht das offizielle. Lade es von der Alata-Website.</string>
-    <string name="store_not_from">Diese Kopie wurde nicht über Alata installiert. Entferne sie und installiere Matewave aus Alata.</string>
-    <string name="store_not_listed">Matewave ist gerade nicht im Katalog von Alata. Versuche es später noch einmal.</string>
-    <string name="store_offline">Die erste Prüfung braucht Internet. Verbinde dich und versuche es noch einmal. Danach läuft Matewave auch offline.</string>
-    <string name="store_get">Alata holen</string>
-    <string name="store_open">Alata öffnen</string>
-    <string name="store_retry">Erneut prüfen</string>
-    <string name="store_page">Seite von Matewave</string>
-    <string name="store_backup_hint">Deine Partien und dein Fortschritt sind noch da. Sichere sie in einer Datei und stelle sie in der neuen Kopie wieder her.</string>
-    <string name="store_open_page">In Alata öffnen</string>
-    <string name="share_link_title">Matewave für einen Freund</string>
-    <string name="share_link_text">Lass die andere Person den Code scannen: Er öffnet die Seite von Matewave in Alata.</string>
-    <string name="share_link_button">Link teilen</string>
 </resources>

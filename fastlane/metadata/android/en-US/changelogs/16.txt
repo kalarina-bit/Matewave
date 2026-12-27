@@ -1,6 +1,7 @@
-• Important: from this version the app opens only when it is installed through the Alata store (alata.skysparkle.cc). Copies from other stores stop working; save a backup there first
-• New look: a real wooden chess set and a home screen laid out as a board
-• My mistakes: missed moves come back until you find the right one
-• Puzzle sprint, chess clock and statistics
-• Backups include your finished games
+• New look: a real wooden chess set, a home screen laid out as a board, new icon
+• My mistakes: positions you missed in your games come back until you find the right move
+• Puzzle sprint: three minutes, three misses, harder every time
+• Chess clock for a game on a real board
+• Statistics: results by colour, openings and accuracy
+• Backups now include your finished games
 • Fixed: closing the app no longer gives clock time back

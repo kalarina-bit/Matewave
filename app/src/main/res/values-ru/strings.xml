@@ -181,7 +181,22 @@
     <string name="licenses_group_assets">Материалы</string>
     <string name="licenses_note_icons">Значки интерфейса из набора Material Symbols, полученные через IconBuddy. Текст лицензии Apache 2.0 — в разделе «Библиотеки».</string>
     <string name="share_row_title">Поделиться приложением</string>
-    <string name="share_row_subtitle">Отправить ссылку другу</string>
+    <string name="share_row_subtitle">Передать APK другу</string>
+    <string name="share_wifi_title">Передача по Wi-Fi</string>
+    <string name="share_wifi_subtitle">Пусть второй человек отсканирует этот QR-код</string>
+    <string name="share_apk_size">Размер APK: %1$s</string>
+    <string name="share_instructions_title">Инструкция</string>
+    <string name="share_step_1">Оба телефона должны быть в одной сети Wi-Fi</string>
+    <string name="share_step_2">Откройте камеру на втором телефоне и отсканируйте QR-код выше</string>
+    <string name="share_step_3">Нажмите на ссылку, чтобы открыть её в браузере</string>
+    <string name="share_step_4">Скачайте и установите APK</string>
+    <string name="share_other_title">Или другим способом</string>
+    <string name="share_other_hint">Используйте Bluetooth, Quick Share или любое другое приложение для передачи файлов.</string>
+    <string name="share_button">Поделиться APK через…</string>
+    <string name="share_preparing">Готовим файл…</string>
+    <string name="share_no_wifi">Сеть Wi-Fi не найдена. Подключитесь к Wi-Fi или включите точку доступа и откройте экран заново.</string>
+    <string name="share_split_warning">Это приложение установлено как набор частей (например, из Google Play), поэтому переданный файл может не установиться на другой телефон.</string>
+    <string name="share_failed">Не удалось подготовить файл для передачи.</string>
     <string name="settings_vibration">Вибрация</string>
     <string name="settings_vibration_subtitle">Ход, взятие и шах</string>
     <string name="appearance_last_move">Подсвечивать последний ход</string>
@@ -816,19 +831,4 @@
         <item quantity="other">задачи решено</item>
     </plurals>
     <string name="home_puzzles">Задачи</string>
-    <string name="store_title">Matewave работает с&#160;Alata</string>
-    <string name="store_missing">Установите магазин Alata и скачайте Matewave через него.</string>
-    <string name="store_not_genuine">Alata на этом устройстве неофициальная. Скачайте её с сайта Alata.</string>
-    <string name="store_not_from">Эта копия установлена не через Alata. Удалите её и установите Matewave из Alata.</string>
-    <string name="store_not_listed">Сейчас Matewave нет в каталоге Alata. Попробуйте позже.</string>
-    <string name="store_offline">Для первой проверки нужен интернет. Подключитесь и повторите. Дальше Matewave работает и без сети.</string>
-    <string name="store_get">Скачать Alata</string>
-    <string name="store_open">Открыть Alata</string>
-    <string name="store_retry">Проверить снова</string>
-    <string name="store_page">Страница Matewave</string>
-    <string name="store_backup_hint">Ваши партии и прогресс на месте. Сохраните их в файл и восстановите в новой копии.</string>
-    <string name="store_open_page">Открыть в Alata</string>
-    <string name="share_link_title">Matewave для друга</string>
-    <string name="share_link_text">Пусть второй человек отсканирует код: откроется страница Matewave в Alata.</string>
-    <string name="share_link_button">Поделиться ссылкой</string>
 </resources>
