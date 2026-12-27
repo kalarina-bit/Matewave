@@ -1,0 +1,6 @@
+• Importante: desde esta versión la app solo se abre si se instaló desde la tienda Alata (alata.skysparkle.cc). Las demás copias solo permiten guardar una copia de seguridad
+• Nuevo diseño: ajedrez de madera y pantalla de inicio como tablero
+• Mis errores: vuelven hasta que encuentras la jugada correcta
+• Sprint de problemas, reloj de ajedrez y estadísticas
+• La copia de seguridad incluye tus partidas
+• Corregido: cerrar la app ya no devuelve tiempo al reloj

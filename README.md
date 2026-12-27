@@ -11,29 +11,36 @@
 
 <p align="center">
   <a href="https://github.com/kalarina-bit/Matewave/releases/latest"><img src="assets/badges/release.svg" alt="Latest release"></a>
-  <a href="https://f-droid.org/packages/cc.skysparkle.matewave/"><img src="assets/badges/fdroid.svg" alt="F-Droid version"></a>
   <a href="LICENSE"><img src="assets/badges/license.svg" alt="License: GPL-3.0-or-later"></a>
 </p>
 
 <p align="center">
-  <a href="https://play.google.com/store/apps/details?id=cc.skysparkle.matewave"><img src="assets/badge_google_play.png" height="52" alt="Get it on Google Play"></a>
-  <a href="https://f-droid.org/packages/cc.skysparkle.matewave/"><img src="assets/badge_fdroid.png" height="52" alt="Get it on F-Droid"></a>
-  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/kalarina-bit/Matewave"><img src="assets/badge_obtainium.png" height="52" alt="Get it on Obtainium"></a>
-  <a href="https://github.com/kalarina-bit/Matewave/releases/latest"><img src="assets/badge_github.png" height="52" alt="Get it on GitHub"></a>
-  <a href="https://alata.skysparkle.cc/g/matewave"><img src="assets/badge_alata.png" height="52" alt="Get it on Alata"></a>
+  <a href="https://alata.skysparkle.cc/g/matewave"><img src="assets/badge_alata.png" height="60" alt="Get it on Alata"></a>
 </p>
 
 <p align="center">
-  <img src="assets/screenshots/1-play-learn-solve-left.png" width="160" alt="Play, learn, solve"><img src="assets/screenshots/2-play-learn-solve-right.png" width="160" alt="Home screen">
-  <img src="assets/screenshots/3-play-ai-or-a-friend.png" width="160" alt="Play AI or a friend">
-  <img src="assets/screenshots/4-puzzles.png" width="160" alt="Puzzles for your rating">
+  <img src="assets/screenshots/1-wooden-set.png" width="160" alt="A wooden board and pieces made for this app">
+  <img src="assets/screenshots/2-home.png" width="160" alt="Every mode on its square of the home board">
+  <img src="assets/screenshots/3-my-mistakes.png" width="160" alt="Moves you missed come back">
+  <img src="assets/screenshots/4-puzzle-sprint.png" width="160" alt="Puzzle sprint: three minutes, three misses">
 </p>
+
+## Install
+
+Since version 2.1.0 the app opens only when it was installed through the [Alata](https://alata.skysparkle.cc) store:
+
+1. Install Alata from [alata.skysparkle.cc](https://alata.skysparkle.cc).
+2. Open [Matewave in Alata](https://alata.skysparkle.cc/g/matewave) and install it.
+
+A copy from F-Droid, Google Play, GitHub or a sideloaded APK shows a page that asks you to install the app from Alata and lets you save a backup of your games and progress first. The app asks Alata on the same phone; the first check needs the internet, after that a confirmed copy also opens offline. Debug builds skip the check.
 
 ## Features
 
 - **AI opponent** with adjustable difficulty, and premoves.
 - **Two players on one phone**, face to face, with the game saved to continue later.
 - **About 5,000 Lichess puzzles** picked for your rating, plus three paths of 100 levels each; solved puzzles count on Lichess.
+- **Puzzle sprint**: three minutes, three misses, and every solved puzzle makes the next one harder.
+- **My mistakes**: positions where you missed a better move come back until you find it. They are collected after your games and in the review.
 - **Opening trainer** — learn lines and their variations step by step.
 - **Play nearby** over Bluetooth or Wi-Fi/LAN, with up to 20 spectators.
 - **Lichess** (optional): sign in to play friends or players worldwide, see who is online, bring your Lichess games into My games and count puzzles for your Lichess rating.
@@ -41,9 +48,12 @@
 - **Electronic boards** over Bluetooth: Chessnut, Millennium (ChessLink) and DGT Pegasus. Play on the real board; its lights show the other side's move.
 - **Stockfish analysis** marks every move (brilliant, best, mistake, blunder…) while you play.
 - **Game review** after every game: accuracy for both sides, an advantage graph and the better move where one was missed.
-- **Backups** of your profile, progress and settings to a file on the device.
-- **Share the app** with a friend via QR code.
-- **Optional jazz radio**, dark colour styles, 16 piece sets from Lichess and no ads.
+- **Statistics** of your games: results by colour, your openings, streaks and accuracy.
+- **Chess clock** for a game on a real board.
+- **Backups** of your profile, games, progress and settings to a file on the device.
+- **Share the app**: a QR code opens the page of Matewave in Alata.
+- **A wooden board and pieces** made for the app, 16 more piece sets from Lichess and other dark colour styles.
+- **Optional jazz radio** and no ads.
 - **Seven languages** — English, Russian, German, Japanese, Lithuanian, Chinese and Spanish.
 
 ## Verify the APK

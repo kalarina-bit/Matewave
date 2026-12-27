@@ -10,12 +10,24 @@ import cc.skysparkle.matewave.engine.PieceColor
 import cc.skysparkle.matewave.engine.PieceType
 
 /**
- * Piece sets from Lichess (https://github.com/lichess-org/lila/tree/master/public/piece), all under
- * free licences; authors and licences are listed in the README and on the licences screen.
+ * [WOOD] is Matewave's own set: turned wood with an inlaid wave. The others come from Lichess
+ * (https://github.com/lichess-org/lila/tree/master/public/piece), all under free licences; authors and licences are listed in the README and on the licences screen.
  * Pictures, white and black, in PieceType order: pawn, knight, bishop, rook, queen, king.
  * [stepsToUnlock] is how many finished steps of the learning path open the set; 0 means always open.
  */
 enum class PieceSet(val titleRes: Int, val stepsToUnlock: Int, private val white: IntArray, private val black: IntArray) {
+    WOOD(
+        R.string.piece_set_wood,
+        0,
+        intArrayOf(
+            R.drawable.piece_wood_white_pawn, R.drawable.piece_wood_white_knight, R.drawable.piece_wood_white_bishop, R.drawable.piece_wood_white_rook, R.drawable.piece_wood_white_queen,
+            R.drawable.piece_wood_white_king
+        ),
+        intArrayOf(
+            R.drawable.piece_wood_black_pawn, R.drawable.piece_wood_black_knight, R.drawable.piece_wood_black_bishop, R.drawable.piece_wood_black_rook, R.drawable.piece_wood_black_queen,
+            R.drawable.piece_wood_black_king
+        )
+    ),
     CBURNETT(
         R.string.piece_set_cburnett,
         0,
@@ -209,6 +221,9 @@ enum class PieceSet(val titleRes: Int, val stepsToUnlock: Int, private val white
         )
     );
 
+    /** How much of a square the picture takes: the wooden pieces come with their own margin. */
+    val fill: Float get() = if (this == WOOD) 0.98f else 0.86f
+
     fun res(type: PieceType, color: PieceColor): Int =
         (if (color == PieceColor.WHITE) white else black)[type.ordinal]
 }
@@ -218,14 +233,14 @@ object PieceSetState {
     private const val PREFS = "board_appearance"
     private const val KEY = "piece_set"
 
-    var current by mutableStateOf(PieceSet.CBURNETT)
+    var current by mutableStateOf(PieceSet.WOOD)
         private set
 
     /** Reads the saved set; call once before the first frame. */
     fun load(context: Context) {
         PieceSetRewards.load(context)
         val saved = prefs(context).getString(KEY, null)
-        current = PieceSet.entries.firstOrNull { it.name == saved && PieceSetRewards.isUnlocked(it) } ?: PieceSet.CBURNETT
+        current = PieceSet.entries.firstOrNull { it.name == saved && PieceSetRewards.isUnlocked(it) } ?: PieceSet.WOOD
     }
 
     fun select(context: Context, set: PieceSet) {

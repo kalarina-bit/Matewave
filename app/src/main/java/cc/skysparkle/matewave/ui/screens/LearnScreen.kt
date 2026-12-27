@@ -3,7 +3,6 @@ package cc.skysparkle.matewave.ui.screens
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -61,18 +60,18 @@ import cc.skysparkle.matewave.ui.theme.ink
 import cc.skysparkle.matewave.viewmodel.OpeningStudyViewModel
 
 private fun sectionColor(section: LearnSection): Color = when (section) {
-    LearnSection.PLAY -> Color(0xFF3DDC84)
-    LearnSection.BEGINNER -> Color(0xFF4FA3FF)
-    LearnSection.INTERMEDIATE -> Color(0xFFFFA64D)
-    LearnSection.ADVANCED -> Color(0xFFB36BFF)
+    LearnSection.PLAY -> Color(0xFF93BE8F)
+    LearnSection.BEGINNER -> Color(0xFF8DB3C4)
+    LearnSection.INTERMEDIATE -> Color(0xFFE4B06A)
+    LearnSection.ADVANCED -> Color(0xFFDB8156)
 }
 
 /** The decorative piece beside each section header, growing in strength with the level. */
 private fun sectionPiece(section: LearnSection): Int = when (section) {
-    LearnSection.PLAY -> R.drawable.path_piece_pawn
-    LearnSection.BEGINNER -> R.drawable.path_piece_knight
-    LearnSection.INTERMEDIATE -> R.drawable.path_piece_rook
-    LearnSection.ADVANCED -> R.drawable.path_piece_queen
+    LearnSection.PLAY -> R.drawable.piece_wood_white_pawn
+    LearnSection.BEGINNER -> R.drawable.piece_wood_white_knight
+    LearnSection.INTERMEDIATE -> R.drawable.piece_wood_white_rook
+    LearnSection.ADVANCED -> R.drawable.piece_wood_white_queen
 }
 
 private fun sectionTitle(section: LearnSection): Int = when (section) {
@@ -136,12 +135,6 @@ fun LearnScreen(
 
     Box(Modifier.fillMaxSize()) {
         // The diamond pattern behind the whole path
-        Image(
-            painter = painterResource(R.drawable.learn_path_background),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize()
-        )
         GlassScaffold(
             title = stringResource(R.string.learn_title),
             onBack = onBack,
@@ -283,7 +276,7 @@ private fun NextRewardLine() {
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(12.dp))
             .background(Surface2)
             .padding(horizontal = 12.dp, vertical = 10.dp)
     ) {
@@ -309,7 +302,7 @@ private fun SectionBanner(section: LearnSection) {
             modifier = Modifier
                 .align(Alignment.BottomStart)
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
+                .clip(RoundedCornerShape(12.dp))
                 .background(color)
                 .padding(start = 16.dp, end = 84.dp, top = 12.dp, bottom = 12.dp)
         ) {

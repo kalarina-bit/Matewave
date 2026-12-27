@@ -510,7 +510,8 @@ class LichessGameViewModel(app: Application) : AndroidViewModel(app) {
             whiteName = s.white.name,
             blackName = s.black.name,
             flipped = s.myColor == PieceColor.BLACK,
-            key = "lichess:" + s.gameId
+            mySide = s.myColor,
+            key = ReviewViewModel.HISTORY_KEY + "lichess:" + s.gameId
         )
     }
 

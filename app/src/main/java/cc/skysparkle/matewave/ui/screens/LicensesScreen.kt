@@ -82,6 +82,10 @@ private val LIBRARIES = listOf(
         "https://github.com/zxing/zxing"
     ),
     LicenseEntry(
+        "Alata SDK", "Skysparkle", "1.11.0", "MIT License",
+        "https://github.com/kalarina-bit/alata-android/tree/main/sdk"
+    ),
+    LicenseEntry(
         "kotlinx.coroutines", "JetBrains", "1.11.0", APACHE,
         "https://github.com/Kotlin/kotlinx.coroutines"
     ),
@@ -120,17 +124,21 @@ private val ASSETS = listOf(
         "https://iconbuddy.com/material-symbols", R.string.licenses_note_icons
     ),
     LicenseEntry(
-        "Unbounded", "The Unbounded Project Authors", null, OFL,
-        "https://github.com/googlefonts/unbounded", R.string.licenses_note_fonts
+        "Piazzolla", "The Piazzolla Project Authors", null, OFL,
+        "https://github.com/huertatipografica/piazzolla", R.string.licenses_note_fonts
     ),
     LicenseEntry(
-        "Manrope", "The Manrope Project Authors", null, OFL,
-        "https://github.com/googlefonts/manrope", R.string.licenses_note_fonts
+        "Commissioner", "The Commissioner Project Authors", null, OFL,
+        "https://github.com/kosbarts/Commissioner", R.string.licenses_note_fonts
     )
 )
 
-/** The piece sets, taken from Lichess and turned into WebP pictures. */
+/** The set made for the app, then the ones taken from Lichess and turned into WebP pictures. */
 private val PIECES = listOf(
+    LicenseEntry(
+        "Matewave wooden board and pieces", "Matewave", null, "GNU GPL v3+",
+        "https://github.com/kalarina-bit/Matewave"
+    ),
     LicenseEntry(
         "cburnett pieces", "Colin M.L. Burnett", null, "GNU GPL v2+",
         "https://github.com/lichess-org/lila/tree/master/public/piece/cburnett", R.string.licenses_note_pieces

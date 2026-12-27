@@ -25,7 +25,7 @@ fun SpectatorBadge(count: Int, max: Int? = null) {
     Row(
         modifier = Modifier
             .padding(end = 12.dp)
-            .clip(RoundedCornerShape(50))
+            .clip(RoundedCornerShape(10.dp))
             .background(ink.copy(alpha = 0.10f))
             .padding(horizontal = 10.dp, vertical = 4.dp)
             .clearAndSetSemantics { contentDescription = description },

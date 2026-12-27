@@ -15,19 +15,22 @@ import java.util.Locale
 
 /**
  * A backup of the player's data in one JSON file: profile, rating, statistics, learning progress,
- * friends and settings. The device's own keys stay on the device, as does an unfinished game.
+ * finished games, friends and settings. The device's own keys stay on the device, as does an unfinished game.
  */
 object Backup {
     private const val FORMAT = "matewave-backup"
     private const val VERSION = 1
     private const val MAX_BYTES = 64 * 1024 * 1024
     private const val IMAGE_DIR = "friend_images"
+    private const val GAMES = "games"
 
     /** Settings that belong to this device, not to the player. */
     private val DEVICE_ONLY = setOf(
         "device_keys", "device_identity", "permission_requests", "rate_prompt",
         // The Lichess sign-in stays on this phone; its token is encrypted with a key that cannot leave it.
-        "lichess_auth", "lichess_sync", "lichess_puzzles", "lichess_profile", "eboard"
+        "lichess_auth", "lichess_sync", "lichess_puzzles", "lichess_profile", "eboard",
+        // What Alata said about this copy of the app
+        "alata"
     )
 
     private val SAFE_NAME = Regex("[A-Za-z0-9_.-]{1,100}")
@@ -66,6 +69,7 @@ object Backup {
             .put("created", System.currentTimeMillis())
             .put("prefs", prefs)
             .put(IMAGE_DIR, files)
+            .put(GAMES, GameHistory.export(app))
         out.write(root.toString().toByteArray(Charsets.UTF_8))
         out.flush()
     }
@@ -101,6 +105,7 @@ object Backup {
         dir.listFiles()?.forEach { it.delete() }
         if (parsed.images.isNotEmpty()) dir.mkdirs()
         for ((name, data) in parsed.images) File(dir, name).writeBytes(data)
+        parsed.games?.let { GameHistory.import(app, it) }
         return true
     }
 
@@ -112,7 +117,11 @@ object Backup {
         Runtime.getRuntime().exit(0)
     }
 
-    private class Parsed(val prefs: Map<String, Map<String, Any>>, val images: Map<String, ByteArray>)
+    private class Parsed(
+        val prefs: Map<String, Map<String, Any>>,
+        val images: Map<String, ByteArray>,
+        val games: JSONArray?
+    )
 
     private fun parse(text: String): Parsed? {
         val root = JSONObject(text)
@@ -146,7 +155,7 @@ object Backup {
                 images[name] = Base64.decode(files.getString(name), Base64.NO_WRAP)
             }
         }
-        return Parsed(prefs, images)
+        return Parsed(prefs, images, root.optJSONArray(GAMES))
     }
 
     private fun prefsNames(context: Context): List<String> =

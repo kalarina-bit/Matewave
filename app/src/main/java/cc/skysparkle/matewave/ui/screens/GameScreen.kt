@@ -1,5 +1,7 @@
 package cc.skysparkle.matewave.ui.screens
 
+import cc.skysparkle.matewave.ui.theme.Bad
+import cc.skysparkle.matewave.ui.theme.Warn
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -182,7 +184,7 @@ fun GameScreen(viewModel: GameViewModel, onExit: () -> Unit, onReview: () -> Uni
             exit = androidx.compose.animation.fadeOut() + androidx.compose.animation.shrinkVertically()
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                AppIcon(R.drawable.ic_draw, size = 18.dp, tint = Color(0xFFFFB86B))
+                AppIcon(R.drawable.ic_draw, size = 18.dp, tint = Warn)
                 Text(stringResource(R.string.draw_declined_notice), color = ink, style = MaterialTheme.typography.bodyMedium)
             }
         }
@@ -452,7 +454,7 @@ private fun GameOverDialog(
         if (state.opponentNotice == cc.skysparkle.matewave.viewmodel.OpponentNotice.REMATCH_DECLINED) {
             Text(
                 stringResource(R.string.rematch_declined_notice),
-                color = Color(0xFFFFB86B),
+                color = Warn,
                 style = MaterialTheme.typography.bodyMedium
             )
         }
@@ -460,7 +462,7 @@ private fun GameOverDialog(
         if (state.opponentLeft && !state.opponentLeftMidGame) {
             Text(
                 stringResource(R.string.opponent_left_after_game),
-                color = Color(0xFFFFB86B),
+                color = Warn,
                 style = MaterialTheme.typography.bodyMedium
             )
         }
@@ -492,9 +494,9 @@ private fun OpeningTitle(name: String, status: String?, inBook: Boolean) {
             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
         )
         if (status != null) {
-            val tint = if (inBook) ChessGreen else Color(0xFFFFB86B)
+            val tint = if (inBook) ChessGreen else Warn
             Text(
-                status.uppercase(),
+                status,
                 color = tint,
                 style = MaterialTheme.typography.labelSmall,
                 maxLines = 1,
@@ -544,7 +546,7 @@ private fun PlayerRow(
         )
     }
     // A card per player; the side to move gets a neon outline and ring.
-    val cardShape = RoundedCornerShape(18.dp)
+    val cardShape = RoundedCornerShape(12.dp)
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -603,20 +605,20 @@ internal fun BigClock(millis: Long, active: Boolean) {
     val totalSeconds = millis / 1000
     val low = active && totalSeconds < 20
     val color = when {
-        low -> Color(0xFFFF6B6B)
+        low -> Bad
         active -> ink
         else -> ink.copy(alpha = 0.45f)
     }
     // The running clock is a lime pill, like the main action; a low clock turns red.
     val fill = when {
-        low -> Color(0xFFFF6B6B)
+        low -> Bad
         active -> cc.skysparkle.matewave.ui.theme.Lime
         else -> ink.copy(alpha = 0.06f)
     }
     val textColor = if (active) cc.skysparkle.matewave.ui.theme.OnAccent else color
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(50))
+            .clip(RoundedCornerShape(10.dp))
             .background(fill)
             .padding(horizontal = 14.dp, vertical = 6.dp),
         contentAlignment = Alignment.Center
@@ -641,13 +643,13 @@ private fun ConnectionBanner(state: GameUiState) {
             Text(stringResource(R.string.connecting_to_opponent), color = ink, style = MaterialTheme.typography.bodyMedium)
         }
         ConnectionState.FAILED -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            AppIcon(R.drawable.ic_error, size = 18.dp, tint = Color(0xFFFF6B6B))
-            Text(stringResource(R.string.connection_failed), color = Color(0xFFFF6B6B), style = MaterialTheme.typography.bodyMedium)
+            AppIcon(R.drawable.ic_error, size = 18.dp, tint = Bad)
+            Text(stringResource(R.string.connection_failed), color = Bad, style = MaterialTheme.typography.bodyMedium)
         }
         ConnectionState.DISCONNECTED -> if (state.gameStarted) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                AppIcon(R.drawable.ic_signal_disconnected, size = 18.dp, tint = Color(0xFFFF6B6B))
-                Text(stringResource(R.string.connection_lost), color = Color(0xFFFF6B6B), style = MaterialTheme.typography.bodyMedium)
+                AppIcon(R.drawable.ic_signal_disconnected, size = 18.dp, tint = Bad)
+                Text(stringResource(R.string.connection_lost), color = Bad, style = MaterialTheme.typography.bodyMedium)
             }
         }
         ConnectionState.CONNECTED -> Unit
@@ -657,8 +659,8 @@ private fun ConnectionBanner(state: GameUiState) {
 @Composable
 private fun TrustBanners(state: GameUiState) {
     val (icon, text, color) = when {
-        state.opponentUntrusted -> Triple(R.drawable.ic_no_encryption, stringResource(R.string.trust_impersonation), Color(0xFFFF6B6B))
-        state.opponentUnverified -> Triple(R.drawable.ic_no_encryption, stringResource(R.string.trust_unverified), Color(0xFFFFC46B))
+        state.opponentUntrusted -> Triple(R.drawable.ic_no_encryption, stringResource(R.string.trust_impersonation), Bad)
+        state.opponentUnverified -> Triple(R.drawable.ic_no_encryption, stringResource(R.string.trust_unverified), Warn)
         else -> Triple(0, null, Color.Unspecified)
     }
     if (text != null) {
@@ -669,8 +671,8 @@ private fun TrustBanners(state: GameUiState) {
     }
     state.newPeerFingerprint?.let { fingerprint ->
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            AppIcon(R.drawable.ic_key, size = 16.dp, tint = Color(0xFFFFC46B))
-            Text(stringResource(R.string.trust_first_meeting, fingerprint), color = Color(0xFFFFC46B), style = MaterialTheme.typography.bodySmall)
+            AppIcon(R.drawable.ic_key, size = 16.dp, tint = Warn)
+            Text(stringResource(R.string.trust_first_meeting, fingerprint), color = Warn, style = MaterialTheme.typography.bodySmall)
         }
     }
 }

@@ -1,5 +1,6 @@
 package cc.skysparkle.matewave.ui.screens
 
+import cc.skysparkle.matewave.ui.theme.Warn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -92,7 +93,7 @@ fun LichessLiveSection(onWatch: () -> Unit, onOpenBroadcast: (BroadcastSummary) 
             stringResource(R.string.live_watch_all),
             color = ChessGreen,
             style = MaterialTheme.typography.labelLarge,
-            modifier = Modifier.clip(RoundedCornerShape(50)).clickable(onClick = onWatch).padding(horizontal = 10.dp, vertical = 8.dp)
+            modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable(onClick = onWatch).padding(horizontal = 10.dp, vertical = 8.dp)
         )
     }
     Column(
@@ -160,7 +161,7 @@ fun WatchScreen(onBack: () -> Unit) {
                         color = if (selected) OnAccent else ink,
                         style = MaterialTheme.typography.labelLarge,
                         modifier = Modifier
-                            .clip(RoundedCornerShape(50))
+                            .clip(RoundedCornerShape(10.dp))
                             .background(if (selected) ChessGreen else Surface2)
                             .clickable { live.watchTv(channel) }
                             .padding(horizontal = 16.dp, vertical = 12.dp)
@@ -323,7 +324,7 @@ private fun PlayerLine(player: LichessPlayer, clockSeconds: Int?, ticking: Boole
         if (player.title != null) {
             Text(
                 player.title,
-                color = Color(0xFFF0A64A),
+                color = Warn,
                 style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
             )
             Spacer(Modifier.width(6.dp))
@@ -408,9 +409,9 @@ private fun RoundGameRow(game: BroadcastGame, selected: Boolean, onClick: () -> 
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(12.dp))
             .background(if (selected) ChessGreen.copy(alpha = 0.18f) else Surface1)
-            .border(1.dp, if (selected) ChessGreen.copy(alpha = 0.7f) else PanelBorder, RoundedCornerShape(16.dp))
+            .border(1.dp, if (selected) ChessGreen.copy(alpha = 0.7f) else PanelBorder, RoundedCornerShape(12.dp))
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically

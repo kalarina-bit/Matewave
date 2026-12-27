@@ -1,5 +1,6 @@
 package cc.skysparkle.matewave.ui.screens
 
+import cc.skysparkle.matewave.ui.theme.Warn
 import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -58,7 +59,7 @@ import cc.skysparkle.matewave.ui.theme.ink
 import cc.skysparkle.matewave.viewmodel.OpeningStudyViewModel
 import cc.skysparkle.matewave.viewmodel.StudyOverview
 
-val StarGold = Color(0xFFFFC857)
+val StarGold = Warn
 
 @Composable
 fun OpeningStudyScreen(viewModel: OpeningStudyViewModel, onBack: () -> Unit, onOpenTrainer: () -> Unit) {

@@ -41,6 +41,11 @@
         android:theme="@android:style/Theme.Material.NoActionBar"
         android:supportsRtl="true">
 
+        <!-- The app runs the check of the Alata library itself (Store.kt) and shows its own page -->
+        <meta-data
+            android:name="cc.skysparkle.alata.auto"
+            android:value="false" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -65,16 +70,6 @@
             android:name=".presence.PresenceService"
             android:exported="false"
             android:foregroundServiceType="connectedDevice" />
-
-        <provider
-            android:name="androidx.core.content.FileProvider"
-            android:authorities="${applicationId}.fileprovider"
-            android:exported="false"
-            android:grantUriPermissions="true">
-            <meta-data
-                android:name="android.support.FILE_PROVIDER_PATHS"
-                android:resource="@xml/file_paths" />
-        </provider>
 
     </application>
 </manifest>

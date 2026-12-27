@@ -1,5 +1,6 @@
 package cc.skysparkle.matewave.ui.screens
 
+import cc.skysparkle.matewave.ui.theme.Bad
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -45,7 +46,7 @@ import cc.skysparkle.matewave.ui.theme.ink
 import cc.skysparkle.matewave.viewmodel.LessonPhase
 import cc.skysparkle.matewave.viewmodel.LessonsViewModel
 
-private val WrongRed = Color(0xFFFF6B6B)
+private val WrongRed = Bad
 
 @Composable
 fun LessonScreen(viewModel: LessonsViewModel, lessonId: String, onBack: () -> Unit) {
@@ -163,14 +164,14 @@ private fun ChallengeProgress(label: String, done: Int, total: Int) {
         modifier = Modifier
             .fillMaxWidth()
             .height(10.dp)
-            .clip(RoundedCornerShape(50))
+            .clip(RoundedCornerShape(10.dp))
             .background(ink.copy(alpha = 0.15f))
     ) {
         Box(
             modifier = Modifier
                 .fillMaxHeight()
                 .fillMaxWidth(fraction.coerceIn(0f, 1f))
-                .clip(RoundedCornerShape(50))
+                .clip(RoundedCornerShape(10.dp))
                 .background(ChessGreen)
         )
     }

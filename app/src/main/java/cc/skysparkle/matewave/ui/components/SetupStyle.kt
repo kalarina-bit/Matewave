@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.ui.unit.sp
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,8 +27,8 @@ import cc.skysparkle.matewave.ui.theme.Surface1
 @Composable
 fun SetupSectionLabel(text: String, modifier: Modifier = Modifier) {
     Text(
-        text.uppercase(),
-        color = ink.copy(alpha = 0.5f),
+        text,
+        color = ink.copy(alpha = 0.62f),
         style = MaterialTheme.typography.labelMedium,
         modifier = modifier
     )
@@ -37,7 +39,7 @@ fun SetupSegmented(options: List<String>, selectedIndex: Int, onSelect: (Int) ->
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(50))
+            .clip(RoundedCornerShape(12.dp))
             .background(Surface1)
             .padding(4.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp)
@@ -47,7 +49,7 @@ fun SetupSegmented(options: List<String>, selectedIndex: Int, onSelect: (Int) ->
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(50))
+                    .clip(RoundedCornerShape(9.dp))
                     .background(if (selected) ChessGreen else Color.Transparent)
                     .clickable { onSelect(index) }
                     .padding(vertical = 10.dp),
@@ -56,7 +58,10 @@ fun SetupSegmented(options: List<String>, selectedIndex: Int, onSelect: (Int) ->
                 Text(
                     label,
                     color = if (selected) OnAccent else ink.copy(alpha = 0.8f),
-                    style = MaterialTheme.typography.labelLarge
+                    style = MaterialTheme.typography.labelLarge,
+                    // Four long names (Japanese) shrink a little rather than break in the middle
+                    autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = MaterialTheme.typography.labelLarge.fontSize, stepSize = 0.5.sp),
+                    maxLines = 1
                 )
             }
         }

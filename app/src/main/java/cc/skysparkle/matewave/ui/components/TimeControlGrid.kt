@@ -51,7 +51,7 @@ fun TimeControlGrid(selected: TimeControl, onSelect: (TimeControl) -> Unit) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     options.forEach { tc ->
                         val active = tc == selected
-                        val shape = RoundedCornerShape(50)
+                        val shape = RoundedCornerShape(10.dp)
                         Text(
                             tc.shortLabel(),
                             color = ink,

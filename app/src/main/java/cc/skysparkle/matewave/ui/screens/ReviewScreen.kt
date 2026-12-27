@@ -73,7 +73,7 @@ import cc.skysparkle.matewave.viewmodel.ReviewViewModel
  * was missed, how the advantage swung and how accurately each side played.
  */
 @Composable
-fun ReviewScreen(viewModel: ReviewViewModel, onBack: () -> Unit) {
+fun ReviewScreen(viewModel: ReviewViewModel, onBack: () -> Unit, onMistakes: () -> Unit = {}) {
     val review by viewModel.review.collectAsState()
 
     val r = review
@@ -123,10 +123,22 @@ fun ReviewScreen(viewModel: ReviewViewModel, onBack: () -> Unit) {
     ) {
         if (r == null) return@BoardScaffold
         MoveVerdict(r, shown)
+        MistakesButton(r, onMistakes)
         EvalGraph(r, shown) { ply = it }
         StepButtons(shown, count) { ply = it }
         ReviewMoveList(r, shown) { ply = it }
         MarkTable(r)
+    }
+}
+
+/** After the review: the positions the player misplayed are ready to be solved again. */
+@Composable
+private fun MistakesButton(r: GameReview, onClick: () -> Unit) {
+    val waiting by cc.skysparkle.matewave.training.MistakeBook.entries.collectAsState()
+    if (!r.done || waiting.isEmpty()) return
+    cc.skysparkle.matewave.ui.components.GlassButton(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+        cc.skysparkle.matewave.ui.components.ButtonIcon(R.drawable.ic_replay)
+        Text(stringResource(R.string.mistakes_button, waiting.size), style = MaterialTheme.typography.titleMedium)
     }
 }
 
@@ -164,9 +176,9 @@ private fun AccuracyRow(r: GameReview?, flipped: Boolean) {
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(18.dp))
+                    .clip(RoundedCornerShape(12.dp))
                     .background(if (white) ink else Surface2)
-                    .border(1.dp, PanelBorder, RoundedCornerShape(18.dp))
+                    .border(1.dp, PanelBorder, RoundedCornerShape(12.dp))
                     .padding(horizontal = 14.dp, vertical = 12.dp)
             ) {
                 val text = if (white) OnAccent else ink
@@ -270,15 +282,17 @@ private fun EvalGraph(r: GameReview, ply: Int, onSelect: (Int) -> Unit) {
         r.whiteWin.map { w -> (w ?: last).also { last = it } }
     }
     val lime = Lime
+    val share = ink.copy(alpha = 0.88f)
+    val middle = Color.Gray.copy(alpha = 0.5f)
     fun plyAt(x: Float, width: Int): Int =
         if (count == 0 || width == 0) 0 else ((x / width) * count).toInt().coerceIn(0, count)
     Canvas(
         modifier = Modifier
             .fillMaxWidth()
             .height(84.dp)
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(12.dp))
             .background(Surface2)
-            .border(1.dp, PanelBorder, RoundedCornerShape(16.dp))
+            .border(1.dp, PanelBorder, RoundedCornerShape(12.dp))
             .pointerInput(count) {
                 detectTapGestures { onSelect(plyAt(it.x, size.width)) }
             }
@@ -295,8 +309,8 @@ private fun EvalGraph(r: GameReview, ply: Int, onSelect: (Int) -> Unit) {
             lineTo(size.width, size.height)
             close()
         }
-        drawPath(area, Color.White.copy(alpha = 0.88f))
-        drawLine(Color.Gray.copy(alpha = 0.5f), Offset(0f, size.height / 2), Offset(size.width, size.height / 2), 1.dp.toPx())
+        drawPath(area, share)
+        drawLine(middle, Offset(0f, size.height / 2), Offset(size.width, size.height / 2), 1.dp.toPx())
         r.marks.forEachIndexed { i, mark ->
             if (mark == null || mark !in DOTTED) return@forEachIndexed
             drawCircle(markColor(mark), radius = 3.5.dp.toPx(), center = Offset((i + 1) * step, y(values[i + 1])))

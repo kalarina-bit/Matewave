@@ -1,0 +1,6 @@
+• Wichtig: Ab dieser Version öffnet sich die App nur, wenn sie über den Store Alata (alata.skysparkle.cc) installiert wurde. Andere Kopien bieten nur noch eine Sicherung an
+• Neues Design: ein Holzschachspiel, der Startbildschirm als Brett
+• Meine Fehler: verpasste Züge kommen wieder, bis du den richtigen findest
+• Aufgaben-Sprint, Schachuhr und Statistik
+• Die Sicherung enthält auch deine Partien
+• Behoben: Wer die App schließt, bekommt keine Bedenkzeit mehr zurück

@@ -1,13 +1,17 @@
 package cc.skysparkle.matewave.settings
 
 import android.content.Context
+import androidx.annotation.DrawableRes
 import androidx.compose.ui.graphics.Color
+import cc.skysparkle.matewave.R
 
-enum class BoardTheme(val titleRes: Int, val light: Color, val dark: Color) {
-    CLASSIC(cc.skysparkle.matewave.R.string.board_theme_classic, Color(0xFFEDD6B0), Color(0xFFB88762)),
-    GREEN(cc.skysparkle.matewave.R.string.board_theme_green, Color(0xFFEEEED2), Color(0xFF769656)),
-    BLUE(cc.skysparkle.matewave.R.string.board_theme_blue, Color(0xFFDEE3E6), Color(0xFF8CA2AD)),
-    GREY(cc.skysparkle.matewave.R.string.board_theme_grey, Color(0xFFDCDCDC), Color(0xFF8F8F8F))
+/** [texture] is a picture of the whole board, a1 dark in the bottom left; the colours then serve labels and previews. */
+enum class BoardTheme(val titleRes: Int, val light: Color, val dark: Color, @param:DrawableRes val texture: Int? = null) {
+    WOOD(R.string.board_theme_wood, Color(0xFFDDB27A), Color(0xFF774A2F), R.drawable.board_wood),
+    CLASSIC(R.string.board_theme_classic, Color(0xFFEDD6B0), Color(0xFFB88762)),
+    GREEN(R.string.board_theme_green, Color(0xFFEEEED2), Color(0xFF769656)),
+    BLUE(R.string.board_theme_blue, Color(0xFFDEE3E6), Color(0xFF8CA2AD)),
+    GREY(R.string.board_theme_grey, Color(0xFFDCDCDC), Color(0xFF8F8F8F))
 }
 
 class BoardAppearance(context: Context) {
@@ -15,7 +19,7 @@ class BoardAppearance(context: Context) {
 
     var theme: BoardTheme
         get() = runCatching { BoardTheme.valueOf(prefs.getString(KEY_THEME, null) ?: "") }
-            .getOrDefault(BoardTheme.CLASSIC)
+            .getOrDefault(BoardTheme.WOOD)
         set(value) { prefs.edit().putString(KEY_THEME, value.name).apply() }
 
     var showCoordinates: Boolean

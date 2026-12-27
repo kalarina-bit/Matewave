@@ -14,6 +14,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -30,7 +32,7 @@ import cc.skysparkle.matewave.ui.screens.AppearanceScreen
 import cc.skysparkle.matewave.ui.screens.PermissionsScreen
 import cc.skysparkle.matewave.ui.screens.PuzzleSolveScreen
 import cc.skysparkle.matewave.ui.screens.SettingsScreen
-import cc.skysparkle.matewave.ui.screens.ShareApkScreen
+import cc.skysparkle.matewave.ui.screens.ShareAppScreen
 import cc.skysparkle.matewave.ui.screens.VsAiSetupScreen
 import cc.skysparkle.matewave.ui.theme.MatewaveTheme
 import cc.skysparkle.matewave.viewmodel.GameViewModel
@@ -88,7 +90,7 @@ class MainActivity : ComponentActivity() {
                     modifier = androidx.compose.ui.Modifier.fillMaxSize()
                 ) {
                     cc.skysparkle.matewave.ui.components.AppBackdrop()
-                    AppNavHost()
+                    cc.skysparkle.matewave.ui.screens.StoreGate { AppNavHost() }
                 }
             }
         }
@@ -161,6 +163,8 @@ private fun AppNavHost() {
     val context = androidx.compose.ui.platform.LocalContext.current
 
     androidx.compose.runtime.LaunchedEffect(Unit) { viewModel.init(context) }
+    // The last sure moment before the app can be swiped away
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.saveProgress() }
 
     // Presence is shared with the background service, so the lists stay the same in both.
     val presence = remember { PresenceHub.get(context) }
@@ -232,6 +236,8 @@ private fun AppNavHost() {
                 onWatchLive = { navController.navigate("watch") },
                 onLichessClick = { navController.navigate("lichess") },
                 onHistoryClick = { navController.navigate("history") },
+                onMistakesClick = { navController.navigate("mistakes") },
+                onClockClick = { navController.navigate("clock") },
                 onOpenBroadcast = { summary ->
                     cc.skysparkle.matewave.lichess.LiveSelection.broadcast = summary
                     navController.navigate("broadcast")
@@ -274,8 +280,27 @@ private fun AppNavHost() {
             cc.skysparkle.matewave.ui.screens.EBoardScreen(onBack = { navController.popBackStack() })
         }
 
+        composable("mistakes") {
+            PlayScreenMusic()
+            cc.skysparkle.matewave.ui.screens.MistakesScreen(viewModel = viewModel(), onBack = { navController.popBackStack() })
+        }
+
+        composable("sprint") {
+            PlayScreenMusic()
+            cc.skysparkle.matewave.ui.screens.SprintScreen(viewModel = viewModel(), onBack = { navController.popBackStack() })
+        }
+
+        composable("clock") {
+            cc.skysparkle.matewave.ui.screens.TableClockScreen(viewModel = viewModel(), onBack = { navController.popBackStack() })
+        }
+
+        composable("insights") {
+            cc.skysparkle.matewave.ui.screens.InsightsScreen(onBack = { navController.popBackStack() })
+        }
+
         composable("history") {
             cc.skysparkle.matewave.ui.screens.HistoryScreen(
+                onInsights = { navController.navigate("insights") },
                 onBack = { navController.popBackStack() },
                 onReview = { source ->
                     reviewViewModel.open(source)
@@ -314,7 +339,7 @@ private fun AppNavHost() {
         }
 
         composable("shareApk") {
-            ShareApkScreen(onBack = { navController.popBackStack() })
+            ShareAppScreen(onBack = { navController.popBackStack() })
         }
 
         composable("licenses") {
@@ -333,6 +358,7 @@ private fun AppNavHost() {
             AccountScreen(
                 studyViewModel = studyViewModel,
                 onStudyClick = { navController.navigate("openingStudy") },
+                onInsights = { navController.navigate("insights") },
                 onHomeClick = { navController.popBackStack("menu", inclusive = false) },
                 onFriendsClick = {
                     navController.popBackStack("menu", inclusive = false)
@@ -419,7 +445,8 @@ private fun AppNavHost() {
         composable("review") {
             cc.skysparkle.matewave.ui.screens.ReviewScreen(
                 viewModel = reviewViewModel,
-                onBack = { navController.popBackStack() }
+                onBack = { navController.popBackStack() },
+                onMistakes = { navController.navigate("mistakes") }
             )
         }
 
@@ -463,6 +490,8 @@ private fun AppNavHost() {
 
         composable("puzzles") {
             cc.skysparkle.matewave.ui.screens.PuzzlePathsScreen(
+                onSprint = { navController.navigate("sprint") },
+                onMistakes = { navController.navigate("mistakes") },
                 onBack = { navController.popBackStack() },
                 onRatedPuzzle = {
                     val puzzle = cc.skysparkle.matewave.puzzles.PuzzleRepository.pickForRating(

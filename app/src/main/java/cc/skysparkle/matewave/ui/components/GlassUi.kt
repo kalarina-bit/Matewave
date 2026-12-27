@@ -2,15 +2,23 @@ package cc.skysparkle.matewave.ui.components
 
 import cc.skysparkle.matewave.ui.theme.ink
 
-import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.unit.IntOffset
+import cc.skysparkle.matewave.ui.theme.BlockShape
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -44,7 +52,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import cc.skysparkle.matewave.R
 import cc.skysparkle.matewave.ui.theme.ChessGreen
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.text.style.TextOverflow
@@ -102,7 +109,7 @@ private fun ScaffoldTopBar(
                 AppIcon(
                     R.drawable.ic_arrow_back,
                     size = 24.dp,
-                    tint = ChessGreen,
+                    tint = ink,
                     contentDescription = stringResource(R.string.back)
                 )
             }
@@ -238,35 +245,45 @@ fun BoardScaffold(
     }
 }
 
-@Composable
-private fun Modifier.pressScale(interactionSource: MutableInteractionSource): Modifier {
-    val pressed by interactionSource.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (pressed) 0.97f else 1f,
-        animationSpec = spring(dampingRatio = 0.6f, stiffness = 900f),
-        label = "pressScale"
-    )
-    return this.graphicsLayer { scaleX = scale; scaleY = scale }
-}
+/** How thick a button block looks; pressed, it sinks by most of it. */
+private val BlockDepth = 4.dp
 
-private val PillShape = RoundedCornerShape(50)
-
-/** The main action: a lime pill with dark text and icons. */
+/**
+ * A button is a block of wood lying on the table: a flat top, a darker side below it, and it
+ * goes down under the finger.
+ */
 @Composable
-fun GlassButton(
+private fun Block(
     onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
+    modifier: Modifier,
+    enabled: Boolean,
+    face: Color,
+    side: Color,
+    textColor: Color,
+    outline: Color?,
     content: @Composable RowScope.() -> Unit
 ) {
     val interaction = remember { MutableInteractionSource() }
-    CompositionLocalProvider(LocalContentColor provides OnAccent) {
+    val pressed by interaction.collectIsPressedAsState()
+    val sink by animateDpAsState(if (pressed) BlockDepth - 1.dp else 0.dp, spring(dampingRatio = 0.7f, stiffness = 1400f), label = "sink")
+    CompositionLocalProvider(LocalContentColor provides textColor) {
         Row(
             modifier = modifier
-                .pressScale(interaction)
                 .alpha(if (enabled) 1f else 0.4f)
-                .clip(PillShape)
-                .background(Lime)
+                .clip(BlockShape)
+                .drawBehind {
+                    val radius = CornerRadius(12.dp.toPx())
+                    val top = Size(size.width, size.height - BlockDepth.toPx())
+                    drawRoundRect(side, cornerRadius = radius)
+                    drawRoundRect(face, topLeft = Offset(0f, sink.toPx()), size = top, cornerRadius = radius)
+                    if (outline != null) {
+                        val line = 1.dp.toPx()
+                        drawRoundRect(
+                            outline, Offset(line / 2, sink.toPx() + line / 2), Size(top.width - line, top.height - line),
+                            radius, Stroke(line)
+                        )
+                    }
+                }
                 .then(
                     if (enabled) Modifier.clickable(
                         interactionSource = interaction,
@@ -274,7 +291,9 @@ fun GlassButton(
                         onClick = onClick
                     ) else Modifier
                 )
-                .padding(horizontal = 16.dp, vertical = 15.dp),
+                .padding(bottom = BlockDepth)
+                .offset { IntOffset(0, sink.roundToPx()) }
+                .padding(horizontal = 16.dp, vertical = 14.dp),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
             content = content
@@ -282,34 +301,22 @@ fun GlassButton(
     }
 }
 
+/** The main action of a screen. */
+@Composable
+fun GlassButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    content: @Composable RowScope.() -> Unit
+) = Block(onClick, modifier, enabled, Lime, lerp(Lime, OnAccent, 0.42f), OnAccent, null, content)
+
 @Composable
 fun GlassOutlinedButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     content: @Composable RowScope.() -> Unit
-) {
-    val interaction = remember { MutableInteractionSource() }
-    Row(
-        modifier = modifier
-            .pressScale(interaction)
-            .alpha(if (enabled) 1f else 0.4f)
-            .clip(PillShape)
-            .background(Surface2)
-            .border(1.dp, PanelBorder, PillShape)
-            .then(
-                if (enabled) Modifier.clickable(
-                    interactionSource = interaction,
-                    indication = LocalIndication.current,
-                    onClick = onClick
-                ) else Modifier
-            )
-            .padding(horizontal = 16.dp, vertical = 15.dp),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
-        content = content
-    )
-}
+) = Block(onClick, modifier, enabled, Surface2, lerp(Surface2, Color.Black, 0.45f), ink, PanelBorder, content)
 
 @Composable
 fun GlassCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {

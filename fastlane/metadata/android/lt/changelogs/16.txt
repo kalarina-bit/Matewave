@@ -1,0 +1,6 @@
+• Svarbu: nuo šios versijos programėlė atsidaro tik įdiegta per Alata parduotuvę (alata.skysparkle.cc). Kitos kopijos leidžia tik įrašyti atsarginę kopiją
+• Nauja išvaizda: medinis rinkinys ir pradžios ekranas kaip lenta
+• Mano klaidos: praleisti ėjimai grįžta, kol randate teisingą
+• Uždavinių sprintas, šachmatų laikrodis ir statistika
+• Atsarginėje kopijoje yra ir jūsų partijos
+• Pataisyta: uždarius programėlę laikrodžio laikas nebegrįžta

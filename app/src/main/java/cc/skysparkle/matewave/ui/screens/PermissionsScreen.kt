@@ -1,5 +1,8 @@
 package cc.skysparkle.matewave.ui.screens
 
+import cc.skysparkle.matewave.ui.theme.Bad
+import cc.skysparkle.matewave.ui.theme.Good
+import cc.skysparkle.matewave.ui.theme.Warn
 import cc.skysparkle.matewave.ui.theme.ink
 
 import androidx.compose.foundation.layout.Arrangement
@@ -152,7 +155,7 @@ fun PermissionsScreen(onBack: () -> Unit) {
                 Spacer(Modifier.height(8.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     cc.skysparkle.matewave.ui.components.ButtonIcon(
-                        R.drawable.ic_notification, tint = Color(0xFFFFC46B), size = 16.dp
+                        R.drawable.ic_notification, tint = Warn, size = 16.dp
                     )
                     Text(
                         stringResource(R.string.perm_background_notification),
@@ -167,7 +170,7 @@ fun PermissionsScreen(onBack: () -> Unit) {
                 Spacer(Modifier.height(8.dp))
                 Text(
                     stringResource(R.string.perm_battery_needed),
-                    color = Color(0xFFFFC46B),
+                    color = Warn,
                     style = MaterialTheme.typography.bodySmall
                 )
                 GlassOutlinedButton(
@@ -195,7 +198,7 @@ private fun PermissionItem(
             cc.skysparkle.matewave.ui.components.AppIcon(
                 resId = if (granted) R.drawable.ic_approve else R.drawable.ic_cancel,
                 size = 20.dp,
-                tint = if (granted) Color(0xFF7BE495) else Color(0xFFFF6B6B)
+                tint = if (granted) Good else Bad
             )
             if (iconRes != null) {
                 cc.skysparkle.matewave.ui.components.AppIcon(iconRes, size = 22.dp)

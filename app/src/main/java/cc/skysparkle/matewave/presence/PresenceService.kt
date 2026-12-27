@@ -12,6 +12,7 @@ import android.os.Build
 import android.os.IBinder
 import cc.skysparkle.matewave.MainActivity
 import cc.skysparkle.matewave.R
+import cc.skysparkle.matewave.Store
 import cc.skysparkle.matewave.network.NetworkLog
 
 /** Optional foreground service that keeps the player visible while the app is in the background. */
@@ -35,6 +36,11 @@ class PresenceService : Service() {
         if (!started) {
             NetworkLog.log("PRESENCE", "Background service not started: rejected by the system")
             PresenceSettings(applicationContext).backgroundEnabled = false
+            stopSelf()
+            return START_NOT_STICKY
+        }
+        // The system can restart the service on its own, past the page that asks for Alata
+        if (!Store.allows(this)) {
             stopSelf()
             return START_NOT_STICKY
         }

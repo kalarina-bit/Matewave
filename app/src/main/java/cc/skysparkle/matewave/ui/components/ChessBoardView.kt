@@ -26,7 +26,6 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
@@ -132,6 +131,7 @@ fun ChessBoardView(
     val appearance = remember { BoardAppearance(context) }
     val theme = remember { appearance.theme }
     val coordsSetting = remember { appearance.showCoordinates }
+    val texture = remember { theme.texture?.let { BadgeImages.get(context, it) } }
     val showCoords = coordinates ?: coordsSetting
     val lastMoveSetting = remember { appearance.showLastMove }
     val showLastMove = highlightLastMove ?: lastMoveSetting
@@ -247,14 +247,16 @@ fun ChessBoardView(
             .drawWithCache {
                 // Sizes and text metrics change only with the board size.
                 val cell = size.width / 8f
-                val pieceSize = cell * 0.86f
+                val pieceSize = cell * pieceSet.fill
                 val inset = (cell - pieceSize) / 2f
                 val pieceDst = IntSize(pieceSize.roundToInt(), pieceSize.roundToInt())
                 val liftedSize = pieceSize * LIFT_SCALE
                 val liftedDst = IntSize(liftedSize.roundToInt(), liftedSize.roundToInt())
                 val hoverStroke = Stroke(width = cell * 0.07f)
                 val goalStroke = Stroke(width = cell * 0.08f)
+                val boardPx = IntSize(size.width.roundToInt(), size.width.roundToInt())
                 onDrawBehind {
+                    if (texture != null) drawImage(texture, dstSize = boardPx, filterQuality = FilterQuality.High)
                     val lastFrom = if (showLastMove) (lastMove?.from ?: -1) else -1
                     val lastTo = if (showLastMove) (lastMove?.to ?: -1) else -1
                     val selected = selectedSquare ?: -1
@@ -277,18 +279,18 @@ fun ChessBoardView(
                             val isLight = (displayRank + displayFile) % 2 == 1
                             // Highlights tint the square rather than replace it, so dark pieces stay
                             // readable on them.
-                            val base = if (isLight) theme.light else theme.dark
-                            var color = base
-                            if (sqIndex == lastFrom || sqIndex == lastTo) color = HighlightLastMove.compositeOver(base)
-                            if (sqIndex == hint) color = HighlightHint.compositeOver(base)
-                            if (sqIndex == preFrom || sqIndex == preTo) color = HighlightPremove.compositeOver(base)
-                            if (sqIndex == selected) color = HighlightMove.compositeOver(base)
-                            if (sqIndex == checkSquare) color = HighlightCheck.compositeOver(base)
-                            drawRect(
-                                color = color,
-                                topLeft = Offset(col * cell, row * cell),
-                                size = Size(cell, cell)
-                            )
+                            val tint = when (sqIndex) {
+                                checkSquare -> HighlightCheck
+                                selected -> HighlightMove
+                                preFrom, preTo -> HighlightPremove
+                                hint -> HighlightHint
+                                lastFrom, lastTo -> HighlightLastMove
+                                else -> null
+                            }
+                            val corner = Offset(col * cell, row * cell)
+                            val square = Size(cell, cell)
+                            if (texture == null) drawRect(if (isLight) theme.light else theme.dark, corner, square)
+                            if (tint != null) drawRect(tint, corner, square)
                             if (sqIndex == flash) {
                                 drawRect(color = flashColor, topLeft = Offset(col * cell, row * cell), size = Size(cell, cell))
                             }
@@ -320,11 +322,10 @@ fun ChessBoardView(
                                 }
                             }
                             if ((targetMask shr sqIndex) and 1L != 0L) {
-                                drawCircle(
-                                    color = HighlightMove,
-                                    radius = cell * 0.14f,
-                                    center = Offset(col * cell + cell / 2, row * cell + cell / 2)
-                                )
+                                val centre = Offset(col * cell + cell / 2, row * cell + cell / 2)
+                                // A dot on an empty square, a ring around a piece that can be taken
+                                if (board.pieceAt(sqIndex) == null) drawCircle(HighlightMove, cell * 0.15f, centre)
+                                else drawCircle(HighlightMove, cell * 0.44f, centre, style = goalStroke)
                             }
                         }
                     }
@@ -562,9 +563,9 @@ private class PieceMotion {
 }
 
 private const val MAX_ANIMATED_CHANGES = 8
-private val GoalRing = Color(0xFF3DDC84)
+private val GoalRing = Color(0xFF8FD694)
 private val StarGold = Color(0xFFFFC83D)
-private val PopupGreen = Color(0xFF3DDC84)
+private val PopupGreen = Color(0xFF9BE3A0)
 
 /** A line between two square centres with a head at the end. */
 data class BoardArrow(val from: Int, val to: Int, val color: Color)

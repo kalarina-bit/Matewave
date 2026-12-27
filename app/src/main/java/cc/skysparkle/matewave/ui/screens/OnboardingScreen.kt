@@ -42,6 +42,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -103,7 +109,7 @@ private data class GuidePage(
 )
 
 private val PAGES = listOf(
-    GuidePage(R.drawable.ic_launcher_card, R.string.guide_welcome_title, R.string.guide_welcome_text),
+    GuidePage(R.drawable.welcome_board, R.string.guide_welcome_title, R.string.guide_welcome_text),
     GuidePage(R.drawable.ic_puzzle, R.string.guide_play_title, R.string.guide_play_text),
     GuidePage(R.drawable.ic_bluetooth, R.string.guide_nearby_title, R.string.guide_nearby_text),
     // connecting Lichess: the name and ratings then come from there
@@ -175,6 +181,9 @@ fun OnboardingScreen(replay: Boolean, onDone: () -> Unit) {
             .testTag("onboarding"),
         contentAlignment = Alignment.TopCenter
     ) {
+        // The first page opens on the board itself; it fades away on the way to the next one
+        val away = (pager.currentPage + pager.currentPageOffsetFraction).coerceIn(0f, 1f)
+        if (away < 1f) WelcomePicture(Modifier.graphicsLayer { alpha = 1f - away })
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -212,13 +221,16 @@ fun OnboardingScreen(replay: Boolean, onDone: () -> Unit) {
                     .fillMaxWidth()
             ) { index ->
                 val page = PAGES[index]
-                PageColumn {
-                    PageIcon(page, isLogo = index == 0)
-                    Spacer(Modifier.height(32.dp))
+                // The welcome text stands below the picture
+                PageColumn(bottom = index == 0) {
+                    if (index > 0) {
+                        PageIcon(page)
+                        Spacer(Modifier.height(32.dp))
+                    }
                     Text(
                         text = stringResource(page.titleRes),
                         color = ink,
-                        style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+                        style = MaterialTheme.typography.headlineLarge,
                         textAlign = TextAlign.Center
                     )
                     Spacer(Modifier.height(12.dp))
@@ -276,9 +288,9 @@ private fun LichessConnect(name: String?, onConnect: () -> Unit) {
     } else {
         Row(
             modifier = Modifier
-                .clip(RoundedCornerShape(50))
+                .clip(RoundedCornerShape(10.dp))
                 .background(Surface2)
-                .border(1.dp, ChessGreen, RoundedCornerShape(50))
+                .border(1.dp, ChessGreen, RoundedCornerShape(10.dp))
                 .padding(horizontal = 16.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -290,44 +302,50 @@ private fun LichessConnect(name: String?, onConnect: () -> Unit) {
 }
 
 @Composable
-private fun PageColumn(content: @Composable () -> Unit) {
+private fun PageColumn(bottom: Boolean = false, content: @Composable () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 28.dp),
+            .padding(start = 28.dp, end = 28.dp, bottom = if (bottom) 20.dp else 0.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+        verticalArrangement = if (bottom) Arrangement.Bottom else Arrangement.Center
     ) {
         content()
     }
 }
 
 @Composable
-private fun PageIcon(page: GuidePage, isLogo: Boolean) {
-    if (isLogo) {
-        // The app icon picture, not a glyph
-        Image(
-            painter = painterResource(page.iconRes),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier
-                .size(120.dp)
-                .clip(RoundedCornerShape(32.dp))
-                .border(1.dp, PanelBorder, RoundedCornerShape(32.dp))
-        )
-    } else {
-        Box(
-            modifier = Modifier
-                .size(120.dp)
-                .clip(CircleShape)
-                .background(Surface2)
-                .border(1.dp, PanelBorder, CircleShape),
-            contentAlignment = Alignment.Center
-        ) {
-            AppIcon(page.iconRes, size = 52.dp, tint = ChessGreen)
-        }
+private fun PageIcon(page: GuidePage) {
+    Box(
+        modifier = Modifier
+            .size(120.dp)
+            .clip(RoundedCornerShape(28.dp))
+            .background(Surface2)
+            .border(1.dp, PanelBorder, RoundedCornerShape(28.dp)),
+        contentAlignment = Alignment.Center
+    ) {
+        AppIcon(page.iconRes, size = 56.dp, tint = ChessGreen)
     }
+}
+
+/** The knight on its board, dissolving into the background above the text. */
+@Composable
+private fun WelcomePicture(modifier: Modifier) {
+    val config = androidx.compose.ui.platform.LocalConfiguration.current
+    Image(
+        painterResource(R.drawable.welcome_board),
+        contentDescription = null,
+        contentScale = ContentScale.Crop,
+        modifier = modifier
+            .fillMaxWidth()
+            .height((config.screenHeightDp * 0.68f).dp)
+            .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+            .drawWithContent {
+                drawContent()
+                drawRect(Brush.verticalGradient(0.55f to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
+            }
+    )
 }
 
 @Composable
@@ -355,7 +373,7 @@ private fun AboutYou(
             Text(stringResource(R.string.account_level_dialog_title), color = ink.copy(alpha = 0.7f), style = MaterialTheme.typography.labelLarge)
             LEVELS.forEach { option ->
                 val selected = option.elo == level
-                val shape = RoundedCornerShape(16.dp)
+                val shape = RoundedCornerShape(12.dp)
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()

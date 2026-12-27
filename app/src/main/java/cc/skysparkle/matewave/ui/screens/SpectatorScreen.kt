@@ -230,7 +230,7 @@ private fun SpectatorPlayerRow(
     val avatar = remember(player.id) {
         if (player.id.isEmpty()) null else FriendsStore.list().firstOrNull { it.userId == player.id }?.avatarBase64
     }
-    val cardShape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp)
+    val cardShape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
     Row(
         modifier = Modifier
             .fillMaxWidth()

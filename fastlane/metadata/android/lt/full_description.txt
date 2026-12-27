@@ -1,11 +1,15 @@
 <p>Tegul kiekviena šachmatų partija būna prasminga. Žaiskite savo tempu, lavinkite taktiką ir įgykite pasitikėjimo debiutuose – nesvarbu, ar treniruojatės vieni, ar sėdate prie lentos su draugu.</p>
 
+<p>Matewave veikia tik įdiegta per programėlių parduotuvę Alata: https://alata.skysparkle.cc/g/matewave. Iš kito šaltinio gauta kopija paprašys įdiegti programėlę iš Alata. Pirmą kartą paleidžiant reikia interneto, vėliau programėlė veikia ir be tinklo.</p>
+
 <ul>
 <li>Išmėginkite jėgas prieš DI varžovą ir pasirinkite jums tinkamą sunkumą.</li>
 <li>Spręskite šachmatų uždavinius ir pritaikykite taktiką praktikoje.</li>
 <li>Mokykitės ir treniruokite debiutus, variantus ir ėjimų sekas.</li>
+<li>Taisykite savo klaidas, spręskite uždavinius laikui ir peržiūrėkite partijų statistiką.</li>
+<li>Šachmatų laikrodis žaidimui tikroje lentoje.</li>
 <li>Žaiskite su draugais per Wi-Fi, vietinį tinklą (LAN) arba Bluetooth.</li>
-<li>Mėgaukitės tvarkinga atvirojo kodo šachmatų programėle su tamsia tema ir šešiomis kalbomis.</li>
+<li>Mėgaukitės tvarkinga atvirojo kodo šachmatų programėle su medine lenta, medinėmis figūromis ir septyniomis kalbomis.</li>
 <li>Jei norite: žaiskite internete per Lichess ir junkite Chessnut, Millennium bei DGT Pegasus elektronines lentas.</li>
 </ul>
 

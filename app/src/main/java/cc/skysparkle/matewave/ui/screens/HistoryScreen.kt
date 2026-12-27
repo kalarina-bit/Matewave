@@ -1,5 +1,6 @@
 package cc.skysparkle.matewave.ui.screens
 
+import cc.skysparkle.matewave.ui.theme.Bad
 import cc.skysparkle.matewave.ui.components.AppIcon
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Box
@@ -76,7 +77,7 @@ private enum class HistoryFilter(val titleRes: Int, val source: GameSource?) {
 
 /** "My games": every finished game, from this phone and from Lichess, each one open to review. */
 @Composable
-fun HistoryScreen(onBack: () -> Unit, onReview: (ReviewSource) -> Unit) {
+fun HistoryScreen(onBack: () -> Unit, onReview: (ReviewSource) -> Unit, onInsights: () -> Unit = {}) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     LaunchedEffect(Unit) { GameHistory.load(context) }
@@ -86,7 +87,20 @@ fun HistoryScreen(onBack: () -> Unit, onReview: (ReviewSource) -> Unit) {
     var menuFor by remember { mutableStateOf<HistoryEntry?>(null) }
     var shown by remember { mutableIntStateOf(60) }
 
-    GlassScaffold(title = stringResource(R.string.history_title), onBack = onBack) {
+    GlassScaffold(
+        title = stringResource(R.string.history_title),
+        onBack = onBack,
+        actions = {
+            Row(
+                modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable(onClick = onInsights).padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                AppIcon(R.drawable.ic_leaderboard, size = 20.dp, tint = Lime)
+                Text(stringResource(R.string.insights_title), color = Lime, style = MaterialTheme.typography.labelLarge)
+            }
+        }
+    ) {
         Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             for (f in HistoryFilter.entries) {
                 if (f != HistoryFilter.ALL && entries.none { it.source == f.source }) continue
@@ -95,7 +109,7 @@ fun HistoryScreen(onBack: () -> Unit, onReview: (ReviewSource) -> Unit) {
                     stringResource(f.titleRes),
                     color = if (on) OnAccent else ink,
                     style = MaterialTheme.typography.labelLarge,
-                    modifier = Modifier.clip(RoundedCornerShape(50)).background(if (on) Lime else Surface2)
+                    modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(if (on) Lime else Surface2)
                         .clickable { filter = f }.padding(horizontal = 14.dp, vertical = 8.dp)
                 )
             }
@@ -219,9 +233,9 @@ private fun HistoryRow(e: HistoryEntry, onClick: () -> Unit, onLongClick: () -> 
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(12.dp))
             .background(Surface1)
-            .border(1.dp, PanelBorder, RoundedCornerShape(18.dp))
+            .border(1.dp, PanelBorder, RoundedCornerShape(12.dp))
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -245,12 +259,12 @@ private fun HistoryRow(e: HistoryEntry, onClick: () -> Unit, onLongClick: () -> 
                 overflow = TextOverflow.Ellipsis
             )
         }
-        Column(horizontalAlignment = Alignment.End) {
+        Column(horizontalAlignment = Alignment.End, modifier = Modifier.padding(start = 10.dp)) {
             Text(e.result.replace("1/2", "½"), color = ink, style = MaterialTheme.typography.titleSmall)
             e.ratingDiff?.let {
                 Text(
                     (if (it > 0) "+" else "") + it,
-                    color = if (it >= 0) ChessGreen else Color(0xFFFF6B6B),
+                    color = if (it >= 0) ChessGreen else Bad,
                     style = MaterialTheme.typography.labelSmall
                 )
             }
@@ -290,6 +304,11 @@ fun reviewSourceOf(e: HistoryEntry): ReviewSource {
         whiteName = e.whiteName,
         blackName = e.blackName,
         flipped = e.myColor == "black",
-        key = "history:" + e.id
+        mySide = when (e.myColor) {
+            "white" -> PieceColor.WHITE
+            "black" -> PieceColor.BLACK
+            else -> null
+        },
+        key = cc.skysparkle.matewave.viewmodel.ReviewViewModel.HISTORY_KEY + e.id
     )
 }

@@ -10,9 +10,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import cc.skysparkle.matewave.ui.components.horizontalSafePadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -37,18 +37,27 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import cc.skysparkle.matewave.R
@@ -56,27 +65,30 @@ import cc.skysparkle.matewave.engine.PieceColor
 import cc.skysparkle.matewave.engine.PieceType
 import cc.skysparkle.matewave.settings.PieceSetState
 import cc.skysparkle.matewave.stats.Stats
+import cc.skysparkle.matewave.training.MistakeBook
 import cc.skysparkle.matewave.ui.components.AppBottomBar
 import cc.skysparkle.matewave.ui.components.AppDialog
 import cc.skysparkle.matewave.ui.components.AppIcon
 import cc.skysparkle.matewave.ui.components.BottomTab
 import cc.skysparkle.matewave.ui.components.DialogAction
 import cc.skysparkle.matewave.ui.components.DialogText
-import cc.skysparkle.matewave.ui.components.SectionCaption
-import cc.skysparkle.matewave.ui.components.displayName
-import cc.skysparkle.matewave.ui.components.wavePattern
+import cc.skysparkle.matewave.ui.components.GlassButton
+import cc.skysparkle.matewave.ui.components.ListDivider
+import cc.skysparkle.matewave.ui.components.ListGroup
+import cc.skysparkle.matewave.ui.components.ListRow
+import cc.skysparkle.matewave.ui.components.horizontalSafePadding
+import cc.skysparkle.matewave.ui.theme.AppThemeState
 import cc.skysparkle.matewave.ui.theme.ChessGreen
-import cc.skysparkle.matewave.ui.theme.GlassShape
 import cc.skysparkle.matewave.ui.theme.HeroTextStyle
 import cc.skysparkle.matewave.ui.theme.Lime
 import cc.skysparkle.matewave.ui.theme.OnAccent
-import cc.skysparkle.matewave.ui.theme.PanelBorder
 import cc.skysparkle.matewave.ui.theme.Surface1
 import cc.skysparkle.matewave.ui.theme.Surface2
 import cc.skysparkle.matewave.ui.theme.TabletMaxContentWidth
 import cc.skysparkle.matewave.ui.theme.ink
 import cc.skysparkle.matewave.viewmodel.GameViewModel
 import cc.skysparkle.matewave.viewmodel.ResumeInfo
+import kotlin.math.roundToInt
 
 @Composable
 fun MainMenuScreen(
@@ -93,157 +105,70 @@ fun MainMenuScreen(
     onWatchLive: () -> Unit,
     onLichessClick: () -> Unit = {},
     onHistoryClick: () -> Unit = {},
+    onMistakesClick: () -> Unit = {},
+    onClockClick: () -> Unit = {},
     onOpenBroadcast: (cc.skysparkle.matewave.lichess.BroadcastSummary) -> Unit
 ) {
     val context = LocalContext.current
     val resumable by viewModel.resumable.collectAsState()
-    val ongoing = resumable
     val profile = remember { cc.skysparkle.matewave.data.ProfileStore.get() }
-    LaunchedEffect(Unit) { studyViewModel.init(context) }
-    val study by studyViewModel.overview.collectAsState()
+    LaunchedEffect(Unit) {
+        studyViewModel.init(context)
+        MistakeBook.load(context)
+    }
 
     var showRatingGate by remember { mutableStateOf(false) }
 
     // A tablet held wide shows two columns side by side.
-    val wide = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 840
-    Box(modifier = Modifier.fillMaxSize().horizontalSafePadding(), contentAlignment = Alignment.TopCenter) {
+    val config = androidx.compose.ui.platform.LocalConfiguration.current
+    val wide = config.screenWidthDp >= 840
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        // The picture runs under the status bar and fades into the table.
+        HeroPicture(
+            height = if (config.screenHeightDp < 640) 230.dp else 300.dp,
+            // Beside the live games only the left column has the picture
+            modifier = if (wide) Modifier.align(Alignment.TopStart).fillMaxWidth(0.5f) else Modifier.fillMaxWidth(),
+            fadeEnd = wide
+        )
         Column(
-            modifier = Modifier.fillMaxSize().widthIn(
+            modifier = Modifier.fillMaxSize().horizontalSafePadding().widthIn(
                 max = if (wide) cc.skysparkle.matewave.ui.theme.LandscapeMaxContentWidth else TabletMaxContentWidth
             )
         ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .statusBarsPadding()
-                    .padding(top = 12.dp, start = 20.dp, end = 20.dp, bottom = 4.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(
-                    modifier = Modifier.size(44.dp).clip(CircleShape).background(Surface2),
-                    contentAlignment = Alignment.Center
-                ) {
-                    // The logo is white, so it sits on a dark circle in every style
-                    Image(
-                        painter = painterResource(R.drawable.logo_knight),
-                        contentDescription = null,
-                        modifier = Modifier.size(width = 22.dp, height = 29.dp)
-                    )
-                }
-                Spacer(Modifier.width(10.dp))
-                Text(
-                    "matewave",
-                    color = ink,
-                    style = MaterialTheme.typography.headlineSmall.copy(fontSize = 17.sp, letterSpacing = (-0.3).sp),
-                    maxLines = 1
-                )
-                Spacer(Modifier.weight(1f))
-                // The Lichess rating, once signed in; a tap opens the account.
-                val chipUser by cc.skysparkle.matewave.lichess.LichessAccount.user.collectAsState()
-                val chipName by cc.skysparkle.matewave.lichess.LichessAccount.username.collectAsState()
-                val chipRating = chipUser?.mainRating()?.rating
-                    ?: cc.skysparkle.matewave.data.LichessProfileCache.read(context)?.rating
-                if (chipName != null && chipRating != null) {
-                    Row(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(50))
-                            .background(Surface2)
-                            .clickable(onClick = onAccountClick)
-                            .padding(start = 10.dp, end = 14.dp, top = 8.dp, bottom = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        AppIcon(R.drawable.ic_rating, size = 18.dp, tint = Lime)
-                        Spacer(Modifier.width(6.dp))
-                        Text("$chipRating", color = ink, style = MaterialTheme.typography.titleSmall)
-                    }
-                }
-            }
+            TopRow(onAccountClick)
 
-            // Play and today's training; on a wide tablet the live games get a column of their own.
             val playBlocks: @Composable ColumnScope.() -> Unit = {
-                Hero()
-
-                Row(
-                    modifier = Modifier.fillMaxWidth().height(268.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    AiCard(
-                        subtitle = stringResource(R.string.mode_ai_subtitle),
-                        modifier = Modifier.weight(1f).fillMaxHeight(),
-                        onClick = { if (profile.levelChosen) onVsAiClick() else showRatingGate = true }
+                Hero(compact = config.screenHeightDp < 640)
+                resumable?.let { ContinueStrip(it, onContinueGame) }
+                ModeBoard(
+                    studyViewModel = studyViewModel,
+                    onVsAi = { if (profile.levelChosen) onVsAiClick() else showRatingGate = true },
+                    onVsPlayer = { if (profile.levelChosen) onVsPlayerClick() else showRatingGate = true },
+                    onPuzzles = onPuzzlesClick,
+                    onStudy = onStudyClick,
+                    onHistory = onHistoryClick,
+                    onLichess = onLichessClick
+                )
+                val mistakes by MistakeBook.entries.collectAsState()
+                ListGroup {
+                    ListRow(
+                        title = stringResource(R.string.mistakes_title),
+                        subtitle = if (mistakes.isEmpty()) stringResource(R.string.mistakes_menu_empty)
+                        else stringResource(R.string.mistakes_menu, mistakes.size),
+                        icon = R.drawable.ic_review,
+                        iconTint = if (mistakes.isEmpty()) ink else Lime,
+                        chevron = true,
+                        onClick = onMistakesClick
                     )
-                    Column(
-                        modifier = Modifier.weight(1f).fillMaxHeight(),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        SmallModeCard(
-                            iconRes = R.drawable.ic_versus,
-                            title = stringResource(R.string.mode_online_title),
-                            subtitle = stringResource(R.string.mode_online_subtitle),
-                            modifier = Modifier.weight(1f).fillMaxWidth(),
-                            onClick = { if (profile.levelChosen) onVsPlayerClick() else showRatingGate = true }
-                        )
-                        // An unfinished game appears here so it can be resumed.
-                        if (ongoing != null) {
-                            ContinueCard(ongoing, Modifier.weight(1f).fillMaxWidth(), onContinueGame)
-                        }
-                    }
-                }
-
-                SectionCaption(stringResource(R.string.home_today))
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    val due = study.dueCards > 0
-                    LearnCard(
-                        iconRes = if (due) R.drawable.ic_review else R.drawable.ic_study,
-                        title = stringResource(if (due) R.string.study_review_title else R.string.learn_title),
-                        subtitle = if (due) {
-                            stringResource(R.string.study_review_summary, study.dueCards, study.dueCourses)
-                        } else {
-                            stringResource(R.string.learn_menu_subtitle)
-                        },
-                        highlighted = due,
-                        modifier = Modifier.weight(1f),
-                        onClick = onStudyClick
-                    )
-                    LearnCard(
-                        iconRes = R.drawable.ic_puzzle,
-                        title = stringResource(R.string.puzzles_title),
-                        subtitle = stringResource(R.string.puzzle_solved_count, Stats.solvedPuzzles().size),
-                        highlighted = false,
-                        modifier = Modifier.weight(1f),
-                        onClick = onPuzzlesClick
+                    ListDivider()
+                    ListRow(
+                        title = stringResource(R.string.clock_title),
+                        subtitle = stringResource(R.string.clock_menu),
+                        icon = R.drawable.ic_timer,
+                        chevron = true,
+                        onClick = onClockClick
                     )
                 }
-
-                // Lichess (sign in, play online, sync) and every finished game.
-                val lichessName by cc.skysparkle.matewave.lichess.LichessAccount.username.collectAsState()
-                val challenges by cc.skysparkle.matewave.lichess.LichessAccount.challenges.collectAsState()
-                val ongoingLichess by cc.skysparkle.matewave.lichess.LichessAccount.ongoing.collectAsState()
-                val history by cc.skysparkle.matewave.data.GameHistory.entries.collectAsState()
-                val waiting = challenges.count { it.incoming } + ongoingLichess.count { it.isMyTurn }
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    LearnCard(
-                        iconRes = R.drawable.lichess_logo,
-                        title = "Lichess",
-                        subtitle = when {
-                            lichessName == null -> stringResource(R.string.home_lichess_sign_in)
-                            waiting > 0 -> stringResource(R.string.home_lichess_waiting, waiting)
-                            else -> stringResource(R.string.home_lichess_play)
-                        },
-                        highlighted = waiting > 0,
-                        modifier = Modifier.weight(1f),
-                        onClick = onLichessClick
-                    )
-                    LearnCard(
-                        iconRes = R.drawable.ic_history,
-                        title = stringResource(R.string.history_title),
-                        subtitle = stringResource(R.string.home_history_count, history.size),
-                        highlighted = false,
-                        modifier = Modifier.weight(1f),
-                        onClick = onHistoryClick
-                    )
-                }
-
             }
             if (wide) {
                 Row(
@@ -268,7 +193,7 @@ fun MainMenuScreen(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxWidth()
-                        .padding(horizontal = 20.dp)
+                        .padding(horizontal = 16.dp)
                         .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
@@ -299,8 +224,80 @@ fun MainMenuScreen(
     }
 }
 
+/** The board by lamplight behind the heading; it dissolves into the background below and to the left. */
 @Composable
-private fun Hero() {
+private fun HeroPicture(height: Dp, modifier: Modifier, fadeEnd: Boolean) {
+    val table = cc.skysparkle.matewave.ui.theme.AppBackground
+    val wooden = AppThemeState.palette.wooden
+    Image(
+        painterResource(R.drawable.hero_board),
+        contentDescription = null,
+        contentScale = ContentScale.Crop,
+        alignment = Alignment.TopEnd,
+        colorFilter = if (wooden) null else FadedPhoto,
+        modifier = modifier
+            .height(height)
+            .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+            .drawWithContent {
+                drawContent()
+                drawRect(
+                    Brush.horizontalGradient(0f to Color.Black.copy(alpha = 0.35f), 0.55f to Color.Black),
+                    blendMode = BlendMode.DstIn
+                )
+                if (fadeEnd) drawRect(Brush.horizontalGradient(0.7f to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
+                drawRect(
+                    Brush.verticalGradient(0f to Color.Black.copy(alpha = 0.75f), 0.35f to Color.Black, 1f to Color.Transparent),
+                    blendMode = BlendMode.DstIn
+                )
+            }
+            .background(table)
+    )
+}
+
+private val FadedPhoto = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0.25f) })
+
+@Composable
+private fun TopRow(onAccountClick: () -> Unit) {
+    val context = LocalContext.current
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .statusBarsPadding()
+            .padding(top = 12.dp, start = 16.dp, end = 16.dp, bottom = 4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Image(
+            painter = painterResource(R.drawable.logo_knight),
+            contentDescription = null,
+            modifier = Modifier.size(width = 24.dp, height = 32.dp)
+        )
+        Spacer(Modifier.width(10.dp))
+        Text("Matewave", color = ink, style = MaterialTheme.typography.headlineSmall.copy(fontSize = 21.sp), maxLines = 1)
+        Spacer(Modifier.weight(1f))
+        // The Lichess rating, once signed in; a tap opens the account.
+        val chipUser by cc.skysparkle.matewave.lichess.LichessAccount.user.collectAsState()
+        val chipName by cc.skysparkle.matewave.lichess.LichessAccount.username.collectAsState()
+        val chipRating = chipUser?.mainRating()?.rating
+            ?: cc.skysparkle.matewave.data.LichessProfileCache.read(context)?.rating
+        if (chipName != null && chipRating != null) {
+            Row(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(Surface2)
+                    .clickable(onClick = onAccountClick)
+                    .padding(start = 10.dp, end = 14.dp, top = 8.dp, bottom = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                AppIcon(R.drawable.ic_rating, size = 18.dp, tint = Lime)
+                Spacer(Modifier.width(6.dp))
+                Text("$chipRating", color = ink, style = MaterialTheme.typography.titleSmall)
+            }
+        }
+    }
+}
+
+@Composable
+private fun Hero(compact: Boolean) {
     val hour = remember { java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY) }
     val greeting = when (hour) {
         in 5..11 -> stringResource(R.string.greeting_morning)
@@ -308,95 +305,146 @@ private fun Hero() {
         in 18..22 -> stringResource(R.string.greeting_evening)
         else -> stringResource(R.string.greeting_night)
     }
-    Column(modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
-        Text("$greeting 👋", color = ink.copy(alpha = 0.6f), style = MaterialTheme.typography.bodyLarge)
-        Spacer(Modifier.height(2.dp))
-        Text(
-            stringResource(R.string.home_hero),
-            color = ink,
-            style = HeroTextStyle,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis
-        )
+    Column(modifier = Modifier.fillMaxWidth(0.62f).padding(top = if (compact) 8.dp else 40.dp, bottom = if (compact) 8.dp else 28.dp)) {
+        Text(greeting, color = ink.copy(alpha = 0.78f), style = MaterialTheme.typography.bodyLarge)
+        Text(stringResource(R.string.home_hero), color = ink, style = HeroTextStyle, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 
-/** The main mode: a tall neon card with a big piece, like the hero tile of the mockup. */
+/** One square of the home board: a mode, the piece that stands for it and what is new there. */
+private class ModeSquare(val title: String, val subtitle: String, val piece: PieceType, val waiting: Boolean = false, val onClick: () -> Unit)
+
+/** The modes stand on a real board, two squares wide: a dark piece on light wood, a light one on dark. */
 @Composable
-private fun AiCard(subtitle: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+private fun ModeBoard(
+    studyViewModel: cc.skysparkle.matewave.viewmodel.OpeningStudyViewModel,
+    onVsAi: () -> Unit,
+    onVsPlayer: () -> Unit,
+    onPuzzles: () -> Unit,
+    onStudy: () -> Unit,
+    onHistory: () -> Unit,
+    onLichess: () -> Unit
+) {
+    val study by studyViewModel.overview.collectAsState()
+    val lichessName by cc.skysparkle.matewave.lichess.LichessAccount.username.collectAsState()
+    val challenges by cc.skysparkle.matewave.lichess.LichessAccount.challenges.collectAsState()
+    val ongoingLichess by cc.skysparkle.matewave.lichess.LichessAccount.ongoing.collectAsState()
+    val history by cc.skysparkle.matewave.data.GameHistory.entries.collectAsState()
+    val waiting = challenges.count { it.incoming } + ongoingLichess.count { it.isMyTurn }
+    val due = study.dueCards > 0
+
+    val squares = listOf(
+        ModeSquare(stringResource(R.string.mode_ai_title), stringResource(R.string.mode_ai_subtitle), PieceType.KING, onClick = onVsAi),
+        ModeSquare(stringResource(R.string.mode_online_title), stringResource(R.string.mode_online_subtitle), PieceType.KNIGHT, onClick = onVsPlayer),
+        ModeSquare(
+            stringResource(R.string.home_puzzles),
+            stringResource(R.string.puzzle_solved_count, Stats.solvedPuzzles().size),
+            PieceType.QUEEN, onClick = onPuzzles
+        ),
+        ModeSquare(
+            stringResource(if (due) R.string.study_review_title else R.string.learn_title),
+            if (due) stringResource(R.string.study_review_summary, study.dueCards, study.dueCourses) else stringResource(R.string.learn_menu_subtitle),
+            PieceType.PAWN, waiting = due, onClick = onStudy
+        ),
+        ModeSquare(
+            "Lichess",
+            when {
+                lichessName == null -> stringResource(R.string.home_lichess_sign_in)
+                waiting > 0 -> stringResource(R.string.home_lichess_waiting, waiting)
+                else -> stringResource(R.string.home_lichess_play)
+            },
+            PieceType.BISHOP, waiting = waiting > 0, onClick = onLichess
+        ),
+        ModeSquare(
+            stringResource(R.string.history_title), stringResource(R.string.home_history_count, history.size),
+            PieceType.ROOK, onClick = onHistory
+        )
+    )
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(10.dp))
+            .border(3.dp, if (AppThemeState.palette.wooden) BoardEdge else Surface2, RoundedCornerShape(10.dp))
+            .padding(3.dp)
+    ) {
+        squares.chunked(2).forEachIndexed { row, pair ->
+            Row(Modifier.fillMaxWidth()) {
+                pair.forEachIndexed { col, square -> ModeTile(square, row, col, Modifier.weight(1f)) }
+            }
+        }
+    }
+}
+
+private val BoardEdge = Color(0xFF3B2314)
+
+@Composable
+private fun ModeTile(square: ModeSquare, row: Int, col: Int, modifier: Modifier) {
+    val light = (row + col) % 2 == 0
+    val wooden = AppThemeState.palette.wooden
+    // In the coloured styles the squares are plain, in the accent and the panel colour
+    val text = when {
+        light && wooden -> Color(0xFF2A170B)
+        light -> OnAccent
+        wooden -> Color(0xFFFFEFD8)
+        else -> ink
+    }
+    val wood = if (wooden) ImageBitmap.imageResource(R.drawable.menu_squares) else null
+    val fill = if (light) ChessGreen else Surface1
     Box(
         modifier = modifier
-            .clip(GlassShape)
-            .background(ChessGreen)
-            .wavePattern(OnAccent.copy(alpha = 0.16f))
-            .clickable(onClick = onClick)
+            .aspectRatio(1f)
+            .clipToBounds()
+            .drawBehind {
+                if (wood == null) drawRect(fill)
+                else {
+                    val side = wood.width / 2
+                    drawImage(
+                        wood,
+                        srcOffset = IntOffset(col * side, row * side), srcSize = IntSize(side, side),
+                        dstSize = IntSize(size.width.roundToInt() + 1, size.height.roundToInt() + 1),
+                        filterQuality = FilterQuality.High
+                    )
+                    // Dark wood a little deeper, so the light letters read well on it
+                    if (!light) drawRect(Color(0x4D1A0C05))
+                }
+            }
+            .clickable(onClick = square.onClick)
     ) {
         Image(
-            painter = painterResource(PieceSetState.current.res(PieceType.KING, PieceColor.BLACK)),
+            painterResource(PieceSetState.current.res(square.piece, if (light) PieceColor.BLACK else PieceColor.WHITE)),
             contentDescription = null,
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .padding(top = 10.dp, end = 4.dp)
-                .size(108.dp)
-                .rotate(10f)
+            modifier = Modifier.align(Alignment.BottomEnd).fillMaxSize(0.56f).padding(end = 2.dp, bottom = 5.dp)
         )
-        Column(
-            modifier = Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(16.dp)
-        ) {
-            Text(
-                stringResource(R.string.mode_ai_title),
-                color = OnAccent,
-                style = MaterialTheme.typography.headlineSmall.copy(fontSize = 19.sp, lineHeight = 24.sp),
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                subtitle,
-                color = OnAccent.copy(alpha = 0.7f),
-                style = MaterialTheme.typography.bodySmall,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-    }
-}
-
-@Composable
-private fun SmallModeCard(
-    iconRes: Int,
-    title: String,
-    subtitle: String,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit
-) {
-    Column(
-        modifier = modifier
-            .clip(GlassShape)
-            .background(Surface1)
-            .border(1.dp, PanelBorder, GlassShape)
-            .clickable(onClick = onClick)
-            .padding(14.dp)
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                modifier = Modifier.size(34.dp).clip(CircleShape).background(ChessGreen.copy(alpha = 0.14f)),
-                contentAlignment = Alignment.Center
-            ) {
-                AppIcon(iconRes, size = 18.dp, tint = ChessGreen)
+        Column(Modifier.fillMaxWidth().padding(start = 14.dp, end = 10.dp, top = 12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    square.title,
+                    color = text,
+                    style = MaterialTheme.typography.headlineSmall.copy(fontSize = 21.sp, lineHeight = 23.sp),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false)
+                )
+                if (square.waiting) {
+                    Spacer(Modifier.width(8.dp))
+                    Box(Modifier.size(10.dp).clip(CircleShape).background(Color(0xFFD8492C)))
+                }
             }
-            Spacer(Modifier.weight(1f))
-            ArrowBubble(fill = Surface2, tint = ink)
+            Text(
+                square.subtitle,
+                color = text.copy(alpha = 0.82f),
+                style = MaterialTheme.typography.bodySmall.copy(lineHeight = 16.sp),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = 2.dp).fillMaxWidth(0.74f)
+            )
         }
-        Spacer(Modifier.weight(1f))
-        Text(title, color = ink, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        Text(subtitle, color = ink.copy(alpha = 0.55f), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
 /** An unfinished game, against the AI or on one phone: move number, whose turn and the clock. */
 @Composable
-private fun ContinueCard(info: ResumeInfo, modifier: Modifier = Modifier, onClick: () -> Unit) {
+private fun ContinueStrip(info: ResumeInfo, onClick: () -> Unit) {
     val turn = stringResource(
         when {
             info.local && info.myTurn -> R.string.home_white_move
@@ -410,76 +458,16 @@ private fun ContinueCard(info: ResumeInfo, modifier: Modifier = Modifier, onClic
         "%d:%02d".format(s / 60, s % 60)
     }
     val details = stringResource(R.string.home_continue_details, info.moveNumber, turn) + (clock?.let { " · $it" } ?: "")
-    Column(
-        modifier = modifier
-            .clip(GlassShape)
-            .background(Lime)
-            .clickable(onClick = onClick)
-            .padding(14.dp)
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                modifier = Modifier.size(34.dp).clip(CircleShape).background(OnAccent.copy(alpha = 0.1f)),
-                contentAlignment = Alignment.Center
-            ) {
-                AppIcon(R.drawable.ic_play, size = 18.dp, tint = OnAccent)
-            }
-            Spacer(Modifier.weight(1f))
-            ArrowBubble(fill = OnAccent, tint = Lime)
+    GlassButton(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+        AppIcon(R.drawable.ic_play, size = 24.dp, tint = OnAccent)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                stringResource(if (info.local) R.string.continue_local_title else R.string.continue_game_title),
+                color = OnAccent, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis
+            )
+            Text(details, color = OnAccent.copy(alpha = 0.75f), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        Spacer(Modifier.weight(1f))
-        Text(
-            stringResource(if (info.local) R.string.continue_local_title else R.string.continue_game_title),
-            color = OnAccent,
-            style = MaterialTheme.typography.titleMedium,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis
-        )
-        Text(details, color = OnAccent.copy(alpha = 0.7f), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-    }
-}
-
-@Composable
-private fun ArrowBubble(fill: Color, tint: Color) {
-    Box(
-        modifier = Modifier.size(30.dp).clip(CircleShape).background(fill),
-        contentAlignment = Alignment.Center
-    ) {
-        AppIcon(R.drawable.ic_arrow_forward, size = 16.dp, tint = tint)
-    }
-}
-
-@Composable
-private fun LearnCard(
-    iconRes: Int,
-    title: String,
-    subtitle: String,
-    highlighted: Boolean,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit
-) {
-    Column(
-        modifier = modifier
-            .height(148.dp)
-            .clip(GlassShape)
-            .background(Surface1)
-            .border(1.dp, if (highlighted) ChessGreen.copy(alpha = 0.7f) else PanelBorder, GlassShape)
-            .clickable(onClick = onClick)
-            .padding(14.dp)
-    ) {
-        Box(
-            modifier = Modifier
-                .size(40.dp)
-                .clip(RoundedCornerShape(14.dp))
-                .background(if (highlighted) ChessGreen else Surface2),
-            contentAlignment = Alignment.Center
-        ) {
-            AppIcon(iconRes, size = 22.dp, tint = if (highlighted) OnAccent else ChessGreen)
-        }
-        Spacer(Modifier.weight(1f))
-        Text(title, color = ink, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        Spacer(Modifier.height(2.dp))
-        Text(subtitle, color = ink.copy(alpha = 0.55f), style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -504,7 +492,7 @@ internal fun StatTiles(lichess: cc.skysparkle.matewave.lichess.LichessUser? = nu
 private fun StatTile(iconRes: Int, label: String, value: String, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(12.dp))
             .background(Surface2)
             .padding(vertical = 12.dp, horizontal = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally
