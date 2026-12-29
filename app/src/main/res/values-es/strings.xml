@@ -764,6 +764,17 @@
     <string name="app_style_graphite">Grafito</string>
     <string name="board_theme_wood">Nogal y arce</string>
     <string name="piece_set_wood">Madera Matewave</string>
+    <string name="piece_set_wave">Ola</string>
+    <string name="piece_set_gold">Oro</string>
+    <string name="piece_set_deco">Art déco</string>
+    <string name="piece_set_plum">Ciruela</string>
+    <string name="piece_set_honey">Miel</string>
+    <string name="piece_set_tournament">Torneo</string>
+    <string name="piece_set_club">Club</string>
+    <string name="piece_set_ink">Tinta</string>
+    <string name="piece_set_silhouette">Silueta</string>
+    <string name="piece_set_smile">Sonrisas</string>
+    <string name="piece_set_pixel_smile">Sonrisas de píxel</string>
     <string name="mistakes_title">Mis errores</string>
     <string name="mistakes_menu">Por resolver: %1$d</string>
     <string name="mistakes_menu_empty">Jugadas que se te escaparon en tus partidas</string>

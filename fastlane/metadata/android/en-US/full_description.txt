@@ -46,7 +46,7 @@
 <p><b>🎷 And a little more</b></p>
 <ul>
 <li>Optional jazz radio while you play.</li>
-<li>A wooden chess set made for the app, plus 16 piece sets from Lichess, most of them earned on the learning path.</li>
+<li>A wooden chess set and 11 more piece sets made for the app, plus 16 from Lichess, most of them earned on the learning path.</li>
 <li>Chess clock for a game on a real board.</li>
 <li>Two players on one phone, face to face, with a clock; the game is saved to continue later.</li>
 <li>English, Spanish, Lithuanian, Russian, German, Japanese and Chinese.</li>

@@ -71,7 +71,8 @@ fun OpeningStudyScreen(viewModel: OpeningStudyViewModel, onBack: () -> Unit, onO
     GlassScaffold(
         title = stringResource(R.string.study_title),
         onBack = onBack,
-        actions = { HeaderProgress(overview) }
+        actions = { HeaderProgress(overview) },
+        maxContentWidth = cc.skysparkle.matewave.ui.theme.WideMaxContentWidth
     ) {
         val total = overview.courses.size.coerceAtLeast(1)
         ProgressBar(overview.courses.sumOf { it.stars }.toFloat() / (total * 3), height = 4)
@@ -89,7 +90,8 @@ fun OpeningStudyScreen(viewModel: OpeningStudyViewModel, onBack: () -> Unit, onO
             val columns = when {
                 maxWidth < 360.dp -> 2
                 maxWidth < 600.dp -> 3
-                else -> 4
+                maxWidth < 800.dp -> 4
+                else -> 6
             }
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 overview.courses.filter { it.course.side == sideColor }.chunked(columns).forEach { row ->

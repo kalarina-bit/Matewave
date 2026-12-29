@@ -125,11 +125,12 @@ fun LichessGameScreen(
                     }
                 )
             }
-        }
+        },
+        moveTable = { cc.skysparkle.matewave.ui.components.MoveTable(s.sans, s.startBoard, it) }
     ) {
         LichessPlayerRow(s.me, bottomColor, s, material, viewModel.clock)
         // No opening name or move marks during the game: that would be outside help.
-        MovesBar(sans = s.sans, startBoard = s.startBoard, opening = null)
+        if (!cc.skysparkle.matewave.ui.components.hasMoveTable()) MovesBar(sans = s.sans, startBoard = s.startBoard, opening = null)
         cc.skysparkle.matewave.ui.components.EBoardBridge(
             board = s.board,
             lastMove = s.lastMove,

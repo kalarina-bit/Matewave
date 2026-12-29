@@ -75,7 +75,8 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.min
-import cc.skysparkle.matewave.ui.theme.LandscapeMaxContentWidth
+import cc.skysparkle.matewave.ui.theme.WideMaxContentWidth
+import androidx.compose.ui.unit.coerceIn
 
 /** Content width of board screens on a tablet held upright. */
 private val TabletBoardMaxWidth = 840.dp
@@ -88,6 +89,19 @@ fun isLandscape(): Boolean {
     return config.screenWidthDp > config.screenHeightDp
 }
 
+/**
+ * Wide enough for two columns: a tablet held wide, a big tablet, a large phone on its side.
+ * The tabs then stand on the left as a rail and leave the whole height to the content.
+ */
+@Composable
+@ReadOnlyComposable
+fun isWide(): Boolean = LocalConfiguration.current.screenWidthDp >= 840
+
+/** Beside the board there is room for a list of moves between the two players. */
+@Composable
+@ReadOnlyComposable
+fun hasMoveTable(): Boolean = isLandscape() && LocalConfiguration.current.screenHeightDp >= 480
+
 /** Side insets in landscape: the camera cutout and a 3-button navigation bar sit on the left or right. */
 @Composable
 fun Modifier.horizontalSafePadding(): Modifier =
@@ -98,10 +112,13 @@ private fun ScaffoldTopBar(
     title: String,
     onBack: (() -> Unit)?,
     actions: @Composable RowScope.() -> Unit,
-    titleContent: (@Composable RowScope.() -> Unit)?
+    titleContent: (@Composable RowScope.() -> Unit)?,
+    /** In the panel beside the board: the insets are already taken care of. */
+    inPanel: Boolean = false
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().statusBarsPadding().padding(start = 4.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+        modifier = if (inPanel) Modifier.fillMaxWidth().padding(bottom = 8.dp)
+        else Modifier.fillMaxWidth().statusBarsPadding().padding(start = 4.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (onBack != null) {
@@ -114,7 +131,7 @@ private fun ScaffoldTopBar(
                 )
             }
         } else {
-            Spacer(Modifier.width(16.dp))
+            Spacer(Modifier.width(if (inPanel) 0.dp else 16.dp))
         }
         if (titleContent != null) {
             Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, content = titleContent)
@@ -132,51 +149,83 @@ private fun ScaffoldTopBar(
     }
 }
 
+/**
+ * A screen with a title and scrolling content. On a wide screen [side] stands beside [content] as
+ * a second column with its own scrolling; elsewhere it simply follows below.
+ */
 @Composable
 fun GlassScaffold(
     title: String,
     onBack: (() -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
     bottomBar: (@Composable () -> Unit)? = null,
+    /** [bottomBar] holds the tabs: on a wide screen they move to the left edge. */
+    tabs: Boolean = false,
     /** Replaces the plain title, e.g. with the opening name and its status badge. */
     titleContent: (@Composable RowScope.() -> Unit)? = null,
     /** Lets the caller scroll the content, e.g. to the current tile of the learning path. */
     scrollState: ScrollState? = null,
     /** How wide the content may get on a tablet. */
     maxContentWidth: Dp = TabletMaxContentWidth,
+    side: (@Composable ColumnScope.() -> Unit)? = null,
+    /** Scrolling of [side] once it is a column of its own. */
+    sideScrollState: ScrollState? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    Box(modifier = Modifier.fillMaxSize().horizontalSafePadding(), contentAlignment = Alignment.TopCenter) {
-        Column(modifier = Modifier.fillMaxSize().widthIn(max = maxContentWidth)) {
-            ScaffoldTopBar(title, onBack, actions, titleContent)
+    val wide = isWide()
+    val columns = wide && side != null
+    val rail = wide && tabs && bottomBar != null
+    Row(modifier = Modifier.fillMaxSize().horizontalSafePadding()) {
+        if (rail) bottomBar?.invoke()
+        Box(modifier = Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.TopCenter) {
+            Column(modifier = Modifier.widthIn(max = if (columns) WideMaxContentWidth else maxContentWidth).fillMaxSize()) {
+                ScaffoldTopBar(title, onBack, actions, titleContent)
 
-            val scrollState = scrollState ?: rememberScrollState()
+                val mainScroll = scrollState ?: rememberScrollState()
+                val aboveNavigation = bottomBar == null || rail
 
-            val contentModifier = Modifier
-                .fillMaxWidth()
-                .weight(1f)
-                .padding(horizontal = 16.dp)
-                .verticalScroll(scrollState)
-                .then(if (bottomBar == null) Modifier.navigationBarsPadding() else Modifier)
-                .padding(bottom = 16.dp)
+                if (columns) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = 16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(24.dp)
+                    ) {
+                        ScrollColumn(mainScroll, aboveNavigation, Modifier.weight(1f).fillMaxHeight(), content)
+                        ScrollColumn(sideScrollState ?: rememberScrollState(), aboveNavigation, Modifier.weight(1f).fillMaxHeight()) { side?.invoke(this) }
+                    }
+                } else {
+                    ScrollColumn(mainScroll, aboveNavigation, Modifier.fillMaxWidth().weight(1f).padding(horizontal = 16.dp)) {
+                        content()
+                        side?.invoke(this)
+                    }
+                }
 
-            Column(
-                modifier = contentModifier,
-                verticalArrangement = Arrangement.spacedBy(14.dp),
-                content = content
-            )
-
-            if (bottomBar != null) {
-                Box(modifier = Modifier.navigationBarsPadding()) { bottomBar() }
+                if (bottomBar != null && !rail) {
+                    Box(modifier = Modifier.fillMaxWidth().navigationBarsPadding(), contentAlignment = Alignment.Center) {
+                        // One button does not need the width of two columns
+                        Box(modifier = if (columns) Modifier.widthIn(max = TabletMaxContentWidth) else Modifier) { bottomBar() }
+                    }
+                }
             }
         }
     }
 }
 
+@Composable
+private fun ScrollColumn(state: ScrollState, aboveNavigation: Boolean, modifier: Modifier, content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        modifier = modifier
+            .verticalScroll(state)
+            .then(if (aboveNavigation) Modifier.navigationBarsPadding() else Modifier)
+            .padding(bottom = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+        content = content
+    )
+}
+
 /**
- * A screen with a chess board. Portrait: [above], the board and [below] in one scrolling column,
- * as before. Landscape: the board on the left as large as the height allows, [above] and [below]
- * in a scrolling column on the right. [board] gets the modifier that sizes it.
+ * A screen with a chess board. Portrait: [above], the board and [below] in one scrolling column.
+ * Landscape: the board on the left takes the whole height of the screen; the title, [above] and
+ * [below] stand in a panel on the right. [board] gets the modifier that sizes it.
  */
 @Composable
 fun BoardScaffold(
@@ -186,6 +235,8 @@ fun BoardScaffold(
     titleContent: (@Composable RowScope.() -> Unit)? = null,
     above: @Composable ColumnScope.() -> Unit = {},
     board: (@Composable (Modifier) -> Unit)?,
+    /** Fills the height between [above] and [below] in the panel, where [hasMoveTable] says there is room. */
+    moveTable: (@Composable (Modifier) -> Unit)? = null,
     below: @Composable ColumnScope.() -> Unit = {}
 ) {
     if (!isLandscape()) {
@@ -211,34 +262,38 @@ fun BoardScaffold(
         }
         return
     }
-    Box(modifier = Modifier.fillMaxSize().horizontalSafePadding(), contentAlignment = Alignment.TopCenter) {
-        Column(modifier = Modifier.fillMaxSize().widthIn(max = LandscapeMaxContentWidth)) {
-            ScaffoldTopBar(title, onBack, actions, titleContent)
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .navigationBarsPadding()
-                    .padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(20.dp)
-            ) {
-                if (board != null) {
-                    BoxWithConstraints(
-                        modifier = Modifier.weight(1f).fillMaxHeight(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        board(Modifier.size(min(maxWidth, maxHeight)))
+    val table = if (hasMoveTable()) moveTable else null
+    BoxWithConstraints(
+        modifier = Modifier
+            .fillMaxSize()
+            .horizontalSafePadding()
+            .statusBarsPadding()
+            .navigationBarsPadding()
+            .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 12.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        val gap = 20.dp
+        val panelMin = (maxWidth * 0.34f).coerceIn(280.dp, 460.dp)
+        val side = if (board == null) 0.dp else min(maxHeight, maxWidth - panelMin - gap)
+        val panel = if (board == null) min(maxWidth, TabletMaxContentWidth) else min(maxWidth - side - gap, 520.dp)
+        Row(modifier = Modifier.fillMaxHeight(), horizontalArrangement = Arrangement.spacedBy(gap), verticalAlignment = Alignment.CenterVertically) {
+            board?.invoke(Modifier.size(side))
+            Column(modifier = Modifier.width(panel).fillMaxHeight()) {
+                ScaffoldTopBar(title, onBack, actions, titleContent, inPanel = true)
+                if (table != null) {
+                    Column(modifier = Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        above()
+                        table(Modifier.fillMaxWidth().weight(1f))
+                        below()
                     }
-                }
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        .verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(14.dp)
-                ) {
-                    above()
-                    below()
+                } else {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                    ) {
+                        above()
+                        below()
+                    }
                 }
             }
         }

@@ -102,6 +102,7 @@ fun SettingsScreen(
     GlassScaffold(
         title = stringResource(R.string.nav_settings),
         onBack = null,
+        tabs = true,
         bottomBar = {
             AppBottomBar(
                 current = BottomTab.SETTINGS,
@@ -111,6 +112,56 @@ fun SettingsScreen(
                 onAccountClick = onAccountClick,
                 accountAvatarBase64 = myProfile.avatarBase64
             )
+        },
+        side = {
+            SectionCaption(stringResource(R.string.settings_section_system))
+            ListGroup {
+                ListRow(
+                    title = stringResource(R.string.permissions_card_title),
+                    icon = if (permissionsMissing) R.drawable.ic_permissions else R.drawable.ic_check_permission,
+                    iconTint = if (permissionsMissing) Bad else ChessGreen,
+                    value = stringResource(if (permissionsMissing) R.string.permissions_card_blocked_short else R.string.permissions_card_ok_short),
+                    valueColor = if (permissionsMissing) Bad else ink.copy(alpha = 0.55f),
+                    chevron = true,
+                    onClick = onOpenPermissions
+                )
+                ListDivider()
+                ListRow(
+                    title = stringResource(R.string.privacy_policy),
+                    icon = R.drawable.ic_policy,
+                    chevron = true,
+                    onClick = { cc.skysparkle.matewave.settings.AppLinks.open(context, cc.skysparkle.matewave.settings.AppLinks.PRIVACY_POLICY) }
+                )
+                ListDivider()
+                ListRow(
+                    title = stringResource(R.string.guide_show),
+                    subtitle = stringResource(R.string.guide_show_subtitle),
+                    icon = R.drawable.ic_hint,
+                    chevron = true,
+                    onClick = onOpenGuide
+                )
+                ListDivider()
+                ListRow(
+                    title = stringResource(R.string.about_section),
+                    icon = R.drawable.ic_info,
+                    value = versionName,
+                    chevron = true,
+                    onClick = { showAbout = true }
+                )
+            }
+
+            // Donation plaque, last on the screen so it never gets in the way. A heart rather than the
+            // app icon: the logo already appears in the About dialog
+            ListGroup {
+                ListRow(
+                    title = stringResource(R.string.support_title),
+                    subtitle = stringResource(R.string.support_text),
+                    icon = R.drawable.ic_heart,
+                    iconTint = DonateRed,
+                    chevron = true,
+                    onClick = { cc.skysparkle.matewave.settings.AppLinks.open(context, cc.skysparkle.matewave.settings.AppLinks.DONATE) }
+                )
+            }
         }
     ) {
         SectionCaption(stringResource(R.string.settings_section_sound))
@@ -168,55 +219,6 @@ fun SettingsScreen(
                 icon = R.drawable.ic_eboard,
                 chevron = true,
                 onClick = onOpenEBoard
-            )
-        }
-
-        SectionCaption(stringResource(R.string.settings_section_system))
-        ListGroup {
-            ListRow(
-                title = stringResource(R.string.permissions_card_title),
-                icon = if (permissionsMissing) R.drawable.ic_permissions else R.drawable.ic_check_permission,
-                iconTint = if (permissionsMissing) Bad else ChessGreen,
-                value = stringResource(if (permissionsMissing) R.string.permissions_card_blocked_short else R.string.permissions_card_ok_short),
-                valueColor = if (permissionsMissing) Bad else ink.copy(alpha = 0.55f),
-                chevron = true,
-                onClick = onOpenPermissions
-            )
-            ListDivider()
-            ListRow(
-                title = stringResource(R.string.privacy_policy),
-                icon = R.drawable.ic_policy,
-                chevron = true,
-                onClick = { cc.skysparkle.matewave.settings.AppLinks.open(context, cc.skysparkle.matewave.settings.AppLinks.PRIVACY_POLICY) }
-            )
-            ListDivider()
-            ListRow(
-                title = stringResource(R.string.guide_show),
-                subtitle = stringResource(R.string.guide_show_subtitle),
-                icon = R.drawable.ic_hint,
-                chevron = true,
-                onClick = onOpenGuide
-            )
-            ListDivider()
-            ListRow(
-                title = stringResource(R.string.about_section),
-                icon = R.drawable.ic_info,
-                value = versionName,
-                chevron = true,
-                onClick = { showAbout = true }
-            )
-        }
-
-        // Donation plaque, last on the screen so it never gets in the way. A heart rather than the
-        // app icon: the logo already appears in the About dialog
-        ListGroup {
-            ListRow(
-                title = stringResource(R.string.support_title),
-                subtitle = stringResource(R.string.support_text),
-                icon = R.drawable.ic_heart,
-                iconTint = DonateRed,
-                chevron = true,
-                onClick = { cc.skysparkle.matewave.settings.AppLinks.open(context, cc.skysparkle.matewave.settings.AppLinks.DONATE) }
             )
         }
     }

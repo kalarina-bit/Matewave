@@ -129,10 +129,14 @@ private val ASSETS = listOf(
     )
 )
 
-/** The set made for the app, then the ones taken from Lichess and turned into WebP pictures. */
+/** The sets made for the app, then the ones taken from Lichess and turned into WebP pictures. */
 private val PIECES = listOf(
     LicenseEntry(
         "Matewave wooden board and pieces", "Matewave", null, "GNU GPL v3+",
+        "https://github.com/kalarina-bit/Matewave"
+    ),
+    LicenseEntry(
+        "Matewave piece sets: Wave, Gold, Art Deco, Plum, Honey, Tournament, Club, Ink, Silhouette, Smiles, Pixel smiles", "Matewave", null, "GNU GPL v3+",
         "https://github.com/kalarina-bit/Matewave"
     ),
     LicenseEntry(

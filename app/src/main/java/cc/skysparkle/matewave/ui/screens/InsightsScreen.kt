@@ -73,7 +73,27 @@ fun InsightsScreen(onBack: () -> Unit) {
         return
     }
 
-    GlassScaffold(title = stringResource(R.string.insights_title), onBack = onBack) {
+    GlassScaffold(
+        title = stringResource(R.string.insights_title),
+        onBack = onBack,
+        side = {
+            if (insights.openings.isNotEmpty()) {
+                SectionCaption(stringResource(R.string.insights_openings))
+                GlassCard(modifier = Modifier.fillMaxWidth()) {
+                    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        insights.openings.forEach { (name, tally) -> TallyRow(name, tally) }
+                    }
+                }
+            }
+
+            SectionCaption(stringResource(R.string.insights_accuracy))
+            if (insights.accuracy.size < 2) {
+                Text(stringResource(R.string.insights_accuracy_empty), color = ink.copy(alpha = 0.7f), style = MaterialTheme.typography.bodyMedium)
+            } else {
+                AccuracyChart(insights.accuracy)
+            }
+        }
+    ) {
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("${insights.total.score}%", color = Lime, fontFamily = DisplayFont, style = MaterialTheme.typography.displayMedium)
             Text(
@@ -101,22 +121,6 @@ fun InsightsScreen(onBack: () -> Unit) {
                 TallyRow(stringResource(R.string.color_white), insights.white)
                 TallyRow(stringResource(R.string.color_black), insights.black)
             }
-        }
-
-        if (insights.openings.isNotEmpty()) {
-            SectionCaption(stringResource(R.string.insights_openings))
-            GlassCard(modifier = Modifier.fillMaxWidth()) {
-                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    insights.openings.forEach { (name, tally) -> TallyRow(name, tally) }
-                }
-            }
-        }
-
-        SectionCaption(stringResource(R.string.insights_accuracy))
-        if (insights.accuracy.size < 2) {
-            Text(stringResource(R.string.insights_accuracy_empty), color = ink.copy(alpha = 0.7f), style = MaterialTheme.typography.bodyMedium)
-        } else {
-            AccuracyChart(insights.accuracy)
         }
     }
 }

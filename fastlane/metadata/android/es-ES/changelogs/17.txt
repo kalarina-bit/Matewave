@@ -1,0 +1,4 @@
+• 11 nuevos juegos de piezas: Ola, Oro, Art déco, Ciruela, Miel, Torneo, Club, Tinta, Silueta, Sonrisas y Sonrisas de píxel, disponibles desde el principio
+• Tabletas: el tablero ocupa toda la altura de la pantalla, con una tabla de jugadas al lado
+• Tabletas: menú a la izquierda; ajustes, partidas y estadísticas en dos columnas
+• Es más fácil elegir tablero y piezas: todos en una cuadrícula compacta

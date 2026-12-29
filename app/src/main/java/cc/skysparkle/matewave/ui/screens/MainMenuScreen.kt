@@ -119,76 +119,94 @@ fun MainMenuScreen(
 
     var showRatingGate by remember { mutableStateOf(false) }
 
-    // A tablet held wide shows two columns side by side.
     val config = androidx.compose.ui.platform.LocalConfiguration.current
-    val wide = config.screenWidthDp >= 840
+    // A tablet held wide: tabs on the left, the board three squares wide, and beside it the rest.
+    val wide = cc.skysparkle.matewave.ui.components.isWide()
+    val board: @Composable () -> Unit = {
+        ModeBoard(
+            studyViewModel = studyViewModel,
+            columns = if (wide) 3 else 2,
+            onVsAi = { if (profile.levelChosen) onVsAiClick() else showRatingGate = true },
+            onVsPlayer = { if (profile.levelChosen) onVsPlayerClick() else showRatingGate = true },
+            onPuzzles = onPuzzlesClick,
+            onStudy = onStudyClick,
+            onHistory = onHistoryClick,
+            onLichess = onLichessClick
+        )
+    }
+    val extras: @Composable () -> Unit = {
+        val mistakes by MistakeBook.entries.collectAsState()
+        ListGroup {
+            ListRow(
+                title = stringResource(R.string.mistakes_title),
+                subtitle = if (mistakes.isEmpty()) stringResource(R.string.mistakes_menu_empty)
+                else stringResource(R.string.mistakes_menu, mistakes.size),
+                icon = R.drawable.ic_review,
+                iconTint = if (mistakes.isEmpty()) ink else Lime,
+                chevron = true,
+                onClick = onMistakesClick
+            )
+            ListDivider()
+            ListRow(
+                title = stringResource(R.string.clock_title),
+                subtitle = stringResource(R.string.clock_menu),
+                icon = R.drawable.ic_timer,
+                chevron = true,
+                onClick = onClockClick
+            )
+        }
+    }
+    val tabs: @Composable () -> Unit = {
+        AppBottomBar(
+            current = BottomTab.HOME,
+            onHomeClick = { },
+            onFriendsClick = onFriendsClick,
+            onSettingsClick = onSettingsClick,
+            onAccountClick = onAccountClick,
+            accountAvatarBase64 = profile.avatarBase64
+        )
+    }
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         // The picture runs under the status bar and fades into the table.
         HeroPicture(
             height = if (config.screenHeightDp < 640) 230.dp else 300.dp,
             // Beside the live games only the left column has the picture
-            modifier = if (wide) Modifier.align(Alignment.TopStart).fillMaxWidth(0.5f) else Modifier.fillMaxWidth(),
+            modifier = if (wide) Modifier.align(Alignment.TopStart).fillMaxWidth(0.62f) else Modifier.fillMaxWidth(),
             fadeEnd = wide
         )
-        Column(
-            modifier = Modifier.fillMaxSize().horizontalSafePadding().widthIn(
-                max = if (wide) cc.skysparkle.matewave.ui.theme.LandscapeMaxContentWidth else TabletMaxContentWidth
-            )
-        ) {
-            TopRow(onAccountClick)
-
-            val playBlocks: @Composable ColumnScope.() -> Unit = {
-                Hero(compact = config.screenHeightDp < 640)
-                resumable?.let { ContinueStrip(it, onContinueGame) }
-                ModeBoard(
-                    studyViewModel = studyViewModel,
-                    onVsAi = { if (profile.levelChosen) onVsAiClick() else showRatingGate = true },
-                    onVsPlayer = { if (profile.levelChosen) onVsPlayerClick() else showRatingGate = true },
-                    onPuzzles = onPuzzlesClick,
-                    onStudy = onStudyClick,
-                    onHistory = onHistoryClick,
-                    onLichess = onLichessClick
-                )
-                val mistakes by MistakeBook.entries.collectAsState()
-                ListGroup {
-                    ListRow(
-                        title = stringResource(R.string.mistakes_title),
-                        subtitle = if (mistakes.isEmpty()) stringResource(R.string.mistakes_menu_empty)
-                        else stringResource(R.string.mistakes_menu, mistakes.size),
-                        icon = R.drawable.ic_review,
-                        iconTint = if (mistakes.isEmpty()) ink else Lime,
-                        chevron = true,
-                        onClick = onMistakesClick
-                    )
-                    ListDivider()
-                    ListRow(
-                        title = stringResource(R.string.clock_title),
-                        subtitle = stringResource(R.string.clock_menu),
-                        icon = R.drawable.ic_timer,
-                        chevron = true,
-                        onClick = onClockClick
-                    )
-                }
-            }
-            if (wide) {
+        if (wide) {
+            Row(modifier = Modifier.horizontalSafePadding().fillMaxSize()) {
+                tabs()
                 Row(
-                    modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = 20.dp),
-                    horizontalArrangement = Arrangement.spacedBy(24.dp)
+                    modifier = Modifier.weight(1f).fillMaxHeight().padding(horizontal = 20.dp),
+                    horizontalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterHorizontally)
                 ) {
+                    // As wide as two rows of squares and the heading fit into the height
+                    val boardWidth = ((config.screenHeightDp - 190) * 1.5f).coerceIn(480f, 860f).dp
+                    Column(modifier = Modifier.weight(1.62f, fill = false).widthIn(max = boardWidth).fillMaxHeight()) {
+                        TopRow(onAccountClick, start = 0.dp)
+                        Column(
+                            modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 12.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Hero(compact = config.screenHeightDp < 720)
+                            resumable?.let { ContinueStrip(it, onContinueGame) }
+                            board()
+                        }
+                    }
                     Column(
-                        modifier = Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
-                        verticalArrangement = Arrangement.spacedBy(14.dp),
-                        content = playBlocks
-                    )
-                    Column(
-                        modifier = Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(top = 8.dp),
+                        modifier = Modifier.weight(1f, fill = false).widthIn(max = 480.dp).fillMaxHeight().verticalScroll(rememberScrollState())
+                            .statusBarsPadding().navigationBarsPadding().padding(top = 16.dp, bottom = 12.dp),
                         verticalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
+                        extras()
                         LichessLiveSection(onWatch = onWatchLive, onOpenBroadcast = onOpenBroadcast)
-                        Spacer(Modifier.height(4.dp))
                     }
                 }
-            } else {
+            }
+        } else {
+            Column(modifier = Modifier.horizontalSafePadding().widthIn(max = TabletMaxContentWidth).fillMaxSize()) {
+                TopRow(onAccountClick)
                 Column(
                     modifier = Modifier
                         .weight(1f)
@@ -197,21 +215,14 @@ fun MainMenuScreen(
                         .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
-                    playBlocks()
+                    Hero(compact = config.screenHeightDp < 640)
+                    resumable?.let { ContinueStrip(it, onContinueGame) }
+                    board()
+                    extras()
                     LichessLiveSection(onWatch = onWatchLive, onOpenBroadcast = onOpenBroadcast)
                     Spacer(Modifier.height(4.dp))
                 }
-            }
-
-            Box(modifier = Modifier.navigationBarsPadding()) {
-                AppBottomBar(
-                    current = BottomTab.HOME,
-                    onHomeClick = { },
-                    onFriendsClick = onFriendsClick,
-                    onSettingsClick = onSettingsClick,
-                    onAccountClick = onAccountClick,
-                    accountAvatarBase64 = profile.avatarBase64
-                )
+                Box(modifier = Modifier.navigationBarsPadding()) { tabs() }
             }
         }
     }
@@ -257,13 +268,13 @@ private fun HeroPicture(height: Dp, modifier: Modifier, fadeEnd: Boolean) {
 private val FadedPhoto = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0.25f) })
 
 @Composable
-private fun TopRow(onAccountClick: () -> Unit) {
+private fun TopRow(onAccountClick: () -> Unit, start: Dp = 16.dp) {
     val context = LocalContext.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .statusBarsPadding()
-            .padding(top = 12.dp, start = 16.dp, end = 16.dp, bottom = 4.dp),
+            .padding(top = 12.dp, start = start, end = 16.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Image(
@@ -314,10 +325,11 @@ private fun Hero(compact: Boolean) {
 /** One square of the home board: a mode, the piece that stands for it and what is new there. */
 private class ModeSquare(val title: String, val subtitle: String, val piece: PieceType, val waiting: Boolean = false, val onClick: () -> Unit)
 
-/** The modes stand on a real board, two squares wide: a dark piece on light wood, a light one on dark. */
+/** The modes stand on a real board: a dark piece on light wood, a light one on dark. */
 @Composable
 private fun ModeBoard(
     studyViewModel: cc.skysparkle.matewave.viewmodel.OpeningStudyViewModel,
+    columns: Int,
     onVsAi: () -> Unit,
     onVsPlayer: () -> Unit,
     onPuzzles: () -> Unit,
@@ -367,7 +379,7 @@ private fun ModeBoard(
             .border(3.dp, if (AppThemeState.palette.wooden) BoardEdge else Surface2, RoundedCornerShape(10.dp))
             .padding(3.dp)
     ) {
-        squares.chunked(2).forEachIndexed { row, pair ->
+        squares.chunked(columns).forEachIndexed { row, pair ->
             Row(Modifier.fillMaxWidth()) {
                 pair.forEachIndexed { col, square -> ModeTile(square, row, col, Modifier.weight(1f)) }
             }
@@ -398,9 +410,12 @@ private fun ModeTile(square: ModeSquare, row: Int, col: Int, modifier: Modifier)
                 if (wood == null) drawRect(fill)
                 else {
                     val side = wood.width / 2
+                    // The picture is two squares wide and three high; the third column takes its last row
+                    val x = if (col < 2) col else row % 2
+                    val y = if (col < 2) row else 2
                     drawImage(
                         wood,
-                        srcOffset = IntOffset(col * side, row * side), srcSize = IntSize(side, side),
+                        srcOffset = IntOffset(x * side, y * side), srcSize = IntSize(side, side),
                         dstSize = IntSize(size.width.roundToInt() + 1, size.height.roundToInt() + 1),
                         filterQuality = FilterQuality.High
                     )

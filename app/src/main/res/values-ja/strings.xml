@@ -761,6 +761,17 @@
     <string name="app_style_graphite">グラファイト</string>
     <string name="board_theme_wood">クルミとカエデ</string>
     <string name="piece_set_wood">Matewave 木製</string>
+    <string name="piece_set_wave">波</string>
+    <string name="piece_set_gold">ゴールド</string>
+    <string name="piece_set_deco">アールデコ</string>
+    <string name="piece_set_plum">プラム</string>
+    <string name="piece_set_honey">ハニー</string>
+    <string name="piece_set_tournament">トーナメント</string>
+    <string name="piece_set_club">クラブ</string>
+    <string name="piece_set_ink">インク</string>
+    <string name="piece_set_silhouette">シルエット</string>
+    <string name="piece_set_smile">スマイル</string>
+    <string name="piece_set_pixel_smile">ピクセルスマイル</string>
     <string name="mistakes_title">自分のミス</string>
     <string name="mistakes_menu">解き直し：%1$d</string>
     <string name="mistakes_menu_empty">対局で見逃した手</string>

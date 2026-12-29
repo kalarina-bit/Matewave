@@ -119,13 +119,17 @@ fun SpectatorScreen(target: SpectateTarget, onBackToFriends: () -> Unit) {
                 interactionEnabled = false,
                 highlightLastMove = true
             )
+        },
+        moveTable = if (view == null) null else { tableModifier ->
+            val bookPlies = remember(view.moveSans) { OpeningBook.bookDepth(view.moveSans) }
+            cc.skysparkle.matewave.ui.components.MoveTable(view.moveSans, view.startBoard, tableModifier, bookPlies)
         }
     ) {
         if (view == null || material == null) return@BoardScaffold
         SpectatorPlayerRow(view, bottom, state, material)
 
         val bookPlies = remember(view.moveSans) { OpeningBook.bookDepth(view.moveSans) }
-        MovesBar(
+        if (!cc.skysparkle.matewave.ui.components.hasMoveTable()) MovesBar(
             sans = view.moveSans,
             startBoard = view.startBoard,
             opening = null,

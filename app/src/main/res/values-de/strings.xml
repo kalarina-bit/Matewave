@@ -762,6 +762,17 @@
     <string name="app_style_graphite">Graphit</string>
     <string name="board_theme_wood">Nussbaum und Ahorn</string>
     <string name="piece_set_wood">Matewave-Holz</string>
+    <string name="piece_set_wave">Welle</string>
+    <string name="piece_set_gold">Gold</string>
+    <string name="piece_set_deco">Art déco</string>
+    <string name="piece_set_plum">Pflaume</string>
+    <string name="piece_set_honey">Honig</string>
+    <string name="piece_set_tournament">Turnier</string>
+    <string name="piece_set_club">Klub</string>
+    <string name="piece_set_ink">Tinte</string>
+    <string name="piece_set_silhouette">Silhouette</string>
+    <string name="piece_set_smile">Lächeln</string>
+    <string name="piece_set_pixel_smile">Pixel-Lächeln</string>
     <string name="mistakes_title">Meine Fehler</string>
     <string name="mistakes_menu">Noch zu lösen: %1$d</string>
     <string name="mistakes_menu_empty">Züge, die dir in Partien entgangen sind</string>

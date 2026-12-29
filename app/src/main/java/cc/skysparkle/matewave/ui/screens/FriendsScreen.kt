@@ -120,6 +120,7 @@ fun FriendsScreen(
     GlassScaffold(
         title = stringResource(R.string.friends_title),
         onBack = null,
+        tabs = true,
         bottomBar = {
             AppBottomBar(
                 current = BottomTab.FRIENDS,

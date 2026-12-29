@@ -186,8 +186,8 @@ fun OnboardingScreen(replay: Boolean, onDone: () -> Unit) {
         if (away < 1f) WelcomePicture(Modifier.graphicsLayer { alpha = 1f - away })
         Column(
             modifier = Modifier
-                .fillMaxSize()
                 .widthIn(max = TabletMaxContentWidth)
+                .fillMaxSize()
                 .statusBarsPadding()
                 .navigationBarsPadding()
                 .imePadding()

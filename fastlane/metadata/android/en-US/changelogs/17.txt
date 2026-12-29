@@ -1,0 +1,4 @@
+• 11 new piece sets: Wave, Gold, Art Deco, Plum, Honey, Tournament, Club, Ink, Silhouette, Smiles and Pixel smiles, open from the start
+• Tablets: the board now takes the full height of the screen, with a table of moves beside it
+• Tablets: tabs on the left, settings, games and statistics in two columns
+• Boards and pieces are easier to choose: all of them in a compact grid

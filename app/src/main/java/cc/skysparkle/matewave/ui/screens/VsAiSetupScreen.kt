@@ -103,6 +103,11 @@ fun VsAiSetupScreen(
                     )
                 }
             }
+        },
+        side = {
+            SectionCaption(stringResource(R.string.time_control_label))
+            if (local) TimeControlGrid(selected = localTime, onSelect = { localTime = it })
+            else TimeControlGrid(selected = timeControl, onSelect = { timeControl = it })
         }
     ) {
         // Computer or a friend on this phone: one switch for both kinds of offline game.
@@ -122,8 +127,6 @@ fun VsAiSetupScreen(
                 Spacer(Modifier.width(14.dp))
                 Text(stringResource(R.string.local_description), color = ink.copy(alpha = 0.75f), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
             }
-            SectionCaption(stringResource(R.string.time_control_label))
-            TimeControlGrid(selected = localTime, onSelect = { localTime = it })
         } else {
             // Who you are playing: changes with the level.
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -168,9 +171,6 @@ fun VsAiSetupScreen(
                 ColorChip(listOf(PieceColor.BLACK), stringResource(R.string.color_black), color == PieceColor.BLACK) { color = PieceColor.BLACK }
                 ColorChip(listOf(PieceColor.WHITE, PieceColor.BLACK), stringResource(R.string.color_random), color == null) { color = null }
             }
-
-            SectionCaption(stringResource(R.string.time_control_label))
-            TimeControlGrid(selected = timeControl, onSelect = { timeControl = it })
         }
     }
 }

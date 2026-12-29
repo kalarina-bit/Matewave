@@ -764,6 +764,17 @@
     <string name="app_style_graphite">Grafitas</string>
     <string name="board_theme_wood">Riešutmedis ir klevas</string>
     <string name="piece_set_wood">Matewave medis</string>
+    <string name="piece_set_wave">Banga</string>
+    <string name="piece_set_gold">Auksas</string>
+    <string name="piece_set_deco">Art deco</string>
+    <string name="piece_set_plum">Slyva</string>
+    <string name="piece_set_honey">Medus</string>
+    <string name="piece_set_tournament">Turnyras</string>
+    <string name="piece_set_club">Klubas</string>
+    <string name="piece_set_ink">Tušas</string>
+    <string name="piece_set_silhouette">Siluetas</string>
+    <string name="piece_set_smile">Šypsenos</string>
+    <string name="piece_set_pixel_smile">Pikselių šypsenos</string>
     <string name="mistakes_title">Mano klaidos</string>
     <string name="mistakes_menu">Išspręsti iš naujo: %1$d</string>
     <string name="mistakes_menu_empty">Ėjimai, kuriuos praleidote partijose</string>

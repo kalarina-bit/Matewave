@@ -31,6 +31,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -49,7 +54,7 @@ import cc.skysparkle.matewave.ui.theme.PanelBorder
 
 enum class BottomTab { HOME, FRIENDS, SETTINGS, ACCOUNT }
 
-/** Floating ledge; the open tab is a light block with its name, the others are plain icons. */
+/** Floating ledge; the open tab is a light block with its name, the others are plain icons. On a wide screen it stands on the left. */
 @Composable
 fun AppBottomBar(
     current: BottomTab,
@@ -60,7 +65,44 @@ fun AppBottomBar(
 
     accountAvatarBase64: String? = null
 ) {
+    val tabs = listOf(
+        Tab(stringResource(R.string.nav_home), BottomTab.HOME, onHomeClick) { AppIcon(R.drawable.ic_home, size = 24.dp, tint = it) },
+        Tab(stringResource(R.string.nav_friends), BottomTab.FRIENDS, onFriendsClick) { AppIcon(R.drawable.ic_friends, size = 24.dp, tint = it) },
+        Tab(stringResource(R.string.nav_settings), BottomTab.SETTINGS, onSettingsClick) { AppIcon(R.drawable.ic_settings, size = 24.dp, tint = it) },
+        Tab(stringResource(R.string.account_title), BottomTab.ACCOUNT, onAccountClick) { tint ->
+            val bitmap = rememberChatImage(accountAvatarBase64, AVATAR_MAX_DIMENSION_PX)
+            if (bitmap != null) {
+                Image(
+                    bitmap = bitmap,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.size(28.dp).clip(CircleShape)
+                )
+            } else {
+                AppIcon(R.drawable.ic_default_avatar, size = 24.dp, tint = tint)
+            }
+        }
+    )
     val shape = RoundedCornerShape(16.dp)
+    if (isWide()) {
+        Column(
+            modifier = Modifier
+                .fillMaxHeight()
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .padding(start = 12.dp, top = 12.dp, bottom = 12.dp)
+                .width(88.dp)
+                .clip(shape)
+                .background(FloatingBarFill)
+                .border(1.dp, PanelBorder, shape)
+                .verticalScroll(rememberScrollState())
+                .padding(6.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            tabs.forEach { RailItem(it, it.tab == current) }
+        }
+        return
+    }
     // On a tablet the ledge stays within reach instead of spanning the screen
     Row(
         modifier = Modifier
@@ -77,28 +119,39 @@ fun AppBottomBar(
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        NavItem(stringResource(R.string.nav_home), current == BottomTab.HOME, onHomeClick) { tint ->
-            AppIcon(R.drawable.ic_home, size = 24.dp, tint = tint)
-        }
-        NavItem(stringResource(R.string.nav_friends), current == BottomTab.FRIENDS, onFriendsClick) { tint ->
-            AppIcon(R.drawable.ic_friends, size = 24.dp, tint = tint)
-        }
-        NavItem(stringResource(R.string.nav_settings), current == BottomTab.SETTINGS, onSettingsClick) { tint ->
-            AppIcon(R.drawable.ic_settings, size = 24.dp, tint = tint)
-        }
-        NavItem(stringResource(R.string.account_title), current == BottomTab.ACCOUNT, onAccountClick) { tint ->
-            val bitmap = rememberChatImage(accountAvatarBase64, AVATAR_MAX_DIMENSION_PX)
-            if (bitmap != null) {
-                Image(
-                    bitmap = bitmap,
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.size(28.dp).clip(CircleShape)
-                )
-            } else {
-                AppIcon(R.drawable.ic_default_avatar, size = 24.dp, tint = tint)
+        tabs.forEach { NavItem(it.label, it.tab == current, it.onClick, it.icon) }
+    }
+}
+
+private class Tab(val label: String, val tab: BottomTab, val onClick: () -> Unit, val icon: @Composable (tint: Color) -> Unit)
+
+/** A tab on the left edge: the icon with its name under it. */
+@Composable
+private fun RailItem(tab: Tab, active: Boolean) {
+    val tint = if (active) OnAccent else ink.copy(alpha = 0.7f)
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(11.dp))
+            .background(if (active) Lime else Color.Transparent)
+            .semantics(mergeDescendants = true) {
+                contentDescription = tab.label
+                selected = active
             }
-        }
+            .clickable(role = Role.Tab, onClick = tab.onClick)
+            .padding(horizontal = 4.dp, vertical = 10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        tab.icon(tint)
+        Text(
+            tab.label,
+            color = tint,
+            style = MaterialTheme.typography.labelSmall,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.clearAndSetSemantics { }
+        )
     }
 }
 

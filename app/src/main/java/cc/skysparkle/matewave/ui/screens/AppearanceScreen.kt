@@ -10,6 +10,23 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import android.graphics.BitmapFactory
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.unit.Dp
+import cc.skysparkle.matewave.settings.PieceSetRewards
+import cc.skysparkle.matewave.ui.theme.GlassShape
+import cc.skysparkle.matewave.ui.theme.glass
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Spacer
@@ -71,99 +88,8 @@ fun AppearanceScreen(onBack: () -> Unit) {
     var analysisOn by remember { mutableStateOf(cc.skysparkle.matewave.analysis.AnalysisSettings.enabled(context)) }
     var lichessOn by remember { mutableStateOf(cc.skysparkle.matewave.lichess.LichessSettings.enabled(context)) }
 
-    GlassScaffold(title = stringResource(R.string.appearance_title), onBack = onBack) {
-        Text(
-            stringResource(R.string.app_style_title),
-            color = ink,
-            style = MaterialTheme.typography.titleMedium
-        )
-        StylePicker()
-
-        Text(
-            stringResource(R.string.appearance_board_theme),
-            color = ink,
-            style = MaterialTheme.typography.titleMedium
-        )
-
-        BoardTheme.entries.forEach { candidate ->
-            GlassCard(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 4.dp)
-                    .clickable {
-                        theme = candidate
-                        appearance.theme = candidate
-                    }
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    ThemePreview(candidate)
-                    Text(
-                        stringResource(candidate.titleRes),
-                        color = ink,
-                        style = MaterialTheme.typography.bodyLarge,
-                        modifier = Modifier.weight(1f)
-                    )
-                    if (candidate == theme) {
-                        cc.skysparkle.matewave.ui.components.AppIcon(
-                            R.drawable.ic_check_box, size = 20.dp, tint = cc.skysparkle.matewave.ui.theme.ChessGreen
-                        )
-                    }
-                }
-            }
-        }
-
-        Text(
-            stringResource(R.string.appearance_pieces),
-            color = ink,
-            style = MaterialTheme.typography.titleMedium
-        )
-
-        val stepsDone = cc.skysparkle.matewave.settings.PieceSetRewards.stepsDone
-        PieceSet.entries.forEach { candidate ->
-            val unlocked = cc.skysparkle.matewave.settings.PieceSetRewards.isUnlocked(candidate)
-            GlassCard(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 4.dp)
-                    .alpha(if (unlocked) 1f else 0.55f)
-                    .clickable(enabled = unlocked) {
-                        PieceSetState.select(context, candidate)
-                        // Decode the pictures now, so the next board opens without a pause.
-                        val appContext = context.applicationContext
-                        kotlin.concurrent.thread(isDaemon = true) {
-                            runCatching { cc.skysparkle.matewave.ui.components.PieceImages.get(appContext, candidate) }
-                        }
-                    }
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    PieceSetPreview(candidate, theme)
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            stringResource(candidate.titleRes),
-                            color = ink,
-                            style = MaterialTheme.typography.bodyLarge
-                        )
-                        if (!unlocked) {
-                            Text(
-                                stringResource(R.string.piece_set_locked, candidate.stepsToUnlock, stepsDone),
-                                color = ink.copy(alpha = 0.7f),
-                                style = MaterialTheme.typography.bodySmall
-                            )
-                        }
-                    }
-                    if (!unlocked) {
-                        cc.skysparkle.matewave.ui.components.AppIcon(
-                            R.drawable.ic_encrypted, size = 20.dp, tint = ink.copy(alpha = 0.7f)
-                        )
-                    } else if (candidate == PieceSetState.current) {
-                        cc.skysparkle.matewave.ui.components.AppIcon(
-                            R.drawable.ic_check_box, size = 20.dp, tint = cc.skysparkle.matewave.ui.theme.ChessGreen
-                        )
-                    }
-                }
-            }
-        }
-
+    val wide = cc.skysparkle.matewave.ui.components.isWide()
+    val toggles: @Composable () -> Unit = {
         AppearanceToggle(
             icon = R.drawable.ic_coordinates,
             title = stringResource(R.string.appearance_coordinates),
@@ -226,6 +152,108 @@ fun AppearanceScreen(onBack: () -> Unit) {
             style = MaterialTheme.typography.bodySmall
         )
     }
+
+    // On a wide screen the pieces have a column of their own, so a new set is seen at once.
+    GlassScaffold(
+        title = stringResource(R.string.appearance_title),
+        onBack = onBack,
+        side = {
+            Heading(R.string.appearance_pieces)
+            val stepsDone = PieceSetRewards.stepsDone
+            ChoiceGrid(PieceSet.entries, minCell = 150.dp) { candidate, cell ->
+                val unlocked = PieceSetRewards.isUnlocked(candidate)
+                val lockedText = stringResource(R.string.piece_set_locked, candidate.stepsToUnlock, stepsDone)
+                ChoiceCard(
+                    selected = candidate == PieceSetState.current,
+                    modifier = cell.alpha(if (unlocked) 1f else 0.55f),
+                    onClick = {
+                        if (!unlocked) {
+                            android.widget.Toast.makeText(context, lockedText, android.widget.Toast.LENGTH_SHORT).show()
+                        } else {
+                            PieceSetState.select(context, candidate)
+                            // Decode the pictures now, so the next board opens without a pause.
+                            val appContext = context.applicationContext
+                            kotlin.concurrent.thread(isDaemon = true) {
+                                runCatching { cc.skysparkle.matewave.ui.components.PieceImages.get(appContext, candidate) }
+                            }
+                        }
+                    }
+                ) {
+                    PieceSetPreview(candidate, theme)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        ChoiceName(stringResource(candidate.titleRes), candidate == PieceSetState.current, Modifier.weight(1f))
+                        if (!unlocked) {
+                            cc.skysparkle.matewave.ui.components.AppIcon(R.drawable.ic_encrypted, size = 16.dp, tint = ink.copy(alpha = 0.7f))
+                            Text("$stepsDone/${candidate.stepsToUnlock}", color = ink.copy(alpha = 0.7f), style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                }
+            }
+            if (!wide) toggles()
+        }
+    ) {
+        Heading(R.string.app_style_title)
+        StylePicker()
+
+        Heading(R.string.appearance_board_theme)
+        ChoiceGrid(BoardTheme.entries, minCell = 150.dp) { candidate, cell ->
+            ChoiceCard(
+                selected = candidate == theme,
+                modifier = cell,
+                onClick = {
+                    theme = candidate
+                    appearance.theme = candidate
+                }
+            ) {
+                ThemePreview(candidate)
+                ChoiceName(stringResource(candidate.titleRes), candidate == theme)
+            }
+        }
+        if (wide) toggles()
+    }
+}
+
+@Composable
+private fun Heading(titleRes: Int) = Text(stringResource(titleRes), color = ink, style = MaterialTheme.typography.titleMedium)
+
+@Composable
+private fun ChoiceName(text: String, selected: Boolean, modifier: Modifier = Modifier) = Text(
+    text,
+    color = if (selected) cc.skysparkle.matewave.ui.theme.ChessGreen else ink,
+    style = MaterialTheme.typography.titleSmall,
+    maxLines = 1,
+    overflow = TextOverflow.Ellipsis,
+    modifier = modifier
+)
+
+/** As many equal cells in a row as fit: two on a phone, more on a tablet. */
+@Composable
+private fun <T> ChoiceGrid(items: List<T>, minCell: Dp, cell: @Composable (T, Modifier) -> Unit) {
+    val gap = 10.dp
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val columns = ((maxWidth + gap) / (minCell + gap)).toInt().coerceAtLeast(1)
+        Column(verticalArrangement = Arrangement.spacedBy(gap)) {
+            items.chunked(columns).forEach { row ->
+                Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(gap)) {
+                    row.forEach { cell(it, Modifier.weight(1f).fillMaxHeight()) }
+                    repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ChoiceCard(selected: Boolean, modifier: Modifier, onClick: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        modifier = modifier
+            .glass()
+            .border(if (selected) 2.dp else 1.dp, if (selected) cc.skysparkle.matewave.ui.theme.ChessGreen else PanelBorder, GlassShape)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+            .padding(10.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
+        content = content
+    )
 }
 
 /** App colour styles as swatches, three per row; the device style follows the wallpaper. */
@@ -307,29 +335,37 @@ private fun StyleSwatch(
     }
 }
 
-/** The top left corner of the board: two by two squares with two pieces on them. */
+/** Two rows of four squares of the board with the pieces on them as at the start of a game. */
 @Composable
 private fun ThemePreview(theme: BoardTheme) {
     val set = PieceSetState.current
-    val shape = RoundedCornerShape(8.dp)
-    Box(
-        modifier = Modifier
-            .size(60.dp)
-            .clip(shape)
-            .boardSquares(theme, columns = 2, rows = 2)
-            .border(1.dp, PanelBorder, shape)
-    ) {
-        Image(
-            painter = painterResource(set.res(PieceType.KING, PieceColor.WHITE)),
-            contentDescription = null,
-            modifier = Modifier.align(Alignment.TopStart).size(30.dp).padding(1.dp)
-        )
-        Image(
-            painter = painterResource(set.res(PieceType.KNIGHT, PieceColor.BLACK)),
-            contentDescription = null,
-            modifier = Modifier.align(Alignment.BottomEnd).size(30.dp).padding(1.dp)
-        )
+    val shape = RoundedCornerShape(6.dp)
+    val back = listOf(PieceType.ROOK, PieceType.KNIGHT, PieceType.BISHOP, PieceType.QUEEN)
+    Column(modifier = Modifier.fillMaxWidth().clip(shape).boardSquares(theme, columns = 4, rows = 2).border(1.dp, PanelBorder, shape)) {
+        for (row in 0..1) Row {
+            back.forEach { type ->
+                Box(modifier = Modifier.weight(1f).aspectRatio(1f), contentAlignment = Alignment.Center) {
+                    PieceThumb(set.res(if (row == 0) type else PieceType.PAWN, PieceColor.BLACK), Modifier.fillMaxSize(set.fill))
+                }
+            }
+        }
     }
+}
+
+/** Half-size pictures for the previews: a hundred full ones at once would be heavy for a small device. */
+private val thumbs = android.util.LruCache<Int, ImageBitmap>(160)
+
+@Composable
+private fun PieceThumb(res: Int, modifier: Modifier) {
+    val context = LocalContext.current
+    val image by produceState(thumbs.get(res), res) {
+        if (value == null) value = withContext(Dispatchers.IO) {
+            val options = BitmapFactory.Options().apply { inScaled = false; inSampleSize = 2 }
+            BitmapFactory.decodeResource(context.resources, res, options)?.asImageBitmap()?.also { thumbs.put(res, it) }
+        }
+    }
+    val picture = image
+    if (picture == null) Spacer(modifier) else Image(picture, contentDescription = null, modifier = modifier, filterQuality = FilterQuality.High)
 }
 
 /** A part of the chosen board behind the content: its picture, or plain squares in its colours. */
@@ -362,17 +398,10 @@ private fun PieceSetPreview(set: PieceSet, theme: BoardTheme) {
         PieceType.KNIGHT to PieceColor.WHITE,
         PieceType.PAWN to PieceColor.BLACK
     )
-    Row(modifier = Modifier.clip(shape).boardSquares(theme, columns = pieces.size, rows = 1).border(1.dp, PanelBorder, shape)) {
+    Row(modifier = Modifier.fillMaxWidth().clip(shape).boardSquares(theme, columns = pieces.size, rows = 1).border(1.dp, PanelBorder, shape)) {
         pieces.forEach { (type, color) ->
-            Box(
-                modifier = Modifier.size(36.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Image(
-                    painter = painterResource(set.res(type, color)),
-                    contentDescription = null,
-                    modifier = Modifier.size(32.dp)
-                )
+            Box(modifier = Modifier.weight(1f).aspectRatio(1f), contentAlignment = Alignment.Center) {
+                PieceThumb(set.res(type, color), Modifier.fillMaxSize(set.fill))
             }
         }
     }

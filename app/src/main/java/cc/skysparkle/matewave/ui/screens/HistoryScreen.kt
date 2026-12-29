@@ -86,10 +86,12 @@ fun HistoryScreen(onBack: () -> Unit, onReview: (ReviewSource) -> Unit, onInsigh
     var filter by remember { mutableStateOf(HistoryFilter.ALL) }
     var menuFor by remember { mutableStateOf<HistoryEntry?>(null) }
     var shown by remember { mutableIntStateOf(60) }
+    val wide = cc.skysparkle.matewave.ui.components.isWide()
 
     GlassScaffold(
         title = stringResource(R.string.history_title),
         onBack = onBack,
+        maxContentWidth = if (wide) cc.skysparkle.matewave.ui.theme.WideMaxContentWidth else cc.skysparkle.matewave.ui.theme.TabletMaxContentWidth,
         actions = {
             Row(
                 modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable(onClick = onInsights).padding(horizontal = 12.dp, vertical = 10.dp),
@@ -124,8 +126,15 @@ fun HistoryScreen(onBack: () -> Unit, onReview: (ReviewSource) -> Unit, onInsigh
         if (list.isEmpty()) {
             Text(stringResource(R.string.history_empty), color = ink.copy(alpha = 0.6f), style = MaterialTheme.typography.bodyMedium)
         }
-        for (e in list.take(shown)) {
-            HistoryRow(e, onClick = { onReview(reviewSourceOf(e)) }, onLongClick = { menuFor = e })
+        // On a wide screen the games stand two in a row
+        val columns = if (wide) 2 else 1
+        for (row in list.take(shown).chunked(columns)) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                for (e in row) {
+                    Box(Modifier.weight(1f)) { HistoryRow(e, onClick = { onReview(reviewSourceOf(e)) }, onLongClick = { menuFor = e }) }
+                }
+                repeat(columns - row.size) { Box(Modifier.weight(1f)) }
+            }
         }
         if (list.size > shown) {
             GlassOutlinedButton(onClick = { shown += 60 }, modifier = Modifier.fillMaxWidth()) {

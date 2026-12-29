@@ -39,7 +39,8 @@ Get Matewave from [Alata](https://alata.skysparkle.cc/g/matewave), [F-Droid](htt
 - **Stockfish review** — every move marked, accuracy for both sides, an advantage graph and statistics of your games.
 - **Play nearby** over Bluetooth or Wi-Fi, with up to 20 spectators, or on an electronic board: Chessnut, Millennium and DGT Pegasus.
 - **Lichess** (optional) — play friends or players worldwide and keep all your games in one list.
-- **A wooden board and pieces** made for the app, 16 more piece sets, a chess clock and jazz radio.
+- **A wooden board and pieces** made for the app, 27 more piece sets, a chess clock and jazz radio.
+- **Phones and tablets** — on a tablet the board takes the full height, with a table of moves beside it.
 - **No ads, no account**, backups to a file, seven languages (EN, RU, DE, JA, LT, ZH, ES).
 
 ## Build

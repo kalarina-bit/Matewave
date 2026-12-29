@@ -109,12 +109,50 @@ fun PuzzlePathsScreen(
     val levelsAlpha by androidx.compose.animation.core.animateFloatAsState(if (positioned) 1f else 0f, label = "levels")
 
     val lockedText = stringResource(R.string.puzzle_level_locked)
+    val wide = cc.skysparkle.matewave.ui.components.isWide()
 
     Box(Modifier.fillMaxSize()) {
         GlassScaffold(
             title = stringResource(R.string.puzzles_title),
             onBack = onBack,
-            scrollState = scroll
+            // The levels scroll by themselves on a wide screen, beside the choice of the path
+            scrollState = if (wide) null else scroll,
+            sideScrollState = scroll,
+            side = {
+                PathBanner(selected)
+
+                val done = solved[selected] ?: 0
+                val total = totals[selected] ?: 0
+                for (level in 1..total) {
+                    val state = when {
+                        level <= done -> LevelState.DONE
+                        level == done + 1 -> LevelState.CURRENT
+                        else -> LevelState.LOCKED
+                    }
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .graphicsLayer { alpha = if (done >= total) 1f else levelsAlpha }
+                            .then(
+                                if (state == LevelState.CURRENT) {
+                                    Modifier.onGloballyPositioned { currentY = it.positionInParent().y.toInt() }
+                                } else Modifier
+                            ),
+                        // The same winding line as the learning path
+                        contentAlignment = when ((level - 1) % 4) {
+                            1 -> Alignment.CenterEnd
+                            3 -> Alignment.CenterStart
+                            else -> Alignment.Center
+                        }
+                    ) {
+                        LevelTile(level, state, pathColor(selected)) {
+                            if (state == LevelState.LOCKED || !onOpenLevel(selected, level)) {
+                                Toast.makeText(context, lockedText, Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    }
+                }
+            }
         ) {
             GlassButton(onClick = onRatedPuzzle, modifier = Modifier.fillMaxWidth()) {
                 ButtonIcon(R.drawable.ic_puzzle)
@@ -166,40 +204,6 @@ fun PuzzlePathsScreen(
                         modifier = Modifier.weight(1f),
                         onClick = { selectedKey = path.key }
                     )
-                }
-            }
-
-            PathBanner(selected)
-
-            val done = solved[selected] ?: 0
-            val total = totals[selected] ?: 0
-            for (level in 1..total) {
-                val state = when {
-                    level <= done -> LevelState.DONE
-                    level == done + 1 -> LevelState.CURRENT
-                    else -> LevelState.LOCKED
-                }
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .graphicsLayer { alpha = if (done >= total) 1f else levelsAlpha }
-                        .then(
-                            if (state == LevelState.CURRENT) {
-                                Modifier.onGloballyPositioned { currentY = it.positionInParent().y.toInt() }
-                            } else Modifier
-                        ),
-                    // The same winding line as the learning path
-                    contentAlignment = when ((level - 1) % 4) {
-                        1 -> Alignment.CenterEnd
-                        3 -> Alignment.CenterStart
-                        else -> Alignment.Center
-                    }
-                ) {
-                    LevelTile(level, state, pathColor(selected)) {
-                        if (state == LevelState.LOCKED || !onOpenLevel(selected, level)) {
-                            Toast.makeText(context, lockedText, Toast.LENGTH_SHORT).show()
-                        }
-                    }
                 }
             }
         }

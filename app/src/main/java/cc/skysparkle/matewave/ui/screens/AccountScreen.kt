@@ -161,6 +161,7 @@ fun AccountScreen(
     GlassScaffold(
         title = stringResource(R.string.account_title),
         onBack = null,
+        tabs = true,
         bottomBar = {
             AppBottomBar(
                 current = BottomTab.ACCOUNT,
@@ -170,6 +171,85 @@ fun AccountScreen(
                 onAccountClick = { },
                 accountAvatarBase64 = profile.avatarBase64
             )
+        },
+        side = {
+            // Progress: the reason to open a profile.
+            SectionCaption(stringResource(R.string.account_progress))
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                HighlightCard(
+                    iconRes = R.drawable.ic_study,
+                    title = stringResource(R.string.study_title),
+                    value = "${study.learnedCount}/${study.courses.size} · ★${study.masteredCount}",
+                    modifier = Modifier.weight(1f),
+                    onClick = onStudyClick
+                )
+                HighlightCard(
+                    iconRes = R.drawable.ic_puzzle,
+                    title = stringResource(R.string.home_puzzles),
+                    value = "${cc.skysparkle.matewave.stats.Stats.solvedPuzzles().size}",
+                    modifier = Modifier.weight(1f),
+                    onClick = null
+                )
+            }
+
+            if (lichessName != null && lichessHistory.any { it.points.size >= 2 }) {
+                cc.skysparkle.matewave.ui.components.LichessRatingHistory(lichessHistory)
+            }
+
+            if (profile.avatarBase64 != null || profile.backgroundBase64 != null) {
+                Text(
+                    stringResource(R.string.account_reset_avatar),
+                    color = ink.copy(alpha = 0.55f),
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.clickable {
+                        ProfileStore.setAvatar(null)
+                        ProfileStore.setBackground(null)
+                        profile = ProfileStore.get()
+                    }
+                )
+            }
+
+            if (lichessName != null) {
+                ListGroup {
+                    ListRow(
+                        title = stringResource(R.string.lichess_sign_out),
+                        subtitle = lichessName,
+                        icon = R.drawable.ic_logout,
+                        onClick = { confirmSignOut = true }
+                    )
+                }
+            }
+
+            SectionCaption(stringResource(R.string.backup_section))
+            ListGroup {
+                ListRow(
+                    title = stringResource(R.string.backup_create),
+                    subtitle = stringResource(R.string.backup_create_hint),
+                    icon = R.drawable.ic_backup,
+                    onClick = { backupSaver.launch(cc.skysparkle.matewave.data.Backup.fileName()) }
+                )
+                cc.skysparkle.matewave.ui.components.ListDivider()
+                ListRow(
+                    title = stringResource(R.string.backup_restore),
+                    subtitle = stringResource(R.string.backup_restore_hint),
+                    icon = R.drawable.ic_restore,
+                    onClick = { backupPicker.launch(arrayOf("*/*")) }
+                )
+            }
+
+            // Security folded into one row; the details live in a dialog.
+            if (myFingerprint != null) {
+                SectionCaption(stringResource(R.string.account_section_security))
+                ListGroup {
+                    ListRow(
+                        title = stringResource(R.string.account_device_key),
+                        icon = R.drawable.ic_key,
+                        value = myFingerprint.take(4).uppercase() + "…" + myFingerprint.takeLast(4).uppercase(),
+                        chevron = true,
+                        onClick = { showSecurity = true }
+                    )
+                }
+            }
         }
     ) {
         ProfileHero(
@@ -203,84 +283,6 @@ fun AccountScreen(
                 chevron = true,
                 onClick = onInsights
             )
-        }
-
-        // Progress: the reason to open a profile.
-        SectionCaption(stringResource(R.string.account_progress))
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            HighlightCard(
-                iconRes = R.drawable.ic_study,
-                title = stringResource(R.string.study_title),
-                value = "${study.learnedCount}/${study.courses.size} · ★${study.masteredCount}",
-                modifier = Modifier.weight(1f),
-                onClick = onStudyClick
-            )
-            HighlightCard(
-                iconRes = R.drawable.ic_puzzle,
-                title = stringResource(R.string.home_puzzles),
-                value = "${cc.skysparkle.matewave.stats.Stats.solvedPuzzles().size}",
-                modifier = Modifier.weight(1f),
-                onClick = null
-            )
-        }
-
-        if (lichessName != null && lichessHistory.any { it.points.size >= 2 }) {
-            cc.skysparkle.matewave.ui.components.LichessRatingHistory(lichessHistory)
-        }
-
-        if (profile.avatarBase64 != null || profile.backgroundBase64 != null) {
-            Text(
-                stringResource(R.string.account_reset_avatar),
-                color = ink.copy(alpha = 0.55f),
-                style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.clickable {
-                    ProfileStore.setAvatar(null)
-                    ProfileStore.setBackground(null)
-                    profile = ProfileStore.get()
-                }
-            )
-        }
-
-        if (lichessName != null) {
-            ListGroup {
-                ListRow(
-                    title = stringResource(R.string.lichess_sign_out),
-                    subtitle = lichessName,
-                    icon = R.drawable.ic_logout,
-                    onClick = { confirmSignOut = true }
-                )
-            }
-        }
-
-        SectionCaption(stringResource(R.string.backup_section))
-        ListGroup {
-            ListRow(
-                title = stringResource(R.string.backup_create),
-                subtitle = stringResource(R.string.backup_create_hint),
-                icon = R.drawable.ic_backup,
-                onClick = { backupSaver.launch(cc.skysparkle.matewave.data.Backup.fileName()) }
-            )
-            cc.skysparkle.matewave.ui.components.ListDivider()
-            ListRow(
-                title = stringResource(R.string.backup_restore),
-                subtitle = stringResource(R.string.backup_restore_hint),
-                icon = R.drawable.ic_restore,
-                onClick = { backupPicker.launch(arrayOf("*/*")) }
-            )
-        }
-
-        // Security folded into one row; the details live in a dialog.
-        if (myFingerprint != null) {
-            SectionCaption(stringResource(R.string.account_section_security))
-            ListGroup {
-                ListRow(
-                    title = stringResource(R.string.account_device_key),
-                    icon = R.drawable.ic_key,
-                    value = myFingerprint.take(4).uppercase() + "…" + myFingerprint.takeLast(4).uppercase(),
-                    chevron = true,
-                    onClick = { showSecurity = true }
-                )
-            }
         }
     }
 

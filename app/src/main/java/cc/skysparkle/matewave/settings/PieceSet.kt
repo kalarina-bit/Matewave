@@ -10,7 +10,8 @@ import cc.skysparkle.matewave.engine.PieceColor
 import cc.skysparkle.matewave.engine.PieceType
 
 /**
- * [WOOD] is Matewave's own set: turned wood with an inlaid wave. The others come from Lichess
+ * [WOOD], turned wood with an inlaid wave, and the sets after it up to [PIXEL_SMILE] are Matewave's own.
+ * The rest come from Lichess
  * (https://github.com/lichess-org/lila/tree/master/public/piece), all under free licences; authors and licences are listed in the README and on the licences screen.
  * Pictures, white and black, in PieceType order: pawn, knight, bishop, rook, queen, king.
  * [stepsToUnlock] is how many finished steps of the learning path open the set; 0 means always open.
@@ -26,6 +27,138 @@ enum class PieceSet(val titleRes: Int, val stepsToUnlock: Int, private val white
         intArrayOf(
             R.drawable.piece_wood_black_pawn, R.drawable.piece_wood_black_knight, R.drawable.piece_wood_black_bishop, R.drawable.piece_wood_black_rook, R.drawable.piece_wood_black_queen,
             R.drawable.piece_wood_black_king
+        )
+    ),
+    WAVE(
+        R.string.piece_set_wave,
+        0,
+        intArrayOf(
+            R.drawable.piece_wave_white_pawn, R.drawable.piece_wave_white_knight, R.drawable.piece_wave_white_bishop, R.drawable.piece_wave_white_rook, R.drawable.piece_wave_white_queen,
+            R.drawable.piece_wave_white_king
+        ),
+        intArrayOf(
+            R.drawable.piece_wave_black_pawn, R.drawable.piece_wave_black_knight, R.drawable.piece_wave_black_bishop, R.drawable.piece_wave_black_rook, R.drawable.piece_wave_black_queen,
+            R.drawable.piece_wave_black_king
+        )
+    ),
+    GOLD(
+        R.string.piece_set_gold,
+        0,
+        intArrayOf(
+            R.drawable.piece_gold_white_pawn, R.drawable.piece_gold_white_knight, R.drawable.piece_gold_white_bishop, R.drawable.piece_gold_white_rook, R.drawable.piece_gold_white_queen,
+            R.drawable.piece_gold_white_king
+        ),
+        intArrayOf(
+            R.drawable.piece_gold_black_pawn, R.drawable.piece_gold_black_knight, R.drawable.piece_gold_black_bishop, R.drawable.piece_gold_black_rook, R.drawable.piece_gold_black_queen,
+            R.drawable.piece_gold_black_king
+        )
+    ),
+    DECO(
+        R.string.piece_set_deco,
+        0,
+        intArrayOf(
+            R.drawable.piece_deco_white_pawn, R.drawable.piece_deco_white_knight, R.drawable.piece_deco_white_bishop, R.drawable.piece_deco_white_rook, R.drawable.piece_deco_white_queen,
+            R.drawable.piece_deco_white_king
+        ),
+        intArrayOf(
+            R.drawable.piece_deco_black_pawn, R.drawable.piece_deco_black_knight, R.drawable.piece_deco_black_bishop, R.drawable.piece_deco_black_rook, R.drawable.piece_deco_black_queen,
+            R.drawable.piece_deco_black_king
+        )
+    ),
+    PLUM(
+        R.string.piece_set_plum,
+        0,
+        intArrayOf(
+            R.drawable.piece_plum_white_pawn, R.drawable.piece_plum_white_knight, R.drawable.piece_plum_white_bishop, R.drawable.piece_plum_white_rook, R.drawable.piece_plum_white_queen,
+            R.drawable.piece_plum_white_king
+        ),
+        intArrayOf(
+            R.drawable.piece_plum_black_pawn, R.drawable.piece_plum_black_knight, R.drawable.piece_plum_black_bishop, R.drawable.piece_plum_black_rook, R.drawable.piece_plum_black_queen,
+            R.drawable.piece_plum_black_king
+        )
+    ),
+    HONEY(
+        R.string.piece_set_honey,
+        0,
+        intArrayOf(
+            R.drawable.piece_honey_white_pawn, R.drawable.piece_honey_white_knight, R.drawable.piece_honey_white_bishop, R.drawable.piece_honey_white_rook, R.drawable.piece_honey_white_queen,
+            R.drawable.piece_honey_white_king
+        ),
+        intArrayOf(
+            R.drawable.piece_honey_black_pawn, R.drawable.piece_honey_black_knight, R.drawable.piece_honey_black_bishop, R.drawable.piece_honey_black_rook, R.drawable.piece_honey_black_queen,
+            R.drawable.piece_honey_black_king
+        )
+    ),
+    TOURNAMENT(
+        R.string.piece_set_tournament,
+        0,
+        intArrayOf(
+            R.drawable.piece_tournament_white_pawn, R.drawable.piece_tournament_white_knight, R.drawable.piece_tournament_white_bishop, R.drawable.piece_tournament_white_rook, R.drawable.piece_tournament_white_queen,
+            R.drawable.piece_tournament_white_king
+        ),
+        intArrayOf(
+            R.drawable.piece_tournament_black_pawn, R.drawable.piece_tournament_black_knight, R.drawable.piece_tournament_black_bishop, R.drawable.piece_tournament_black_rook, R.drawable.piece_tournament_black_queen,
+            R.drawable.piece_tournament_black_king
+        )
+    ),
+    CLUB(
+        R.string.piece_set_club,
+        0,
+        intArrayOf(
+            R.drawable.piece_club_white_pawn, R.drawable.piece_club_white_knight, R.drawable.piece_club_white_bishop, R.drawable.piece_club_white_rook, R.drawable.piece_club_white_queen,
+            R.drawable.piece_club_white_king
+        ),
+        intArrayOf(
+            R.drawable.piece_club_black_pawn, R.drawable.piece_club_black_knight, R.drawable.piece_club_black_bishop, R.drawable.piece_club_black_rook, R.drawable.piece_club_black_queen,
+            R.drawable.piece_club_black_king
+        )
+    ),
+    INK(
+        R.string.piece_set_ink,
+        0,
+        intArrayOf(
+            R.drawable.piece_ink_white_pawn, R.drawable.piece_ink_white_knight, R.drawable.piece_ink_white_bishop, R.drawable.piece_ink_white_rook, R.drawable.piece_ink_white_queen,
+            R.drawable.piece_ink_white_king
+        ),
+        intArrayOf(
+            R.drawable.piece_ink_black_pawn, R.drawable.piece_ink_black_knight, R.drawable.piece_ink_black_bishop, R.drawable.piece_ink_black_rook, R.drawable.piece_ink_black_queen,
+            R.drawable.piece_ink_black_king
+        )
+    ),
+    SILHOUETTE(
+        R.string.piece_set_silhouette,
+        0,
+        intArrayOf(
+            R.drawable.piece_silhouette_white_pawn, R.drawable.piece_silhouette_white_knight, R.drawable.piece_silhouette_white_bishop, R.drawable.piece_silhouette_white_rook, R.drawable.piece_silhouette_white_queen,
+            R.drawable.piece_silhouette_white_king
+        ),
+        intArrayOf(
+            R.drawable.piece_silhouette_black_pawn, R.drawable.piece_silhouette_black_knight, R.drawable.piece_silhouette_black_bishop, R.drawable.piece_silhouette_black_rook, R.drawable.piece_silhouette_black_queen,
+            R.drawable.piece_silhouette_black_king
+        )
+    ),
+    SMILE(
+        R.string.piece_set_smile,
+        0,
+        intArrayOf(
+            R.drawable.piece_smile_white_pawn, R.drawable.piece_smile_white_knight, R.drawable.piece_smile_white_bishop, R.drawable.piece_smile_white_rook, R.drawable.piece_smile_white_queen,
+            R.drawable.piece_smile_white_king
+        ),
+        intArrayOf(
+            R.drawable.piece_smile_black_pawn, R.drawable.piece_smile_black_knight, R.drawable.piece_smile_black_bishop, R.drawable.piece_smile_black_rook, R.drawable.piece_smile_black_queen,
+            R.drawable.piece_smile_black_king
+        )
+    ),
+    PIXEL_SMILE(
+        R.string.piece_set_pixel_smile,
+        0,
+        intArrayOf(
+            R.drawable.piece_pixel_smile_white_pawn, R.drawable.piece_pixel_smile_white_knight, R.drawable.piece_pixel_smile_white_bishop, R.drawable.piece_pixel_smile_white_rook, R.drawable.piece_pixel_smile_white_queen,
+            R.drawable.piece_pixel_smile_white_king
+        ),
+        intArrayOf(
+            R.drawable.piece_pixel_smile_black_pawn, R.drawable.piece_pixel_smile_black_knight, R.drawable.piece_pixel_smile_black_bishop, R.drawable.piece_pixel_smile_black_rook, R.drawable.piece_pixel_smile_black_queen,
+            R.drawable.piece_pixel_smile_black_king
         )
     ),
     CBURNETT(

@@ -17,8 +17,8 @@ val GlassShape: Shape = RoundedCornerShape(UiCornerRadius)
 val BlockShape = RoundedCornerShape(12.dp)
 
 val TabletMaxContentWidth = 600.dp
-/** Landscape board screens: board and side panel together. */
-val LandscapeMaxContentWidth = 1200.dp
+/** Two columns side by side on a tablet. */
+val WideMaxContentWidth = 1200.dp
 
 fun Modifier.glass(): Modifier = this
     .clip(GlassShape)

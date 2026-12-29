@@ -163,12 +163,16 @@ fun GameScreen(viewModel: GameViewModel, onExit: () -> Unit, onReview: () -> Uni
                         (state.connectionState == ConnectionState.CONNECTED &&
                             state.handshake == cc.skysparkle.matewave.viewmodel.HandshakeState.PLAYING))
             )
+        },
+        moveTable = { tableModifier ->
+            if (showOpening) cc.skysparkle.matewave.ui.components.MoveTable(sans, start, tableModifier, bookPlies, marks)
+            else androidx.compose.foundation.layout.Spacer(tableModifier)
         }
     ) {
         PlayerRow(state, bottomColor, isMe = true, material = material, clock = viewModel.clockState)
 
         // The move ribbon: only moves here, the opening name lives in the top bar.
-        if (showOpening) {
+        if (showOpening && !cc.skysparkle.matewave.ui.components.hasMoveTable()) {
             cc.skysparkle.matewave.ui.components.MovesBar(
                 sans = sans,
                 startBoard = start,
